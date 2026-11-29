@@ -551,10 +551,12 @@ function AccountsV10({
   styleId,
   onOpenAccount,
   groups = V10_ACCOUNT_GROUPS,
+  linkAll = false,
 }: {
   styleId: StyleId;
   onOpenAccount: (id: string) => void;
   groups?: typeof V10_ACCOUNT_GROUPS;
+  linkAll?: boolean;
 }) {
   return (
     <div className="v10Groups">
@@ -572,8 +574,15 @@ function AccountsV10({
                 key={a.id}
                 account={a}
                 styleId={styleId}
-                /* Karta rachunku nr 10 istnieje na razie tylko dla Glownego. */
-                onOpen={V10_ACCOUNT_DETAIL[a.id] ? () => onOpenAccount(a.id) : undefined}
+                /* Ekran rachunku jest na razie tylko dla Glownego — w prototypie
+                   kazda karta (u Dawida) prowadzi wlasnie tam. */
+                onOpen={
+                  V10_ACCOUNT_DETAIL[a.id]
+                    ? () => onOpenAccount(a.id)
+                    : linkAll
+                      ? () => onOpenAccount('glowny')
+                      : undefined
+                }
               />
             ))}
             {g.add && <V10AddTile title={g.add.title} sub={g.add.sub} />}
@@ -1203,6 +1212,7 @@ export function PortfolioScreen({
                   styleId={styleId}
                   onOpenAccount={onOpenAccount}
                   groups={scen ? clientGroups(scen) : undefined}
+                  linkAll={!scen}
                 />
               ) : view === 'Aktywa' ? (
                 <>
@@ -1212,7 +1222,13 @@ export function PortfolioScreen({
                       asset={a}
                       styleId={styleId}
                       plain={!!scen}
-                      onOpen={openAsset && DETAIL_ASSETS.has(a.id) ? () => openAsset(a.id) : undefined}
+                      /* Ekran szczegolow jest na razie tylko dla obligacji
+                         korporacyjnych — w nr 10 kazda karta prowadzi tam. */
+                      onOpen={
+                        openAsset && (DETAIL_ASSETS.has(a.id) || styleId === '10')
+                          ? () => openAsset(DETAIL_ASSETS.has(a.id) ? a.id : 'corp')
+                          : undefined
+                      }
                     />
                   ))}
                   {/* Nr 10: klasy, ktorych klient nie ma — kafelek zamiast karty. */}
