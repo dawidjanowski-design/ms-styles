@@ -226,18 +226,6 @@ function SummaryCard({
         <span className="corpCounter">
           Rachunki<strong>{KONTA.length}</strong>
         </span>
-        {CORP_CLOSED.length > 0 && (
-          <button
-            type="button"
-            className="corpLink issHead__closed"
-            onClick={() =>
-              document.getElementById('corpClosed')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-          >
-            Zamknięte pozycje: {CORP_CLOSED.length}
-            <ChevronRight size={14} />
-          </button>
-        )}
       </div>
     </section>
   );
@@ -1026,7 +1014,7 @@ export function CorpBondsV10({
   const v12 = variant === '12';
   const { holderRef, bar } = useScreenBarV10(
     true,
-    v12 ? CORP_HEAD.title : <ClassSwitch onBack={onBack} compact />,
+    <ClassSwitch onBack={onBack} compact />,
     [currency, konta.length],
   );
   const udzialTekst =
@@ -1054,14 +1042,10 @@ export function CorpBondsV10({
               kwota z wynikiem i udzialem. Karta ponizej trzyma juz tylko metryki. */}
           <div className="corpHead">
             {v12 ? (
-              /* Nr 12: naglowek jak u emitenta — sam tytul i sklad, kwota
-                 w karcie podsumowania. */
+              /* Nr 12: sam tytul z przelacznikiem klasy — kwota i sklad
+                 sa w karcie podsumowania. */
               <div className="corpHead__text">
-                <h1 className="corpHead__title">{CORP_HEAD.title}</h1>
-                <p className="corpHead__sub">
-                  {odmiana(p.emitenci, ['emitent', 'emitentów', 'emitentów'])} ·{' '}
-                  {odmiana(p.serie, ['seria', 'serie', 'serii'])} · stan na {CORP_HEAD.asOf}
-                </p>
+                <ClassSwitch onBack={onBack} />
               </div>
             ) : (
             <div className="corpHead__text">
