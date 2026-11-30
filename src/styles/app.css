@@ -2990,9 +2990,3 @@ select.field__control {
 .classSw--compact .classSw__btn { margin: -4px 0; padding: 4px 10px 4px 8px; gap: 6px; }
 .classSw--compact .classSw__menu { top: calc(100% + 14px); left: -2px; }
 
-/* Struktura portfela: hover wiersza pokazuje druga wartosc (biezaca/nominalna) */
-.corpRow__cell.corpVal { display: grid; justify-items: end; align-items: start; }
-.corpVal__main, .corpVal__alt { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-end; }
-.corpVal__alt { visibility: hidden; }
-.corpRow:hover .corpVal__main { visibility: hidden; }
-.corpRow:hover .corpVal__alt { visibility: visible; }
