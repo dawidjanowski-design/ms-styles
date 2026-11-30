@@ -170,18 +170,9 @@ function OrdersV10() {
         </span>
       </div>
 
-      {/* Ta sama tabela w skorupie co w obligacjach: naglowek kolumn,
-          dwulinijkowe wiersze (seria nad rachunkiem), typ z ikona kierunku. */}
-      <div className="corpCard corpShell ordShell">
-        <div className="ordRow ordRow--head">
-          <span>Zlecenie</span>
-          <span>Typ</span>
-          <span>Status</span>
-          <span>Złożone</span>
-          <span className="ordRow__num">Kwota</span>
-          <span />
-        </div>
-        <div className="corpShell__inner">
+      {/* Biala karta jak nadchodzace zdarzenia; dwulinijkowe wiersze
+          (seria nad rachunkiem), typ z ikona kierunku. */}
+      <div className="eventsCard">
           {V10_ORDERS.map((z) => (
             <button type="button" className="ordRow" key={z.name}>
               <span className="ordRow__main">
@@ -201,7 +192,6 @@ function OrdersV10() {
               <ChevronRight size={16} className="ordRow__chev" />
             </button>
           ))}
-        </div>
       </div>
     </section>
   );
