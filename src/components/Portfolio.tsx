@@ -1107,7 +1107,12 @@ function mergeV11(groups: typeof V10_ACCOUNT_GROUPS): typeof V10_ACCOUNT_GROUPS 
   const dolaczone = groups.filter((g) => wchodza.includes(g.id)).flatMap((g) => g.accounts);
   return groups
     .filter((g) => !wchodza.includes(g.id))
-    .map((g) => (g.id === 'maklerskie' ? { ...g, accounts: [...g.accounts, ...dolaczone] } : g));
+    /* OKI zaraz po Glownym, przed Na emisje. */
+    .map((g) =>
+      g.id === 'maklerskie'
+        ? { ...g, accounts: [g.accounts[0], ...dolaczone, ...g.accounts.slice(1)].filter(Boolean) }
+        : g,
+    );
 }
 
 export function PortfolioScreen({
