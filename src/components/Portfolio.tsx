@@ -655,7 +655,7 @@ function ResultSection({ ranges = RESULT_RANGES }: { ranges?: typeof RESULT_RANG
           <span className={`rp__rate ${/^\d/.test(data.rate) && data.rate !== '0,00%' ? 'rp__rate--pos' : ''}`}>
             {/^\d/.test(data.rate) ? `+${data.rate}` : data.rate}
           </span>
-          <button type="button" className="btn btn--ghost rp__btn">
+          <button type="button" className="btn btn--primary rp__btn">
             Pogłębiona analiza wyniku
             <ChevronRight size={16} className="rp__btnChev" />
           </button>
