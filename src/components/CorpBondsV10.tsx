@@ -324,7 +324,8 @@ function Structure({
       <span className="corpRow__cell corpRow__cell--num">{procent(r.rate)}</span>
       <span className="corpRow__cell corpRow__cell--num">{r.maturity}</span>
       {/* Hover na wierszu podmienia wartosc na druga metryke kolumny
-          (biezaca <-> nominalna), z podpisem, ktora to. */}
+          (biezaca <-> nominalna). Obie leza w tej samej komorce siatki,
+          wiec wiersz nie zmienia wysokosci ani szerokosci. */}
       <span className="corpRow__cell corpRow__cell--num corpVal">
         <span className="corpVal__main">
           {r.curValue ? `≈ ${kwota(r[metric], currency)}` : kwota(r[metric], currency)}
@@ -332,7 +333,6 @@ function Structure({
         </span>
         <span className="corpVal__alt">
           {r.curValue ? `≈ ${kwota(r[alt], currency)}` : kwota(r[alt], currency)}
-          <span className="corpRow__sub">{alt === 'nominal' ? 'nominalnie' : 'bieżąco'}</span>
         </span>
       </span>
       <span className="corpRow__share">
