@@ -3171,3 +3171,48 @@ select.field__control {
   .mosaic__name, .mosaic__value { display: none; }
 }
 .mosaic__tile.mosaic__tile--c0 { --mc: #8a8f98; }
+
+/* ================= nr 12: pierscien emitentow ================= */
+.donut {
+  display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: center;
+  padding: 24px; background: var(--card-bg); border-radius: var(--card-radius); box-shadow: var(--shadow-card);
+}
+.donut__chart { position: relative; width: 320px; height: 320px; }
+.donut__chart svg { width: 100%; height: 100%; overflow: visible; }
+.donut__seg { fill: none; stroke: var(--dc); cursor: pointer; transition: opacity 180ms var(--ease), stroke-width 180ms var(--ease); }
+.donut__seg.is-dim, .donut__pct.is-dim { opacity: 0.28; }
+.donut__halo { fill: none; stroke: var(--dc); stroke-width: 6; stroke-linecap: round; opacity: 0.3; pointer-events: none; }
+.donut__pct { font-size: 12px; font-weight: 600; fill: #fff; pointer-events: none; transition: opacity 180ms var(--ease); }
+.donut__center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; pointer-events: none; text-align: center; padding: 0 92px;
+}
+.donut__centerLabel { font-size: 13px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut__centerValue { font-size: 28px; line-height: 34px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.donut__centerSub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.donut__legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; row-gap: 2px; }
+.donut__row {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: transparent; font: inherit; text-align: left; cursor: pointer; transition: opacity 180ms var(--ease), background 140ms var(--ease);
+}
+.donut__row:hover { background: var(--row-hover); }
+.donut__row.is-static { cursor: default; }
+.donut__row.is-dim { opacity: 0.4; }
+.donut__dot { width: 4px; height: 16px; border-radius: 4px; background: var(--dc); flex: none; }
+.donut__name { flex: 1; min-width: 0; font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut__share { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.donut--c1 { --dc: #2f6bf5; }
+.donut--c2 { --dc: #1aa7d6; }
+.donut--c3 { --dc: #ee7a2b; }
+.donut--c4 { --dc: #d9a40e; }
+.donut--c5 { --dc: #1f9d5c; }
+.donut--c6 { --dc: #8b5cf6; }
+.donut--c7 { --dc: #e0457b; }
+.donut--c8 { --dc: #0f766e; }
+.donut--c9 { --dc: #f59e0b; }
+.donut--c10 { --dc: #6366f1; }
+.donut--c11 { --dc: #14b8a6; }
+.donut--c12 { --dc: #ef4444; }
+.donut--c13 { --dc: #84cc16; }
+.donut--c14 { --dc: #a855f7; }
+.donut--c15 { --dc: #64748b; }
