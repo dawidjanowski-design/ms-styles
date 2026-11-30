@@ -397,7 +397,7 @@ function CashOverview({
                 </span>
                 {/* Nr 10: szewron (Feather, 18 px) na kazdej karcie gotowki —
                     znak „›" byl za maly i stal tylko przy srodkach w drodze. */}
-                {actions ? (
+                {actions === true ? (
                   <ChevronRight size={18} className="cashCard__chevIcon" />
                 ) : (
                   link && (
@@ -412,7 +412,7 @@ function CashOverview({
             <div className="divider" />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {/* Nr 10: bez wiersza USD w kartach gotowki. */}
-              {card.rows.filter((r) => !(actions && r.label === 'USD')).map((r) => (
+              {card.rows.filter((r) => !(actions === true && r.label === 'USD')).map((r) => (
                 <KeyValue
                   key={r.label}
                   label={r.label}
@@ -1389,7 +1389,7 @@ export function PortfolioScreen({
             }
             /* Nr 10: wszystkie trzy karty zostaja w kazdej walucie i u kazdego
                klienta — pusta jest przygaszona, z kreska zamiast kwot. */
-            keepEmpty={styleId === '10'}
+            keepEmpty={styleId === '10' || styleId === '1'}
           />
 
           {styleId === '1' && <ResultSectionV1 />}
