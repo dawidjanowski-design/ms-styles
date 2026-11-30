@@ -700,7 +700,6 @@ function Flows() {
         <div className="corpSection__actions">
           <Select label={CORP_FLOWS_FILTERS[0]} />
           <DateRangeV10 today={new Date(2026, 10, 20)} />
-          <Select label={CORP_FLOWS_FILTERS[2]} />
         </div>
       </div>
       <div className="corpCard">
