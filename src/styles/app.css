@@ -3016,3 +3016,4 @@ select.field__control {
   transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 [data-variant='11'] .v10Add:hover .v10Add__plus { background: var(--ink); color: var(--card-bg); box-shadow: none; }
+[data-variant='11'] .v10Add__sub { display: none; }
