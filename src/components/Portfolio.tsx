@@ -1309,9 +1309,10 @@ export function PortfolioScreen({
           onClose={() => setCashKind(null)}
           onOpenAccount={(id) => {
             setCashKind(null);
-            onOpenAccount(id);
+            // Rachunki bez wlasnego widoku prowadza do glownego, jak karty rachunkow.
+            onOpenAccount(V10_ACCOUNT_DETAIL[id] ? id : 'glowny');
           }}
-          canOpen={(id) => !scen && !!V10_ACCOUNT_DETAIL[id]}
+          canOpen={() => true}
           detail={scen ? clientCash(scen) : undefined}
         />
       )}
