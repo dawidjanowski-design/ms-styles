@@ -594,16 +594,22 @@ function AccountsV10({
   linkAll?: boolean;
   onOpenPosition?: (asset: string) => void;
 }) {
+  /* Nr 12: bez sekcji — wszystkie rachunki w jednej siatce po dwa w rzedzie. */
+  const lista = oneAdd
+    ? [{ ...groups[0], id: 'all', title: '', sub: '', add: undefined, accounts: groups.flatMap((g) => g.accounts) }]
+    : groups;
   return (
     <div className="v10Groups">
-      {groups.map((g) => (
+      {lista.map((g) => (
         <section className="v10Group" key={g.id}>
-          <div className="v10Group__head">
-            <div className="v10Group__text">
-              <h3 className="v10Group__title">{g.title}</h3>
-              <p className="v10Group__sub">{g.sub}</p>
+          {g.title && (
+            <div className="v10Group__head">
+              <div className="v10Group__text">
+                <h3 className="v10Group__title">{g.title}</h3>
+                <p className="v10Group__sub">{g.sub}</p>
+              </div>
             </div>
-          </div>
+          )}
           <div className="v10Group__grid">
             {g.accounts.map((a) => (
               <V10AccountCard
