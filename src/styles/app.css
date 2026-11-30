@@ -3006,3 +3006,5 @@ select.field__control {
 [data-variant='11'] .rp__btn .rp__btnChev { color: var(--muted); opacity: 1; }
 [data-variant='11'] .rp__btn:hover .rp__btnChev { color: var(--ink); }
 [data-variant='11'] .rp__btn.btn--primary:active { box-shadow: none; transform: none; }
+/* Nr 11: struktura rachunkow bez podtytulow grup. */
+[data-variant='11'] .v10Group__sub { display: none; }
