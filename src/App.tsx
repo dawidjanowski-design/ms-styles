@@ -13,7 +13,10 @@ import { CURRENCIES, type Currency } from './data/currencies';
 import type { ClientId } from './data/clientsV10';
 
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
-const STYLES: { id: StyleId; label: string }[] = [
+/* Nr 11 to kopia nr 10 — ekrany i CSS dostaja '10', a roznice siedza
+   w CSS pod [data-variant='11']. */
+type PickId = StyleId | '11';
+const STYLES: { id: PickId; label: string }[] = [
   { id: '1', label: 'nr 1' },
   { id: '2', label: 'nr 2' },
   { id: '3', label: 'nr 3' },
@@ -24,6 +27,7 @@ const STYLES: { id: StyleId; label: string }[] = [
   { id: '8', label: 'nr 8' },
   { id: '9', label: 'nr 9' },
   { id: '10', label: 'nr 10' },
+  { id: '11', label: 'nr 11' },
   { id: 'makieta', label: 'Makieta' },
 ];
 const IDS = STYLES.map((s) => s.id) as string[];
@@ -39,14 +43,15 @@ type Screen =
 const KEY = 'ms-style';
 
 export default function App() {
-  const [styleId, setStyleId] = useState<StyleId>(() => {
+  const [picked, setStyleId] = useState<PickId>(() => {
     try {
       const saved = localStorage.getItem(KEY);
-      return saved && IDS.includes(saved) ? (saved as StyleId) : '1';
+      return saved && IDS.includes(saved) ? (saved as PickId) : '1';
     } catch {
       return '1';
     }
   });
+  const styleId: StyleId = picked === '11' ? '10' : picked;
   const [screen, setScreen] = useState<Screen>({ name: 'pulpit' });
   /* Waluta jest wspolna dla Portfela i ekranu klasy aktywow — wejscie w
      obligacje z widoku EUR ma pokazac obligacje w EUR, a nie zaczynac od nowa. */
@@ -73,6 +78,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-style', styleId);
+    document.documentElement.setAttribute('data-variant', picked);
     /* Nr 3 i nr 4 dziela uklad i typografie — CSS pyta o rodzine, zeby nie
        powielac kazdej reguly pod dwa numery. Nr 5 wraca do jednej karty
        ekranu zamiast pasm, wiec jest rodzina sama dla siebie. */
@@ -84,11 +90,11 @@ export default function App() {
         : styleId
     );
     try {
-      localStorage.setItem(KEY, styleId);
+      localStorage.setItem(KEY, picked);
     } catch {
       /* brak dostępu do storage — ignorujemy */
     }
-  }, [styleId]);
+  }, [styleId, picked]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -198,7 +204,7 @@ export default function App() {
           <button
             key={s.id}
             type="button"
-            aria-pressed={styleId === s.id}
+            aria-pressed={picked === s.id}
             onClick={() => setStyleId(s.id)}
           >
             {s.label}
