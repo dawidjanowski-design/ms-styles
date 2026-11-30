@@ -716,14 +716,11 @@ function ResultSectionV1() {
         <div className="r1__top">
           <div className="r1__block">
             <span className="r1__label">{d.caption}</span>
-            <span className="r1__amount">
-              {d.amount}
-              {d.decimals}
-            </span>
+            <Amount int={d.amount} dec={d.decimals} className="r1__main" />
           </div>
           <div className="r1__block r1__block--end">
             <span className="r1__label">Stopa zwrotu</span>
-            <span className="r1__amount">{d.rate}</span>
+            <span className="r1__rate">{d.rate}</span>
           </div>
         </div>
         <div className="r1__stats">

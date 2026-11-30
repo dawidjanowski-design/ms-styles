@@ -3062,13 +3062,17 @@ select.field__control {
 .r1__block { display: flex; flex-direction: column; gap: 4px; }
 .r1__block--end { align-items: flex-start; }
 .r1__label { font-size: 13px; color: var(--muted); }
-.r1__amount { font-size: 28px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* Fonty jak w wyniku nr 10–12: kwota 30/21,6, stopa 22, reszta 13–14. */
+.r1__main { white-space: nowrap; }
+.r1__main .amount__int { font-size: 30px; line-height: 36px; font-weight: 500; color: var(--ink); }
+.r1__main .amount__dec { font-size: 21.6px; line-height: 36px; color: var(--muted); }
+.r1__rate { font-size: 22px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .r1__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .r1__stat {
   display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
   border-radius: 12px; background: var(--screen-bg);
 }
-.r1__value { font-size: 16px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r1__value { font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .r1__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .r1__btn {
   display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 12px 0 14px;
