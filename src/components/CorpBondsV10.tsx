@@ -38,7 +38,7 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { DropdownV10 } from './DropdownV10';
 import { DateRangeV10 } from './DateRangeV10';
-import { IssuerDonutV10 } from './IssuerDonutV10';
+import { IssuerMosaicV10 } from './IssuerMosaicV10';
 import { CORP_SERIES_MANY } from '../data/corpManyV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
@@ -1154,8 +1154,8 @@ export function CorpBondsV10({
               {v12 ? (
                 <>
                   <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} />
-                  {/* Mozaika (IssuerMosaicV10) schowana — zamiast niej pierscien. */}
-                  <IssuerDonutV10 currency={currency} onOpenIssuer={onOpenIssuer} />
+                  {/* Pierscien (IssuerDonutV10) schowany — wrocila mozaika. */}
+                  <IssuerMosaicV10 currency={currency} onOpenIssuer={onOpenIssuer} />
                 </>
               ) : (
                 <Summary currency={currency} />

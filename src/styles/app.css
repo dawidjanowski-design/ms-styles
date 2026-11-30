@@ -3109,7 +3109,7 @@ select.field__control {
 .corpHead--center { align-items: center; }
 
 /* ================= nr 12: mozaika emitentow (Figma 70:2814) ================= */
-.mosaicWrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: -16px; }
+.mosaicWrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .mosaic { position: relative; width: 100%; height: 320px; }
 .mosaic--all { height: 480px; }
 .mosaic__less {

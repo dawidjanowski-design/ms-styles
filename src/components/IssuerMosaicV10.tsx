@@ -68,7 +68,8 @@ function uklad(tiles: Tile[], out: Box[]) {
   }
 }
 
-const TOP = 8;
+/* Do 15 emitentow pokazujemy wszystkich; powyzej — 15 najwiekszych + „Pozostali”. */
+const TOP = 15;
 const RESZTA = '__reszta';
 const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
 
@@ -102,11 +103,22 @@ export function IssuerMosaicV10({
       real: reszta.reduce((a, r) => a + r.value, 0),
       color: 0,
     });
+  /* Poziom dywersyfikacji z indeksu Herfindahla-Hirschmana (suma kwadratow
+     udzialow): ponizej 0,10 wysoka, do 0,20 srednia, powyzej niska. */
+  const hhi = rows.reduce((a, r) => a + (r.value / suma) ** 2, 0);
+  const poziom = hhi < 0.1 ? 'wysoka' : hhi <= 0.2 ? 'średnia' : 'niska';
   const boxes: Box[] = [];
   /* „Pozostali” zawsze na koncu (prawy dolny rog), nawet gdy suma jest duza. */
   uklad(tiles, boxes);
 
   return (
+    <section className="panel donutPanel">
+      <div className="panel__head">
+        <h2 className="sectionTitle">Struktura emitentów</h2>
+        <span className={`divLevel divLevel--${poziom === 'wysoka' ? 'hi' : poziom === 'średnia' ? 'mid' : 'lo'}`}>
+          Dywersyfikacja: {poziom}
+        </span>
+      </div>
     <div className="mosaicWrap">
       <div
         className={`mosaic ${wszyscy ? 'mosaic--all' : ''}`}
@@ -184,5 +196,6 @@ export function IssuerMosaicV10({
         </button>
       )}
     </div>
+    </section>
   );
 }
