@@ -2861,3 +2861,16 @@ select.field__control {
 @media (prefers-reduced-motion: reduce) {
   [data-style='10'] .acctCard--link:hover { transform: none; }
 }
+
+/* Nr 10: wiersze pozycji w karcie rachunku dzialaja jak legenda wykresu. */
+.acctV10__row { transition: opacity 180ms var(--ease); }
+.acctV10__row--link {
+  width: calc(100% + 16px); margin: -4px -8px; padding: 4px 8px; border-radius: 8px;
+  text-align: left; cursor: pointer; transition: background 140ms var(--ease), opacity 180ms var(--ease);
+}
+.acctV10__row--link:hover { background: var(--screen-bg); }
+.acctV10__row--link:hover .acctV10__label { color: var(--ink); }
+.acctV10__row--link:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.acctV10__row.is-dim, .v10Lines__seg.is-dim { opacity: 0.32; }
+.v10Lines__seg { transition: opacity 180ms var(--ease); }
+.acctV10__rows:has(.acctV10__row--link) { gap: 8px; }

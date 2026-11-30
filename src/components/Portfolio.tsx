@@ -436,11 +436,15 @@ function V10AccountCard({
   account,
   styleId,
   onOpen,
+  onOpenPosition,
 }: {
   account: V10Account;
   styleId: StyleId;
   onOpen?: () => void;
+  /** wiersz pozycji dziala jak legenda wykresu: hover wyroznia, klik otwiera */
+  onOpenPosition?: (asset: string) => void;
 }) {
+  const [hot, setHot] = useState<string | null>(null);
   /* Kolor karty bierze klasa, ktora wazy na tym rachunku najwiecej — marker
      ma cos znaczyc, a rachunki nr 10 nie maja wlasnej palety. */
   const dominanta = [...account.positions].sort((a, b) => kwotaPLN(b.value) - kwotaPLN(a.value))[0];
@@ -477,7 +481,7 @@ function V10AccountCard({
           return (
             <span
               key={p.asset}
-              className="v10Lines__seg"
+              className={`v10Lines__seg ${hot && hot !== p.asset ? 'is-dim' : ''}`}
               style={{ flexGrow: kwotaPLN(p.value), background: c.chartFoot ?? c.chart }}
             />
           );
@@ -506,17 +510,44 @@ function V10AccountCard({
           przelacznika, w karcie klasy aktywow. Gotowka nie miesza sie z
           instrumentami: stoi zawsze na dole karty, za kreska (review 11f). */}
       {(() => {
-        const pozycja = (p: (typeof account.positions)[number]) => (
-          <div className="acctV10__row" key={p.asset}>
-            <span
-              className="acctV10__mark"
-              style={{ background: META[colorId(p.asset, styleId)].colors[paletteOf(styleId)].card }}
-            />
-            {/* Pelne nazwy klas jak w legendzie wykresu (V10_NAMES). */}
-            <span className="acctV10__label">{p.asset === 'cash' ? p.label : nameOf(p.asset, styleId)}</span>
-            <span className="acctV10__value">{p.value}</span>
-          </div>
-        );
+        /* Wiersz jak w legendzie wykresu portfela: najechanie przygasza
+           pozostale wiersze i kreski, klik otwiera klase (nie caly rachunek). */
+        const pozycja = (p: (typeof account.positions)[number]) => {
+          const tresc = (
+            <>
+              <span
+                className="acctV10__mark"
+                style={{ background: META[colorId(p.asset, styleId)].colors[paletteOf(styleId)].card }}
+              />
+              {/* Pelne nazwy klas jak w legendzie wykresu (V10_NAMES). */}
+              <span className="acctV10__label">{p.asset === 'cash' ? p.label : nameOf(p.asset, styleId)}</span>
+              <span className="acctV10__value">{p.value}</span>
+            </>
+          );
+          const cls = `acctV10__row ${hot && hot !== p.asset ? 'is-dim' : ''}`;
+          return onOpenPosition ? (
+            <button
+              type="button"
+              className={`${cls} acctV10__row--link`}
+              key={p.asset}
+              onMouseEnter={() => setHot(p.asset)}
+              onMouseLeave={() => setHot(null)}
+              onFocus={() => setHot(p.asset)}
+              onBlur={() => setHot(null)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenPosition(p.asset);
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              {tresc}
+            </button>
+          ) : (
+            <div className={cls} key={p.asset}>
+              {tresc}
+            </div>
+          );
+        };
         const inne = account.positions.filter((p) => p.asset !== 'cash');
         const gotowka = account.positions.find((p) => p.asset === 'cash');
         return (
@@ -552,11 +583,13 @@ function AccountsV10({
   onOpenAccount,
   groups = V10_ACCOUNT_GROUPS,
   linkAll = false,
+  onOpenPosition,
 }: {
   styleId: StyleId;
   onOpenAccount: (id: string) => void;
   groups?: typeof V10_ACCOUNT_GROUPS;
   linkAll?: boolean;
+  onOpenPosition?: (asset: string) => void;
 }) {
   return (
     <div className="v10Groups">
@@ -574,6 +607,7 @@ function AccountsV10({
                 key={a.id}
                 account={a}
                 styleId={styleId}
+                onOpenPosition={onOpenPosition}
                 /* Ekran rachunku jest na razie tylko dla Glownego — w prototypie
                    kazda karta (u Dawida) prowadzi wlasnie tam. */
                 onOpen={
@@ -1213,6 +1247,14 @@ export function PortfolioScreen({
                   onOpenAccount={onOpenAccount}
                   groups={scen ? clientGroups(scen) : undefined}
                   linkAll={!scen}
+                  /* Klasa aktywow -> ekran obligacji (jedyny gotowy), gotowka ->
+                     szuflada wolnej gotowki — jak klik w legendzie wykresu. */
+                  onOpenPosition={
+                    scen
+                      ? undefined
+                      : (asset) =>
+                          asset === 'cash' ? setCashKind('Wolna gotówka') : onOpenAsset(DETAIL_ASSETS.has(asset) ? asset : 'corp')
+                  }
                 />
               ) : view === 'Aktywa' ? (
                 <>
