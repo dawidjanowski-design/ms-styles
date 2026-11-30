@@ -23,6 +23,7 @@ import {
 import {
   jednostka,
   kwota,
+  odmiana,
   podsumowanie,
   procent,
   wiersze,
@@ -808,6 +809,68 @@ function Ops() {
 
 /* ---------------------------------- ekran ---------------------------------- */
 
+/* ------------------------------ pusta waluta ------------------------------ */
+
+const SYMBOL: Record<string, string> = { PLN: 'zł', EUR: '€', USD: '$' };
+
+/* Zamiast zer w metrykach i cudzych danych w analizie — jeden blok z tym,
+   co klient faktycznie ma w innych walutach, i droga do zakupu. */
+function EmptyCurrency({
+  currency,
+  onCurrencyChange,
+}: {
+  currency: Currency;
+  onCurrencyChange: (c: Currency) => void;
+}) {
+  const inne = CURRENCIES.filter((c) => c !== 'Łącznie' && c !== currency)
+    .map((c) => ({ c: c as Currency, p: podsumowanie(c as Currency) }))
+    .filter((x) => !x.p.pusto);
+  return (
+    <section className="corpEmptyState">
+      <div className="corpEmptyState__mark" aria-hidden="true">
+        <span>{SYMBOL[jednostka(currency)] ?? jednostka(currency)}</span>
+      </div>
+      <h2 className="corpEmptyState__title">Brak obligacji w {jednostka(currency)}</h2>
+      <p className="corpEmptyState__text">
+        Nie masz obligacji korporacyjnych rozliczanych w {jednostka(currency)}. Po pierwszym
+        zakupie pojawią się tu pozycje, wynik i kalendarz wypłat.
+      </p>
+      <div className="corpEmptyState__actions">
+        <button type="button" className="btn btn--primary corpBuy">
+          <Plus size={16} />
+          Kup obligacje w {jednostka(currency)}
+        </button>
+        <button type="button" className="btn" onClick={() => onCurrencyChange('Łącznie')}>
+          Pokaż wszystkie waluty
+        </button>
+      </div>
+      {inne.length > 0 && (
+        <div className="corpEmptyState__other">
+          <span className="corpEmptyState__otherLabel">Twoje obligacje w innych walutach</span>
+          <div className="corpEmptyState__list">
+            {inne.map(({ c, p }) => (
+              <button
+                type="button"
+                className="corpEmptyState__cur"
+                key={c}
+                onClick={() => onCurrencyChange(c)}
+              >
+                <span className="corpEmptyState__curCode">{c}</span>
+                <span className="corpEmptyState__curValue">{kwota(p.value, c)}</span>
+                <span className="corpEmptyState__curSub">
+                  {odmiana(p.emitenci, ['emitent', 'emitentów', 'emitentów'])} ·{' '}
+                  {odmiana(p.serie, ['seria', 'serie', 'serii'])}
+                </span>
+                <ChevronRight size={16} className="corpEmptyState__curChev" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function CorpBondsV10({
   currency,
   onCurrencyChange,
@@ -853,7 +916,7 @@ export function CorpBondsV10({
               <ClassSwitch onBack={onBack} />
               <div className="corpHead__amountRow">
                 <Amount int={calosc} dec={`,${dec}`} />
-                <span className="resultCard__rate">+8%</span>
+                {!p.pusto && <span className="resultCard__rate">+8%</span>}
               </div>
               <p className="corpHead__sub">
                 {currency === 'Łącznie'
@@ -874,12 +937,18 @@ export function CorpBondsV10({
             </div>
           </div>
 
-          <Summary currency={currency} />
-          <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} />
-          <Widgets />
-          <Flows />
-          <Closed />
-          <Ops />
+          {p.pusto ? (
+            <EmptyCurrency currency={currency} onCurrencyChange={onCurrencyChange} />
+          ) : (
+            <>
+              <Summary currency={currency} />
+              <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} />
+              <Widgets />
+              <Flows />
+              <Closed />
+              <Ops />
+            </>
+          )}
         </div>
       </div>
     </div>

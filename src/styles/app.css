@@ -2880,3 +2880,41 @@ select.field__control {
 .corpFlow { gap: 4px; }
 .corpFlow__label { margin-top: 4px; }
 .corpFlow__stack { gap: 4px; }
+
+/* Pusta waluta na ekranie obligacji */
+[data-style='10'] .corpEmptyState {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 56px 32px 32px; background: var(--card-bg); border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+[data-style='10'] .corpEmptyState__mark {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--shell-bg); box-shadow: inset 0 0 0 1px var(--shell-line);
+  position: relative; margin-bottom: 20px;
+}
+[data-style='10'] .corpEmptyState__mark::after {
+  content: ''; position: absolute; inset: -8px; border-radius: 50%;
+  border: 1px dashed var(--shell-line);
+}
+[data-style='10'] .corpEmptyState__mark span { font-size: 24px; font-weight: 500; color: var(--ink); }
+[data-style='10'] .corpEmptyState__title { margin: 0; font-size: 20px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em; }
+[data-style='10'] .corpEmptyState__text { margin: 8px 0 0; max-width: 440px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+[data-style='10'] .corpEmptyState__actions { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; justify-content: center; }
+[data-style='10'] .corpEmptyState__other {
+  width: 100%; max-width: 640px; margin-top: 40px; padding-top: 24px;
+  border-top: 1px solid var(--shell-line); display: flex; flex-direction: column; gap: 12px;
+}
+[data-style='10'] .corpEmptyState__otherLabel { font-size: 13px; color: var(--muted); }
+[data-style='10'] .corpEmptyState__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+[data-style='10'] .corpEmptyState__cur {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'code chev' 'val chev' 'sub chev';
+  row-gap: 2px; align-items: center; text-align: left; padding: 14px 16px; border-radius: 14px;
+  border: 0; background: var(--shell-bg); cursor: pointer; font: inherit;
+  transition: background 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+[data-style='10'] .corpEmptyState__cur:hover { background: var(--card-bg); box-shadow: var(--shadow-card); }
+[data-style='10'] .corpEmptyState__curCode { grid-area: code; font-size: 13px; color: var(--muted); }
+[data-style='10'] .corpEmptyState__curValue { grid-area: val; font-size: 16px; font-weight: 500; color: var(--ink); }
+[data-style='10'] .corpEmptyState__curSub { grid-area: sub; font-size: 13px; color: var(--muted); }
+[data-style='10'] .corpEmptyState__curChev { grid-area: chev; color: var(--muted); transition: transform 140ms var(--ease); }
+[data-style='10'] .corpEmptyState__cur:hover .corpEmptyState__curChev { transform: translateX(2px); color: var(--ink); }
