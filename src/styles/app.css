@@ -3106,3 +3106,35 @@ select.field__control {
 /* Nr 12: struktura emitentow bez kolumn Serie i Najblizszy wykup. */
 .corpTable--lean .corpRow { grid-template-columns: 2.2fr 1fr 1.4fr 1.4fr 0.8fr; }
 .corpHead--center { align-items: center; }
+
+/* ================= nr 12: mozaika emitentow (Figma 70:2814) ================= */
+.mosaic { position: relative; height: 320px; margin-top: -16px; }
+.mosaic__tile {
+  --mc: #2f5cf5;
+  position: absolute; padding: 3px; border: 0; background: transparent; font: inherit; text-align: left;
+  cursor: pointer;
+}
+.mosaic__tile:disabled { cursor: default; }
+.mosaic__inner {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  width: 100%; height: 100%; padding: 14px 16px; overflow: hidden;
+  border-radius: 10px; background: color-mix(in srgb, var(--mc) 7%, var(--card-bg));
+  box-shadow: inset 0 3px 0 var(--mc), var(--shadow-card);
+  transition: background 160ms var(--ease), transform 160ms var(--ease);
+}
+.mosaic__tile:not(:disabled):hover .mosaic__inner { background: color-mix(in srgb, var(--mc) 13%, var(--card-bg)); }
+.mosaic__tile:focus-visible { outline: none; }
+.mosaic__tile:focus-visible .mosaic__inner { outline: 2px solid var(--ink); outline-offset: 1px; }
+.mosaic__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.mosaic__name { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mosaic__share { font-size: 13px; font-weight: 500; color: var(--mc); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mosaic__value { font-size: 20px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mosaic__tile.is-small .mosaic__inner { padding: 10px 12px; }
+.mosaic__tile.is-small .mosaic__value { font-size: 14px; }
+.mosaic__tile--c1 { --mc: #2f5cf5; }
+.mosaic__tile--c2 { --mc: #1aa7d6; }
+.mosaic__tile--c3 { --mc: #ee7a2b; }
+.mosaic__tile--c4 { --mc: #d9a40e; }
+.mosaic__tile--c5 { --mc: #1f9d5c; }
+.mosaic__tile--c6 { --mc: #8b5cf6; }
+.mosaic__tile--c7 { --mc: #e0457b; }

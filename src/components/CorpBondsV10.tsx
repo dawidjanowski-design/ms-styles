@@ -36,6 +36,7 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { DropdownV10 } from './DropdownV10';
 import { DateRangeV10 } from './DateRangeV10';
+import { IssuerMosaicV10 } from './IssuerMosaicV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
 import { DETAIL_ASSETS, META, TrendValue } from './Portfolio';
@@ -326,7 +327,9 @@ function Structure({
   /** nr 12: emitenci bez kolumn Serie i Najblizszy wykup, udzial bez paska */
   lean?: boolean;
 }) {
-  const [grouping, setGrouping] = useState('Emitenci');
+  const [groupingState, setGrouping] = useState('Emitenci');
+  /* Nr 12: emitentow pokazuje mozaika nad tabela — tabela tylko z seriami. */
+  const grouping = leanVariant ? 'Serie' : groupingState;
   /* Udzial malejaco to domyslny porzadek: najpierw to, co wazy najwiecej. */
   const [sort, setSort] = useState<Sort>({ col: 'share', dir: -1 });
   /* Kolumna wartosci ma dwie metryki — biezaca i nominalna. */
@@ -491,7 +494,9 @@ function Structure({
           <h2 className="sectionTitle">Struktura portfela</h2>
         </div>
         <div className="corpSection__actions">
-          <Pills items={['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
+          {!leanVariant && (
+            <Pills items={['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
+          )}
           {/* Jedyna grafitowa akcja ekranu obligacji — jak „Wpłać” na Portfelu. */}
           <button type="button" className="btn btn--primary corpBuy">
             <Plus size={16} />
@@ -1072,7 +1077,10 @@ export function CorpBondsV10({
           ) : (
             <>
               {v12 ? (
-                <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} />
+                <>
+                  <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} />
+                  <IssuerMosaicV10 currency={currency} onOpenIssuer={onOpenIssuer} />
+                </>
               ) : (
                 <Summary currency={currency} />
               )}
