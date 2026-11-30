@@ -3042,7 +3042,8 @@ select.field__control {
 .addAll__note { font-size: 13px; color: var(--muted); font-weight: 400; }
 /* Nr 11/12: limit IKE zaraz pod kwota, bez szarego tla i podpisu —
    tylko „ile z ilu” i pasek. */
-[data-v11] .acctV10 > .acctCard__limit { order: 0; padding: 0; margin: 0; background: none; gap: 6px; }
+[data-v11] .acctV10 > .acctV10__head { order: -2; }
+[data-v11] .acctV10 > .acctCard__limit { order: -1; padding: 0; margin: 0; background: none; gap: 6px; }
 [data-v11] .acctV10 .acctCard__limitLabel,
 [data-v11] .acctV10 .acctCard__limitPct { display: none; }
 [data-v11] .acctV10 .acctCard__limitValue { font-size: 13px; font-weight: 400; color: var(--muted); }
