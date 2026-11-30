@@ -61,7 +61,7 @@ export default function App() {
   const [client, setClient] = useState<ClientId>(() => {
     try {
       const v = localStorage.getItem('ms-client');
-      return v === 'ak' || v === 'mw' || v === 'zn' ? v : 'dj';
+      return v === 'ak' || v === 'mw' || v === 'zn' || v === 'pk' ? v : 'dj';
     } catch {
       return 'dj';
     }
@@ -145,6 +145,7 @@ export default function App() {
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}
           variant={picked}
+          client={client}
         />
       )}
       {screen.name === 'asset' && styleId !== '10' && (

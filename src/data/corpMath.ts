@@ -27,9 +27,16 @@ export const w = (s: Serie, pole: Pole, waluta: Currency): number => {
 
 export const jednostka = (waluta: Currency) => (waluta === 'Łącznie' ? 'PLN' : waluta);
 
+/* Zestaw serii aktywnego klienta — ekran obligacji ustawia go przed
+   renderem (prototyp: klient z wieloma emitentami ma wlasna liste). */
+let aktywne: Serie[] = CORP_SERIES;
+export const ustawSerie = (lista: Serie[]) => {
+  aktywne = lista;
+};
+
 /** Serie widoczne w danej walucie. „Łącznie" pokazuje wszystko. */
 export const serieW = (waluta: Currency): Serie[] =>
-  waluta === 'Łącznie' ? CORP_SERIES : CORP_SERIES.filter((s) => s.cur === waluta);
+  waluta === 'Łącznie' ? aktywne : aktywne.filter((s) => s.cur === waluta);
 
 export const kwota = (v: number, waluta: Currency) =>
   `${Math.round(v)

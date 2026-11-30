@@ -2417,6 +2417,7 @@ select.field__control {
 .clientAv--ak { background: #3d6b4f; }
 .clientAv--mw { background: #7a4b2e; }
 .clientAv--zn { background: #5b4a8a; }
+.clientAv--pk { background: #2e5a7a; }
 .clientSw__menu {
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 200;
   width: 320px; padding: 6px; border-radius: 16px; background: var(--card-bg);
@@ -3108,13 +3109,24 @@ select.field__control {
 .corpHead--center { align-items: center; }
 
 /* ================= nr 12: mozaika emitentow (Figma 70:2814) ================= */
-.mosaic { position: relative; height: 320px; margin-top: -16px; }
+.mosaicWrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: -16px; }
+.mosaic { position: relative; width: 100%; height: 320px; }
+.mosaic--all { height: 480px; }
+.mosaic__less {
+  height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent;
+  font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer;
+}
+.mosaic__less:hover { background: var(--row-hover); }
+.mosaic__tile--c0 { --mc: #8a8f98; }
+.mosaic__tile.is-static { cursor: default; }
+.mosaicTip__list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.mosaicTip__item { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.mosaicTip__hint { margin-top: 4px; font-size: 13px; opacity: 0.6; }
 .mosaic__tile {
   --mc: #2f5cf5;
   position: absolute; padding: 3px; border: 0; background: transparent; font: inherit; text-align: left;
   cursor: pointer;
 }
-.mosaic__tile:disabled { cursor: default; }
 .mosaic__inner {
   display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   width: 100%; height: 100%; padding: 14px 16px; overflow: hidden;
@@ -3122,7 +3134,7 @@ select.field__control {
   box-shadow: inset 0 3px 0 var(--mc);
   transition: background 160ms var(--ease), transform 160ms var(--ease);
 }
-.mosaic__tile:not(:disabled):hover .mosaic__inner { background: color-mix(in srgb, var(--mc) 13%, var(--card-bg)); }
+.mosaic__tile:not(.is-static):hover .mosaic__inner { background: color-mix(in srgb, var(--mc) 13%, var(--card-bg)); }
 .mosaic__tile:focus-visible { outline: none; }
 .mosaic__tile:focus-visible .mosaic__inner { outline: 2px solid var(--ink); outline-offset: 1px; }
 .mosaic__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }

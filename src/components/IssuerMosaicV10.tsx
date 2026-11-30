@@ -68,6 +68,10 @@ function uklad(tiles: Tile[], out: Box[]) {
   }
 }
 
+const TOP = 8;
+const RESZTA = '__reszta';
+const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
+
 export function IssuerMosaicV10({
   currency,
   onOpenIssuer,
@@ -76,75 +80,104 @@ export function IssuerMosaicV10({
   onOpenIssuer: (issuer: string) => void;
 }) {
   const [hot, setHot] = useState<string | null>(null);
+  /* Przy wielu emitentach: 8 najwiekszych + kafelek „Pozostali”, ktory
+     rozwija mozaike do pelnej listy. */
+  const [wszyscy, setWszyscy] = useState(false);
   const rows = wiersze(currency, 'Emitenci')
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value);
   const suma = rows.reduce((a, r) => a + r.value, 0);
   if (!suma) return null;
+  const zwin = rows.length > TOP + 1 && !wszyscy;
+  const glowni = zwin ? rows.slice(0, TOP) : rows;
+  const reszta = zwin ? rows.slice(TOP) : [];
+  const tiles: Tile[] = glowni.map((r, i) => ({ id: r.id, title: r.title, value: r.value, color: (i % 7) + 1 }));
+  if (reszta.length)
+    tiles.push({
+      id: RESZTA,
+      title: `Pozostali · ${reszta.length} emitentów`,
+      value: reszta.reduce((a, r) => a + r.value, 0),
+      color: 0,
+    });
   const boxes: Box[] = [];
-  uklad(
-    rows.map((r, i) => ({ id: r.id, title: r.title, value: r.value, color: (i % 7) + 1 })),
-    boxes,
-  );
+  uklad([...tiles].sort((a, b) => b.value - a.value), boxes);
 
   return (
-    <div
-      className="mosaic"
-      role="list"
-      aria-label="Emitenci według wartości"
-      onMouseLeave={() => setHot(null)}
-    >
-      {boxes.map((b) => {
-        const udzial = `${((b.value / suma) * 100).toFixed(1).replace('.', ',')}%`;
-        /* Maly kafelek: bez kwoty, a najmniejszy tylko z udzialem w dymku. */
-        const maly = b.w * b.h < 700;
-        const link = Boolean(CORP_ISSUERS[b.id]);
-        return (
-          <button
-            type="button"
-            role="listitem"
-            key={b.id}
-            className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''}`}
-            style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
-            aria-label={`${b.title} · ${udzial} · ${kwota(b.value, currency)}`}
-            onMouseEnter={() => setHot(b.id)}
-            onFocus={() => setHot(b.id)}
-            onBlur={() => setHot(null)}
-            onClick={link ? () => onOpenIssuer(b.id) : undefined}
-            disabled={!link}
-          >
-            <span className="mosaic__inner">
-              <span className="mosaic__top">
-                <span className="mosaic__name">{b.title}</span>
-                <span className="mosaic__share">{udzial}</span>
+    <div className="mosaicWrap">
+      <div
+        className={`mosaic ${wszyscy ? 'mosaic--all' : ''}`}
+        role="list"
+        aria-label="Emitenci według wartości"
+        onMouseLeave={() => setHot(null)}
+      >
+        {boxes.map((b) => {
+          const udzial = pct(b.value, suma);
+          const maly = b.w * b.h < 700;
+          const rest = b.id === RESZTA;
+          const link = rest || Boolean(CORP_ISSUERS[b.id]);
+          return (
+            <button
+              type="button"
+              role="listitem"
+              key={b.id}
+              className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'}`}
+              style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
+              aria-label={`${b.title} · ${udzial} · ${kwota(b.value, currency)}`}
+              aria-disabled={!link}
+              onMouseEnter={() => setHot(b.id)}
+              onFocus={() => setHot(b.id)}
+              onBlur={() => setHot(null)}
+              onClick={rest ? () => setWszyscy(true) : link ? () => onOpenIssuer(b.id) : undefined}
+            >
+              <span className="mosaic__inner">
+                <span className="mosaic__top">
+                  <span className="mosaic__name">{b.title}</span>
+                  <span className="mosaic__share">{udzial}</span>
+                </span>
+                <span className="mosaic__value">{kwota(b.value, currency).replace(/,00(?= )/, '')}</span>
               </span>
-              <span className="mosaic__value">{kwota(b.value, currency).replace(/,00(?= )/, '')}</span>
-            </span>
-          </button>
-        );
-      })}
-      {/* Dymek pod kafelkiem: pelna nazwa (w malych kafelkach sie ucina),
-          udzial i kwota. */}
-      {(() => {
-        const b = boxes.find((x) => x.id === hot);
-        if (!b) return null;
-        const dol = b.y + b.h > 70;
-        return (
-          <div
-            className={`mosaicTip ${dol ? 'mosaicTip--up' : ''}`}
-            role="tooltip"
-            style={{
-              left: `${Math.min(Math.max(b.x + b.w / 2, 12), 88)}%`,
-              top: dol ? `${b.y}%` : `${b.y + b.h}%`,
-            }}
-          >
-            <span className="mosaicTip__name">{b.title}</span>
-            <span className="mosaicTip__row">
-              {`${((b.value / suma) * 100).toFixed(1).replace('.', ',')}%`} · {kwota(b.value, currency)}
-            </span>
-          </div>
-        );
-      })()}
+            </button>
+          );
+        })}
+        {/* Dymek pod kafelkiem: pelna nazwa, udzial i kwota; przy „Pozostalych”
+            lista schowanych emitentow. */}
+        {(() => {
+          const b = boxes.find((x) => x.id === hot);
+          if (!b) return null;
+          const dol = b.y + b.h > 70;
+          return (
+            <div
+              className={`mosaicTip ${dol ? 'mosaicTip--up' : ''}`}
+              role="tooltip"
+              style={{
+                left: `${Math.min(Math.max(b.x + b.w / 2, 14), 86)}%`,
+                top: dol ? `${b.y}%` : `${b.y + b.h}%`,
+              }}
+            >
+              <span className="mosaicTip__name">{b.title}</span>
+              <span className="mosaicTip__row">
+                {pct(b.value, suma)} · {kwota(b.value, currency)}
+              </span>
+              {b.id === RESZTA && (
+                <span className="mosaicTip__list">
+                  {reszta.map((r) => (
+                    <span className="mosaicTip__item" key={r.id}>
+                      <span>{r.title}</span>
+                      <span>{pct(r.value, suma)}</span>
+                    </span>
+                  ))}
+                  <span className="mosaicTip__hint">Kliknij, aby pokazać wszystkich</span>
+                </span>
+              )}
+            </div>
+          );
+        })()}
+      </div>
+      {rows.length > TOP + 1 && wszyscy && (
+        <button type="button" className="mosaic__less" onClick={() => setWszyscy(false)}>
+          Pokaż {TOP} największych
+        </button>
+      )}
     </div>
   );
 }

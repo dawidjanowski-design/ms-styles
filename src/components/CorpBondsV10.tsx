@@ -25,6 +25,7 @@ import {
   kwota,
   odmiana,
   podsumowanie,
+  ustawSerie,
   procent,
   wiersze,
   type Wiersz,
@@ -37,6 +38,7 @@ import { useScreenBarV10 } from './ScreenBarV10';
 import { DropdownV10 } from './DropdownV10';
 import { DateRangeV10 } from './DateRangeV10';
 import { IssuerMosaicV10 } from './IssuerMosaicV10';
+import { CORP_SERIES_MANY } from '../data/corpManyV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
 import { DETAIL_ASSETS, META, TrendValue } from './Portfolio';
@@ -993,6 +995,7 @@ export function CorpBondsV10({
   onOpenIssuer,
   onOpenSeries,
   variant,
+  client,
 }: {
   currency: Currency;
   onCurrencyChange: (c: Currency) => void;
@@ -1001,7 +1004,10 @@ export function CorpBondsV10({
   onOpenSeries: (id: string) => void;
   /** nr 11/12 — kopie nr 10 z roznicami */
   variant?: string;
+  /** klient z przelacznika — „pk” ma obligacje od 20 emitentow */
+  client?: string;
 }) {
+  ustawSerie(client === 'pk' ? CORP_SERIES_MANY : CORP_SERIES);
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const p = podsumowanie(currency);
   const [calosc, dec] = kwota(p.value, currency).split(',');

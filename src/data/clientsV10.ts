@@ -7,13 +7,16 @@ import { ASSETS, CASH, V10_ACCOUNT_GROUPS, type Metric, type ResultRange, type V
 import type { CurrencyView } from './currencies';
 import type { CashDetail, CashKind, CashRow } from './cashV10';
 
-export type ClientId = 'dj' | 'ak' | 'mw' | 'zn';
+export type ClientId = 'dj' | 'ak' | 'mw' | 'zn' | 'pk';
+/** Klienci z wlasnym scenariuszem portfela (pk ma portfel Dawida, inne obligacje). */
+export type ScenId = Exclude<ClientId, 'dj' | 'pk'>;
 
 export const CLIENTS: { id: ClientId; name: string; initials: string; note: string }[] = [
   { id: 'dj', name: 'Dawid Jankowski', initials: 'DJ', note: 'Pełny portfel · PLN, EUR, USD' },
   { id: 'ak', name: 'Katarzyna Lewandowska', initials: 'KL', note: 'Tylko obligacje korporacyjne' },
   { id: 'mw', name: 'Tomasz Zieliński', initials: 'TZ', note: 'Fundusze, Asset Management i IKE' },
   { id: 'zn', name: 'Julia Kamińska', initials: 'JK', note: 'Nowy klient · tylko gotówka' },
+  { id: 'pk', name: 'Paweł Kowalski', initials: 'PK', note: 'Obligacje od 20 emitentów' },
 ];
 
 /* Kafelek klasy, ktorej klient nie ma — w miejscu jej karty. */
@@ -39,7 +42,7 @@ type Spec = {
   periods: Record<string, string>;
 };
 
-const SPEC: Record<Exclude<ClientId, 'dj'>, Spec> = {
+const SPEC: Record<ScenId, Spec> = {
   ak: {
     assets: {
       corp: {
@@ -147,9 +150,9 @@ const LABEL: Record<string, string> = {
 };
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
-export const hasScenario = (id: ClientId): id is Exclude<ClientId, 'dj'> => id !== 'dj';
+export const hasScenario = (id: ClientId): id is ScenId => id !== 'dj' && id !== 'pk';
 
-export function clientView(id: Exclude<ClientId, 'dj'>): CurrencyView {
+export function clientView(id: ScenId): CurrencyView {
   const c = SPEC[id];
   const cashT = c.cash.free + c.cash.blocked + c.cash.transit;
   const invest = Object.values(c.assets).reduce((t, a) => t + a.amount, 0);
@@ -180,7 +183,7 @@ export function clientView(id: Exclude<ClientId, 'dj'>): CurrencyView {
 
 /* Grupy rachunkow: tytuly, opisy i kafelki „dodaj” z danych Dawida,
    rachunki z scenariusza. Pusta grupa bez kafelka znika. */
-export function clientGroups(id: Exclude<ClientId, 'dj'>): V10AccountGroup[] {
+export function clientGroups(id: ScenId): V10AccountGroup[] {
   const c = SPEC[id];
   const BADGE: Record<string, string> = { maklerskie: 'maklerski', am: 'AM', oki: 'nazwa stała' };
   return V10_ACCOUNT_GROUPS.map((g) => ({
@@ -201,7 +204,7 @@ export function clientGroups(id: Exclude<ClientId, 'dj'>): V10AccountGroup[] {
   })).filter((g) => g.accounts.length || g.add);
 }
 
-export function clientResult(id: Exclude<ClientId, 'dj'>): ResultRange[] {
+export function clientResult(id: ScenId): ResultRange[] {
   const CAPTION: Record<string, string> = {
     '12M': 'Wynik za ostatnie 12 miesięcy',
     '24M': 'Wynik za ostatnie 24 miesiące',
@@ -223,7 +226,7 @@ export function clientResult(id: Exclude<ClientId, 'dj'>): ResultRange[] {
   }));
 }
 
-export function clientCash(id: Exclude<ClientId, 'dj'>): Record<CashKind, CashDetail> {
+export function clientCash(id: ScenId): Record<CashKind, CashDetail> {
   const c = SPEC[id];
   const accs = Object.values(c.groups).flat();
   const acc = (aid: string) => accs.find((a) => a.id === aid)!;
