@@ -872,9 +872,9 @@ function AssetCard({
     styleId === '10'
       ? asset.highlights.filter((m) => m.label !== 'Najbliższy wykup')
       : styleId === '1'
-        ? (V1_HIGHLIGHTS[asset.id] ?? asset.highlights)
-            .filter((m) => m.label !== 'Najbliższy wykup')
-            .map((m) => (m.label === 'Śr. rentowność (ważona)' ? { ...m, label: 'Śr. rentowność' } : m))
+        ? (V1_HIGHLIGHTS[asset.id] ?? asset.highlights).map((m) =>
+            m.label === 'Śr. rentowność (ważona)' ? { ...m, label: 'Śr. rentowność' } : m,
+          )
         : asset.highlights;
   const footRows = asset.rows;
   const dates = v5 ? asset.highlights.filter(isDate) : [];
