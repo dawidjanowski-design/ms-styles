@@ -2922,7 +2922,7 @@ select.field__control {
 [data-style='10'] .screen { min-height: calc(100vh - 68px); }
 
 /* Pulpit: biezace zlecenia w skorupie jak tabele obligacji */
-.ordShell { padding: 0 4px 4px; }
+.ordShell { padding: 0; }
 .ordRow {
   display: grid; grid-template-columns: minmax(0, 2.4fr) 1fr 1.4fr 0.9fr 1fr 16px;
   align-items: center; gap: 16px; width: 100%; padding: 16px 20px;
@@ -2932,7 +2932,7 @@ select.field__control {
 }
 .ordRow:not(.ordRow--head):hover { background: var(--row-hover); }
 .ordShell .corpShell__inner .ordRow:first-child { border-top-left-radius: var(--card-radius); border-top-right-radius: var(--card-radius); }
-.ordRow--head { padding: 14px 24px 10px; border-bottom: 0; cursor: default; font-size: 13px; color: var(--muted); }
+.ordRow--head { padding: 14px 20px 10px; border-bottom: 0; cursor: default; font-size: 13px; color: var(--muted); }
 .ordRow__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ordRow__name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ordRow__sub { font-size: 13px; color: var(--muted); }
