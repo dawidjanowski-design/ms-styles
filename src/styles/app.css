@@ -3081,9 +3081,10 @@ select.field__control {
 }
 .r1__btn:hover { background: var(--screen-bg); }
 .r1__btn svg { color: var(--muted); }
-.r1__note { align-self: flex-end; margin-top: -4px; font-size: 13px; color: var(--muted); }
+.r1__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: -4px; }
+.r1__note { font-size: 13px; color: var(--muted); }
 @media (max-width: 900px) { .r1__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Nr 1: stopa zwrotu na zielono (zielen wyniku z nr 2), nie w kolorze obligacji nr 1. */
 [data-style='1'] { --rate-pos: #046816; --rate-pos-bg: #e0eae1; }
 [data-style='1'] .r1 .resultCard__rate { background: var(--rate-pos-bg); color: var(--rate-pos); font-size: 14px; padding: 5px 14px; }
-.r1__btn { margin-right: -14px; }
+.r1__btn { margin-left: -14px; }

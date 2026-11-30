@@ -716,17 +716,11 @@ function ResultSectionV1() {
         <div className="r1__top">
           <div className="r1__block">
             <span className="r1__label">{d.caption}</span>
-            <div className="r1__amountRow">
-              <Amount int={d.amount} dec={d.decimals} className="r1__main" />
-              <span className="resultCard__rate">
-                Stopa zwrotu: {/^\d/.test(d.rate) ? `+${d.rate}` : d.rate}
-              </span>
-            </div>
+            <Amount int={d.amount} dec={d.decimals} className="r1__main" />
           </div>
-          <button type="button" className="r1__btn">
-            Pogłębiona analiza wyniku
-            <ChevronRight size={16} />
-          </button>
+          <span className="resultCard__rate">
+            Stopa zwrotu: {/^\d/.test(d.rate) ? `+${d.rate}` : d.rate}
+          </span>
         </div>
         <div className="divider" />
         <div className="r1__stats">
@@ -737,7 +731,13 @@ function ResultSectionV1() {
             </div>
           ))}
         </div>
-        <span className="r1__note">{d.note}</span>
+        <div className="r1__foot">
+          <button type="button" className="r1__btn">
+            Pogłębiona analiza wyniku
+            <ChevronRight size={16} />
+          </button>
+          <span className="r1__note">{d.note}</span>
+        </div>
       </article>
     </section>
   );
