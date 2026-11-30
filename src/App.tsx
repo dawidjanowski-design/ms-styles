@@ -144,6 +144,7 @@ export default function App() {
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}
+          variant={picked}
         />
       )}
       {screen.name === 'asset' && styleId !== '10' && (

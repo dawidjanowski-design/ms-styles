@@ -261,10 +261,13 @@ function Structure({
   currency,
   onOpenIssuer,
   onOpenSeries,
+  lean: leanVariant = false,
 }: {
   currency: Currency;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
+  /** nr 12: emitenci bez kolumn Serie i Najblizszy wykup, udzial bez paska */
+  lean?: boolean;
 }) {
   const [grouping, setGrouping] = useState('Emitenci');
   /* Udzial malejaco to domyslny porzadek: najpierw to, co wazy najwiecej. */
@@ -299,6 +302,8 @@ function Structure({
   });
 
   const etykietaWartosci = metric === 'value' ? 'Wartość bieżąca' : 'Wartość nominalna';
+  /* Nr 12, widok emitentow: liczba serii pod nazwa zamiast kolumny. */
+  const lean = leanVariant && grouping === 'Emitenci';
 
   const komorki = (r: Wiersz, total?: boolean) => {
     /* Wiersz emitenta albo serii z wlasna karta prowadzi do niej. */
@@ -317,11 +322,15 @@ function Structure({
     >
       <span className="corpRow__issuer">
         {r.title}
-        {r.sub && <span className="corpRow__expand">{r.sub}</span>}
+        {lean ? (
+          <span className="corpRow__expand">{r.count}</span>
+        ) : (
+          r.sub && <span className="corpRow__expand">{r.sub}</span>
+        )}
       </span>
-      <span className="corpRow__cell">{r.count}</span>
+      {!lean && <span className="corpRow__cell">{r.count}</span>}
       <span className="corpRow__cell corpRow__cell--num">{procent(r.rate)}</span>
-      <span className="corpRow__cell corpRow__cell--num">{r.maturity}</span>
+      {!lean && <span className="corpRow__cell corpRow__cell--num">{r.maturity}</span>}
       <span className="corpRow__cell corpRow__cell--num">
         {r.curValue ? `≈ ${kwota(r[metric], currency)}` : kwota(r[metric], currency)}
         {r.curValue && <span className="corpRow__sub">{r.curValue}</span>}
@@ -330,7 +339,7 @@ function Structure({
         <span className="corpRow__shareValue">
           {suma ? procent((r[metric] / suma) * 100) : '—'}
         </span>
-        {!total && (
+        {!total && !lean && (
           <span className="corpShare">
             <span
               className="corpShare__fill"
@@ -443,18 +452,19 @@ function Structure({
         ) : (
           <>
             <div className="corpShell__inner">
-              <div className="corpTable">
+              <div className={`corpTable ${lean ? 'corpTable--lean' : ''}`}>
                 <div className="corpRow corpRow--head">
                   {naglowek('name', grouping === 'Serie' ? 'Seria' : 'Emitent', { sort: true })}
-                  {naglowek('count', grouping === 'Serie' ? 'Sztuk' : 'Serie', { sort: true })}
+                  {!lean && naglowek('count', grouping === 'Serie' ? 'Sztuk' : 'Serie', { sort: true })}
                   {naglowek('rate', grouping === 'Serie' ? 'Rentowność' : 'Śr. rentowność', {
                     num: true,
                     sort: true,
                   })}
-                  {naglowek('maturity', grouping === 'Serie' ? 'Wykup' : 'Najbliższy wykup', {
-                    num: true,
-                    sort: true,
-                  })}
+                  {!lean &&
+                    naglowek('maturity', grouping === 'Serie' ? 'Wykup' : 'Najbliższy wykup', {
+                      num: true,
+                      sort: true,
+                    })}
                   {naglowek('value', etykietaWartosci, { num: true, sort: true, menu: true })}
                   {naglowek('share', 'Udział', { num: true, sort: true })}
                 </div>
@@ -464,7 +474,7 @@ function Structure({
             </div>
 
             <div className="corpShell__foot">
-              <div className="corpTable">
+              <div className={`corpTable ${lean ? 'corpTable--lean' : ''}`}>
                 {komorki(
                   {
                     id: 'razem',
@@ -904,12 +914,15 @@ export function CorpBondsV10({
   onBack,
   onOpenIssuer,
   onOpenSeries,
+  variant,
 }: {
   currency: Currency;
   onCurrencyChange: (c: Currency) => void;
   onBack: () => void;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
+  /** nr 11/12 — kopie nr 10 z roznicami */
+  variant?: string;
 }) {
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const p = podsumowanie(currency);
@@ -973,7 +986,7 @@ export function CorpBondsV10({
           ) : (
             <>
               <Summary currency={currency} />
-              <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} />
+              <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} lean={variant === '12'} />
               <Widgets />
               <Flows />
               <Closed />
