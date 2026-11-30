@@ -46,10 +46,23 @@ export function IssuerDonutV10({
     return s;
   });
   const aktywny = seg.find((s) => s.id === hot);
+  /* Poziom dywersyfikacji z indeksu Herfindahla-Hirschmana (suma kwadratow
+     udzialow): ponizej 0,10 wysoka, do 0,20 srednia, powyzej niska. */
+  const hhi = seg.reduce((a, s) => a + (s.udzial / 100) ** 2, 0);
+  const poziom = hhi < 0.1 ? 'wysoka' : hhi <= 0.2 ? 'średnia' : 'niska';
   const otworz = (id: string) => (CORP_ISSUERS[id] ? () => onOpenIssuer(id) : undefined);
 
   return (
-    <section className="donut" onMouseLeave={() => setHot(null)}>
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="result__titleRow">
+          <h2 className="sectionTitle">Struktura emitentów</h2>
+          <span className={`divLevel divLevel--${poziom === 'wysoka' ? 'hi' : poziom === 'średnia' ? 'mid' : 'lo'}`}>
+            Dywersyfikacja: {poziom}
+          </span>
+        </div>
+      </div>
+    <div className="donut" onMouseLeave={() => setHot(null)}>
       <div className="donut__chart">
         <svg viewBox="0 0 320 320" role="img" aria-label="Udział emitentów w obligacjach korporacyjnych">
           {seg.map((s) => (
@@ -123,6 +136,7 @@ export function IssuerDonutV10({
           </li>
         ))}
       </ul>
+    </div>
     </section>
   );
 }
