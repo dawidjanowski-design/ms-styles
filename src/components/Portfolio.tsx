@@ -310,8 +310,8 @@ export function Legend({
         <div className="legend__cash">
           <div className="legend__cashInner">
             {cashTooltip ? <CashTip>{row(cash)}</CashTip> : <div>{row(cash)}</div>}
-            {styleId === '1' && cashCards ? (
-              <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cashByCurrency(cashCards)}</div>
+            {styleId === '1' && cashCards?.every((c) => c.rows.every((r) => /^[A-Z]{3}$/.test(r.label))) ? (
+              <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cashByCurrency(cashCards!)}</div>
             ) : (
               cash.sub && <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cash.sub}</div>
             )}
