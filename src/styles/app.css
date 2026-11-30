@@ -3117,7 +3117,6 @@ select.field__control {
   font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer;
 }
 .mosaic__less:hover { background: var(--row-hover); }
-.mosaic__tile--c0 { --mc: #8a8f98; }
 .mosaic__tile.is-static { cursor: default; }
 .mosaicTip__list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
 .mosaicTip__item { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; }
@@ -3171,3 +3170,4 @@ select.field__control {
 @container (max-width: 110px) {
   .mosaic__name, .mosaic__value { display: none; }
 }
+.mosaic__tile.mosaic__tile--c0 { --mc: #8a8f98; }

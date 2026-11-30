@@ -97,7 +97,7 @@ export function IssuerMosaicV10({
   if (reszta.length)
     tiles.push({
       id: RESZTA,
-      title: `Pozostali · ${reszta.length} emitentów`,
+      title: 'Pozostali',
       value: Math.min(reszta.reduce((a, r) => a + r.value, 0), glowni[glowni.length - 1].value * 0.9),
       real: reszta.reduce((a, r) => a + r.value, 0),
       color: 0,
