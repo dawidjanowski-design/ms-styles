@@ -138,7 +138,6 @@ function SplitChartV10() {
                   <span className="splitRow__part" key={p.cur}>
                     <span className="splitRow__cur">{p.cur}</span>
                     <span className="splitRow__amount">{p.amount}</span>
-                    {p.pln && <span className="splitRow__pln">{p.pln}</span>}
                   </span>
                 ))}
               </div>
