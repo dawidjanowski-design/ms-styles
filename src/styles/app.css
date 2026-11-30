@@ -3048,3 +3048,6 @@ select.field__control {
 [data-v11] .acctV10 .acctCard__limitPct { display: none; }
 [data-v11] .acctV10 .acctCard__limitValue { font-size: 13px; font-weight: 400; color: var(--muted); }
 [data-v11] .acctV10 .acctCard__limitTrack { margin-top: 0; height: 6px; }
+/* Krotki pasek obok kwoty limitu, zamiast na cala szerokosc karty. */
+[data-v11] .acctV10 > .acctCard__limit { flex-direction: row; align-items: center; gap: 10px; }
+[data-v11] .acctV10 .acctCard__limitTrack { width: 72px; height: 4px; flex: none; }
