@@ -124,7 +124,6 @@ export const CORP_STRUCTURE_NOTE =
 export type Widget = {
   id: string;
   title: string;
-  filters: string[];
   value: string;
   /** strzalka wzrostu/spadku zamiast znaku */
   trend?: boolean;
@@ -139,7 +138,6 @@ export const CORP_WIDGETS: Widget[] = [
   {
     id: 'odsetki',
     title: 'Wypłacone odsetki',
-    filters: ['12 miesięcy', 'Wszystkie pozycje'],
     value: '48 220,00 PLN',
     sub: 'w tym 12 480,00 PLN z pozycji zamkniętych',
     bars: [
@@ -160,15 +158,13 @@ export const CORP_WIDGETS: Widget[] = [
   {
     id: 'irr',
     title: 'Stopa zwrotu (IRR)',
-    filters: ['12 miesięcy', 'Aktualnie posiadane'],
     value: '+7,10%',
     trend: true,
-    sub: 'w skali roku · XI 2025 – X 2026',
+    sub: 'w skali roku',
   },
   {
     id: 'wynik',
     title: 'Wynik portfela',
-    filters: ['12 miesięcy'],
     value: '+62 540,00 PLN',
     trend: true,
     sub: 'nominalnie, po prowizjach',

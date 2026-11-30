@@ -598,11 +598,26 @@ function FlowsChart() {
 
 /* ----------------------------- analiza portfela ----------------------------- */
 
+/* Jeden okres dla wszystkich kafelkow analizy — przelacznik nad sekcja,
+   jak przy wyniku na Portfelu. */
+const OKRESY: Record<string, string> = {
+  '12M': 'XI 2025 – X 2026',
+  '24M': 'XI 2024 – X 2026',
+  'Od początku': 'III 2022 – X 2026',
+};
+
 function Widgets() {
+  const [okres, setOkres] = useState('12M');
   return (
     <section className="corpSection">
       <div className="corpSection__head">
-        <h2 className="sectionTitle">Analiza portfela</h2>
+        <div className="result__titleRow">
+          <h2 className="sectionTitle">Analiza portfela</h2>
+          <span className="result__period">{OKRESY[okres]}</span>
+        </div>
+        <div className="corpSection__actions">
+          <Pills items={Object.keys(OKRESY)} value={okres} onChange={setOkres} />
+        </div>
       </div>
       <div className="corpWidgets">
         {CORP_WIDGETS.map((w) => (
@@ -611,11 +626,6 @@ function Widgets() {
             key={w.id}
           >
             <h3 className="corpWidget__title">{w.title}</h3>
-            <div className="corpWidget__filters">
-              {w.filters.map((f) => (
-                <Select key={f} label={f} />
-              ))}
-            </div>
             <div className="corpWidget__value">
               <TrendValue value={w.value} on={Boolean(w.trend)} />
             </div>
