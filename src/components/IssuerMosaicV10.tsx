@@ -100,7 +100,8 @@ export function IssuerMosaicV10({
       color: 0,
     });
   const boxes: Box[] = [];
-  uklad([...tiles].sort((a, b) => b.value - a.value), boxes);
+  /* „Pozostali” zawsze na koncu (prawy dolny rog), nawet gdy suma jest duza. */
+  uklad(tiles, boxes);
 
   return (
     <div className="mosaicWrap">
