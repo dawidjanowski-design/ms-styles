@@ -3025,3 +3025,4 @@ select.field__control {
 .addAcct__item:disabled .addAcct__label { color: var(--muted); }
 .addAcct__label { font-size: 14px; font-weight: 500; color: var(--ink); }
 .addAcct__sub { font-size: 13px; color: var(--muted); }
+.v10Group__head:has(.addAcct) { position: relative; z-index: 60; }
