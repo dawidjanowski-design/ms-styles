@@ -3222,7 +3222,7 @@ select.field__control {
 .divLevel--lo { background: #fbe7e5; color: #c0392b; }
 
 /* Nr 12: struktura portfela jako lista serii w karcie */
-.strV12__full { height: var(--pill-h); padding: 0 14px; gap: 6px; }
+.strV12__full { height: 38px; padding: 0 18px; gap: 8px; font-size: 14px; }
 .strV12 .seriesRow { grid-template-columns: minmax(0, 1fr) 240px 110px 160px 14px; }
 .strV12 .seriesRow:not(.seriesRow--head):not(.is-static) { cursor: pointer; }
 .strV12 .seriesRow.is-static { cursor: default; }
