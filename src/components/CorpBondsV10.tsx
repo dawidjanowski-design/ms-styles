@@ -167,6 +167,82 @@ function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolea
   );
 }
 
+/* Nr 12: podsumowanie w jednej karcie, jak u emitenta (VEHIS) — wartosc
+   biezaca z wynikiem, 4 + 4 metryki, liczniki i skok do zamknietych pozycji. */
+function SummaryCard({
+  currency,
+  calosc,
+  dec,
+  udzial,
+}: {
+  currency: Currency;
+  calosc: string;
+  dec: string;
+  udzial: string;
+}) {
+  const p = podsumowanie(currency);
+  const wynikowe: Metric[] = [
+    { label: 'Śr. rentowność (ważona)', value: procent(p.rate), sub: 'do wykupu, w skali roku' },
+    { label: 'Wypłacone odsetki 12M', value: kwota(p.odsetki, currency), sub: 'ostatnie 12 miesięcy' },
+    { label: 'Stopa zwrotu 12M', value: `${p.stopa > 0 ? '+' : ''}${procent(p.stopa)}`, sub: 'IRR, w skali roku', trend: true },
+    { label: 'Wynik 12M', value: `+${kwota(p.wynik, currency)}`, sub: 'nominalnie, po prowizjach', trend: true },
+  ];
+  const warunki: Metric[] = [
+    { label: 'Wartość nominalna', value: kwota(p.nominal, currency) },
+    { label: 'Śr. oprocentowanie (ważone)', value: procent(p.coupon) },
+    { label: 'Najbliższa wypłata odsetek', value: '31.12.2026' },
+    { label: 'Najbliższy wykup', value: p.najblizszyWykup },
+  ];
+  const kafelek = (m: Metric) => (
+    <div className="resultStat" key={m.label}>
+      <span className="resultStat__label">{m.label}</span>
+      <span className="resultStat__value">
+        <TrendValue value={m.value} on={Boolean(m.trend)} />
+      </span>
+      {m.sub && <span className="resultStat__sub">{m.sub}</span>}
+    </div>
+  );
+  return (
+    <section className="resultCard">
+      <div className="resultCard__lead">
+        <span className="resultCard__caption">Wartość bieżąca</span>
+        <div className="resultCard__amountRow">
+          <Amount int={calosc} dec={`,${dec}`} className="resultCard__amount" />
+          <span className="resultCard__rate">+8%</span>
+        </div>
+        <span className="resultCard__note resultCard__note--left">{udzial}</span>
+      </div>
+      <div className="divider" />
+      <div className="resultCard__stats">{wynikowe.map(kafelek)}</div>
+      <div className="resultCard__stats">{warunki.map(kafelek)}</div>
+      <div className="divider" />
+      <div className="corpCounters">
+        <span className="corpCounter">
+          Emitenci<strong>{p.emitenci}</strong>
+        </span>
+        <span className="corpCounter">
+          Serie<strong>{p.serie}</strong>
+        </span>
+        <span className="corpCounter">
+          Rachunki<strong>{KONTA.length}</strong>
+        </span>
+        {CORP_CLOSED.length > 0 && (
+          <button
+            type="button"
+            className="corpLink issHead__closed"
+            onClick={() =>
+              document.getElementById('corpClosed')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          >
+            Zamknięte pozycje: {CORP_CLOSED.length}
+            <ChevronRight size={14} />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Summary({ currency }: { currency: Currency }) {
   const p = podsumowanie(currency);
 
@@ -742,7 +818,7 @@ function Flows() {
 
 function Closed() {
   return (
-    <section className="corpSection">
+    <section className="corpSection" id="corpClosed">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zamknięte pozycje</h2>
@@ -947,11 +1023,16 @@ export function CorpBondsV10({
   const udzial = V10_ALLOCATION.find((a) => a.id === 'corp')?.share ?? 0;
   /* Ten sam pasek przy przewijaniu co na Portfelu — rachunki i waluty
      przyklejaja sie w nim po prawej. */
+  const v12 = variant === '12';
   const { holderRef, bar } = useScreenBarV10(
     true,
-    <ClassSwitch onBack={onBack} compact />,
+    v12 ? CORP_HEAD.title : <ClassSwitch onBack={onBack} compact />,
     [currency, konta.length],
   );
+  const udzialTekst =
+    currency === 'Łącznie'
+      ? `${udzial.toFixed(1).replace('.', ',')}% wartości całego portfela`
+      : `wszystkie pozycje w ${jednostka(currency)}`;
   return (
     <div className="screenOuter">
       {bar}
@@ -972,6 +1053,17 @@ export function CorpBondsV10({
           {/* Naglowek jak na Portfelu: tytul (z przelacznikiem klasy), pod nim
               kwota z wynikiem i udzialem. Karta ponizej trzyma juz tylko metryki. */}
           <div className="corpHead">
+            {v12 ? (
+              /* Nr 12: naglowek jak u emitenta — sam tytul i sklad, kwota
+                 w karcie podsumowania. */
+              <div className="corpHead__text">
+                <h1 className="corpHead__title">{CORP_HEAD.title}</h1>
+                <p className="corpHead__sub">
+                  {odmiana(p.emitenci, ['emitent', 'emitentów', 'emitentów'])} ·{' '}
+                  {odmiana(p.serie, ['seria', 'serie', 'serii'])} · stan na {CORP_HEAD.asOf}
+                </p>
+              </div>
+            ) : (
             <div className="corpHead__text">
               <ClassSwitch onBack={onBack} />
               <div className="corpHead__amountRow">
@@ -985,6 +1077,7 @@ export function CorpBondsV10({
                 {' · '}stan na {CORP_HEAD.asOf}
               </p>
             </div>
+            )}
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={ACCOUNT_OPTIONS} value={konta} onChange={setKonta} />
@@ -1001,7 +1094,11 @@ export function CorpBondsV10({
             <EmptyCurrency currency={currency} onCurrencyChange={onCurrencyChange} />
           ) : (
             <>
-              <Summary currency={currency} />
+              {v12 ? (
+                <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} />
+              ) : (
+                <Summary currency={currency} />
+              )}
               <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} lean={variant === '12'} />
               <Widgets />
               <Flows />
