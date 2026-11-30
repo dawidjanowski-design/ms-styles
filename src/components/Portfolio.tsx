@@ -701,6 +701,51 @@ function AddAccountTile({ has }: { has: Set<string> }) {
 
 /* ----------------------------- wynik portfela ----------------------------- */
 
+/* Nr 1: wynik w jednej karcie — kwota i stopa zwrotu u gory, cztery szare
+   kafelki rachunku zmiany wartosci, na dole analiza i metoda z okresem. */
+function ResultSectionV1() {
+  const [range, setRange] = useState(RESULT_RANGES[0].id);
+  const d = RESULT_RANGES.find((r) => r.id === range) ?? RESULT_RANGES[0];
+  return (
+    <section className="result">
+      <div className="result__head">
+        <h2 className="sectionTitle">Wynik portfela</h2>
+        <Pills items={RESULT_RANGES.map((r) => r.id)} value={range} onChange={setRange} />
+      </div>
+      <article className="resultCard r1">
+        <div className="r1__top">
+          <div className="r1__block">
+            <span className="r1__label">{d.caption}</span>
+            <span className="r1__amount">
+              {d.amount}
+              {d.decimals}
+            </span>
+          </div>
+          <div className="r1__block r1__block--end">
+            <span className="r1__label">Stopa zwrotu</span>
+            <span className="r1__amount">{d.rate}</span>
+          </div>
+        </div>
+        <div className="r1__stats">
+          {d.stats.map((m) => (
+            <div className="r1__stat" key={m.label}>
+              <span className="r1__label">{m.label}</span>
+              <span className="r1__value">{m.value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="r1__foot">
+          <button type="button" className="r1__btn">
+            Pogłębiona analiza wyniku
+            <ChevronRight size={14} />
+          </button>
+          <span className="r1__note">{d.note}</span>
+        </div>
+      </article>
+    </section>
+  );
+}
+
 /* Sekcja z wireframe'u P01. Zakres zmienia wszystko w karcie naraz — kwote,
    stope zwrotu, cztery kafelki i okres w stopce — wiec trzymam go w jednym
    stanie, a nie w czterech. */
@@ -1309,6 +1354,8 @@ export function PortfolioScreen({
                klienta — pusta jest przygaszona, z kreska zamiast kwot. */
             keepEmpty={styleId === '10'}
           />
+
+          {styleId === '1' && <ResultSectionV1 />}
 
           {/* Wireframe stawia wynik miedzy gotowka a struktura: najpierw
               „ile mam pod reka”, potem „ile na tym zarobilem”, na koncu
