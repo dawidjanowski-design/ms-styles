@@ -3227,5 +3227,7 @@ select.field__control {
 .strV12 .seriesRow:not(.seriesRow--head):not(.is-static) { cursor: pointer; }
 .strV12 .seriesRow.is-static { cursor: default; }
 .strV12 .seriesRow:not(.seriesRow--head) { border-radius: 0; background: transparent; border-left: 0; border-right: 0; border-top: 0; font: inherit; }
-/* Kafelki mozaiki tylko z nazwa — udzial i kwota sa w dymku. */
-.mosaic .mosaic__share, .mosaic .mosaic__value { display: none; }
+/* Kafelki mozaiki: nazwa i udzial, kwota w dymku. */
+.mosaic .mosaic__value { display: none; }
+/* Bez mocnej kolorowej belki u gory — kolor zostaje w tle i procencie. */
+.mosaic .mosaic__inner { box-shadow: none; }
