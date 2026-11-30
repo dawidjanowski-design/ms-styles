@@ -278,6 +278,7 @@ function Structure({
   const p = podsumowanie(currency);
   const rows = wiersze(currency, grouping);
   const suma = rows.reduce((a, r) => a + r[metric], 0);
+  const alt = metric === 'value' ? 'nominal' : 'value';
 
   /* Klikniecie w ta sama kolumne odwraca kierunek, w inna — ustawia ja
      malejaco, bo przy liczbach to prawie zawsze oczekiwany pierwszy rzut. */
@@ -322,9 +323,17 @@ function Structure({
       <span className="corpRow__cell">{r.count}</span>
       <span className="corpRow__cell corpRow__cell--num">{procent(r.rate)}</span>
       <span className="corpRow__cell corpRow__cell--num">{r.maturity}</span>
-      <span className="corpRow__cell corpRow__cell--num">
-        {r.curValue ? `≈ ${kwota(r[metric], currency)}` : kwota(r[metric], currency)}
-        {r.curValue && <span className="corpRow__sub">{r.curValue}</span>}
+      {/* Hover na wierszu podmienia wartosc na druga metryke kolumny
+          (biezaca <-> nominalna), z podpisem, ktora to. */}
+      <span className="corpRow__cell corpRow__cell--num corpVal">
+        <span className="corpVal__main">
+          {r.curValue ? `≈ ${kwota(r[metric], currency)}` : kwota(r[metric], currency)}
+          {r.curValue && <span className="corpRow__sub">{r.curValue}</span>}
+        </span>
+        <span className="corpVal__alt">
+          {r.curValue ? `≈ ${kwota(r[alt], currency)}` : kwota(r[alt], currency)}
+          <span className="corpRow__sub">{alt === 'nominal' ? 'nominalnie' : 'bieżąco'}</span>
+        </span>
       </span>
       <span className="corpRow__share">
         <span className="corpRow__shareValue">
@@ -455,7 +464,7 @@ function Structure({
                     num: true,
                     sort: true,
                   })}
-                  {naglowek('value', etykietaWartosci, { num: true, menu: true })}
+                  {naglowek('value', etykietaWartosci, { num: true, sort: true, menu: true })}
                   {naglowek('share', 'Udział', { num: true, sort: true })}
                 </div>
 
