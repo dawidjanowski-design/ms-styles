@@ -222,7 +222,7 @@ export function SeriesV10({
                         {s.count} szt. · notowania na {d.instrument.find((r) => r.label === 'Rynek notowań')?.value ?? 'Catalyst'}
                       </span>
                     </div>
-                    <button type="button" className="btn serTrade__btn">
+                    <button type="button" className="btn btn--primary serTrade__btn">
                       Sprzedaj na Catalyst
                     </button>
                   </div>
