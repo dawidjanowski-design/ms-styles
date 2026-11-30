@@ -3105,3 +3105,4 @@ select.field__control {
 
 /* Nr 12: struktura emitentow bez kolumn Serie i Najblizszy wykup. */
 .corpTable--lean .corpRow { grid-template-columns: 2.2fr 1fr 1.4fr 1.4fr 0.8fr; }
+.corpHead--center { align-items: center; }

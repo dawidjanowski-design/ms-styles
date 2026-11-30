@@ -1040,7 +1040,7 @@ export function CorpBondsV10({
 
           {/* Naglowek jak na Portfelu: tytul (z przelacznikiem klasy), pod nim
               kwota z wynikiem i udzialem. Karta ponizej trzyma juz tylko metryki. */}
-          <div className="corpHead">
+          <div className={`corpHead ${v12 ? 'corpHead--center' : ''}`}>
             {v12 ? (
               /* Nr 12: sam tytul z przelacznikiem klasy — kwota i sklad
                  sa w karcie podsumowania. */
