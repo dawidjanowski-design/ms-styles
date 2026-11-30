@@ -3040,3 +3040,10 @@ select.field__control {
 .addAll__item:hover:not(:disabled) { background: var(--screen-bg); }
 .addAll__item:disabled { color: var(--muted); cursor: default; font-weight: 400; }
 .addAll__note { font-size: 13px; color: var(--muted); font-weight: 400; }
+/* Nr 11/12: limit IKE zaraz pod kwota, bez szarego tla i podpisu —
+   tylko „ile z ilu” i pasek. */
+[data-v11] .acctV10 > .acctCard__limit { order: 0; padding: 0; margin: 0; background: none; gap: 6px; }
+[data-v11] .acctV10 .acctCard__limitLabel,
+[data-v11] .acctV10 .acctCard__limitPct { display: none; }
+[data-v11] .acctV10 .acctCard__limitValue { font-size: 13px; font-weight: 400; color: var(--muted); }
+[data-v11] .acctV10 .acctCard__limitTrack { margin-top: 0; height: 6px; }
