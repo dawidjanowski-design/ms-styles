@@ -3009,20 +3009,10 @@ select.field__control {
 /* Nr 11: struktura rachunkow bez podtytulow grup. */
 [data-variant='11'] .v10Group__sub { display: none; }
 
-/* Nr 11: „Dodaj rachunek” przy sekcji rachunkow maklerskich */
-.v10Group__head:has(.addAcct) { align-items: center; }
-.addAcct__btn { gap: 6px; height: 36px; padding: 0 14px 0 12px; font-size: 13px; }
-.addAcct__chev { opacity: 0.7; transition: transform 160ms var(--ease); }
-.addAcct__btn[aria-expanded='true'] .addAcct__chev { transform: rotate(180deg); }
-.addAcct__menu { width: 280px; }
-.addAcct__item {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
-  padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
-  font: inherit; text-align: left; cursor: pointer; transition: background 140ms var(--ease);
+
+/* Nr 11: plus w kafelkach dodawania dyskretny — czarne kolko dopiero na hover. */
+[data-variant='11'] .v10Add__plus {
+  background: transparent; color: var(--muted);
+  transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
-.addAcct__item:hover:not(:disabled) { background: var(--screen-bg); }
-.addAcct__item:disabled { cursor: default; }
-.addAcct__item:disabled .addAcct__label { color: var(--muted); }
-.addAcct__label { font-size: 14px; font-weight: 500; color: var(--ink); }
-.addAcct__sub { font-size: 13px; color: var(--muted); }
-.v10Group__head:has(.addAcct) { position: relative; z-index: 60; }
+[data-variant='11'] .v10Add:hover .v10Add__plus { background: var(--ink); color: var(--card-bg); box-shadow: none; }

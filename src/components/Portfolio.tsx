@@ -1,5 +1,5 @@
 import { V10_ACCOUNT_DETAIL } from '../data/accountV10';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ASSETS,
   CASH,
@@ -39,7 +39,7 @@ import {
   hasScenario,
   type ClientId,
 } from '../data/clientsV10';
-import { ChevronDown, ChevronRight, Plus } from '../icons/Feather';
+import { ChevronRight, Plus } from '../icons/Feather';
 
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
 /** Makieta nie ma wlasnej palety — korzysta z nr 1, a kolor gasi CSS (--seg-flat).
@@ -578,78 +578,19 @@ function V10AddTile({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-/* Nr 11: jeden grafitowy „Dodaj rachunek” przy sekcji zamiast kafelkow
-   w siatce. OKI moze byc tylko jedno — gdy juz jest, opcja jest wylaczona. */
-function AddAccountMenu({ hasOki }: { hasOki: boolean }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', out);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('mousedown', out);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
-  const opcje = [
-    { label: 'Rachunek maklerski', sub: 'np. osobny na emisje', off: false },
-    { label: 'OKI', sub: hasOki ? 'Masz już konto OKI' : 'bez podatku od zysków', off: hasOki },
-    { label: 'Asset Management', sub: 'strategia zarządzana przez zespół', off: false },
-  ];
-  return (
-    <div className="acctFilter addAcct" ref={ref}>
-      <button
-        type="button"
-        className="btn btn--primary addAcct__btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <Plus size={16} />
-        Dodaj rachunek
-        <ChevronDown size={14} className="addAcct__chev" />
-      </button>
-      {open && (
-        <div className="acctFilter__menu addAcct__menu" role="menu">
-          {opcje.map((o) => (
-            <button
-              type="button"
-              role="menuitem"
-              key={o.label}
-              className="addAcct__item"
-              disabled={o.off}
-              onClick={() => setOpen(false)}
-            >
-              <span className="addAcct__label">{o.label}</span>
-              <span className="addAcct__sub">{o.sub}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function AccountsV10({
   styleId,
   onOpenAccount,
   groups = V10_ACCOUNT_GROUPS,
   linkAll = false,
   onOpenPosition,
-  addMenu = false,
 }: {
   styleId: StyleId;
   onOpenAccount: (id: string) => void;
   groups?: typeof V10_ACCOUNT_GROUPS;
   linkAll?: boolean;
   onOpenPosition?: (asset: string) => void;
-  /** nr 11: przycisk „Dodaj rachunek” przy rachunkach maklerskich zamiast kafelkow */
-  addMenu?: boolean;
 }) {
-  const hasOki = groups.some((g) => g.accounts.some((a) => a.id === 'oki'));
   return (
     <div className="v10Groups">
       {groups.map((g) => (
@@ -659,7 +600,6 @@ function AccountsV10({
               <h3 className="v10Group__title">{g.title}</h3>
               <p className="v10Group__sub">{g.sub}</p>
             </div>
-            {addMenu && g.id === 'maklerskie' && <AddAccountMenu hasOki={hasOki} />}
           </div>
           <div className="v10Group__grid">
             {g.accounts.map((a) => (
@@ -679,7 +619,7 @@ function AccountsV10({
                 }
               />
             ))}
-            {g.add && !addMenu && <V10AddTile title={g.add.title} sub={g.add.sub} />}
+            {g.add && <V10AddTile title={g.add.title} sub={g.add.sub} />}
           </div>
         </section>
       ))}
@@ -1319,7 +1259,6 @@ export function PortfolioScreen({
                    innymi zasadami. */
                 <AccountsV10
                   styleId={styleId}
-                  addMenu={variant === '11'}
                   onOpenAccount={onOpenAccount}
                   groups={(() => {
                     const g = scen ? clientGroups(scen) : V10_ACCOUNT_GROUPS;
