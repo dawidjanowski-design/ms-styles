@@ -608,6 +608,14 @@ const OKRESY: Record<string, string> = {
 
 function Widgets() {
   const [okres, setOkres] = useState('12M');
+  const [zakres, setZakres] = useState('Wszystkie pozycje');
+  /* Bez pozycji zamknietych odsetki traca czesc z wykupionych serii
+     (48 220 − 12 480); reszta kafelkow liczy juz tylko posiadane. */
+  const widgety = CORP_WIDGETS.map((w) =>
+    w.id === 'odsetki' && zakres === 'Aktualnie posiadane'
+      ? { ...w, value: '35 740,00 PLN', sub: 'bez pozycji zamkniętych' }
+      : w,
+  );
   return (
     <section className="corpSection">
       <div className="corpSection__head">
@@ -616,11 +624,16 @@ function Widgets() {
           <span className="result__period">{OKRESY[okres]}</span>
         </div>
         <div className="corpSection__actions">
+          <Pills
+            items={['Wszystkie pozycje', 'Aktualnie posiadane']}
+            value={zakres}
+            onChange={setZakres}
+          />
           <Pills items={Object.keys(OKRESY)} value={okres} onChange={setOkres} />
         </div>
       </div>
       <div className="corpWidgets">
-        {CORP_WIDGETS.map((w) => (
+        {widgety.map((w) => (
           <article
             className={`corpWidget ${!w.bars && !w.parts ? 'corpWidget--plain' : ''}`}
             key={w.id}
