@@ -207,6 +207,20 @@ const unitOf = (decimals: string) => decimals.replace(/^,\d+\s*/, '');
 export const assetColor = (id: string, palette: '1' | '2' | '3' | '4' | '5') =>
   META[id]?.colors[palette].card;
 
+/* Nr 1: pod gotowka w legendzie suma kazdej waluty ze wszystkich trzech kart
+   (wolna, zablokowana, w drodze) — w walucie, bez przeliczania. */
+function cashByCurrency(cards: CashCard[]) {
+  const sumy = new Map<string, number>();
+  for (const c of cards)
+    for (const r of c.rows) {
+      const n = Number(r.value.replace(/\s/g, '').replace(',', '.'));
+      if (Number.isFinite(n) && n > 0) sumy.set(r.label, (sumy.get(r.label) ?? 0) + n);
+    }
+  return [...sumy]
+    .map(([cur, n]) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${cur}`)
+    .join(' · ');
+}
+
 export function Legend({
   rows,
   styleId,
@@ -296,8 +310,10 @@ export function Legend({
         <div className="legend__cash">
           <div className="legend__cashInner">
             {cashTooltip ? <CashTip>{row(cash)}</CashTip> : <div>{row(cash)}</div>}
-            {cash.sub && (
-              <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cash.sub}</div>
+            {styleId === '1' && cashCards ? (
+              <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cashByCurrency(cashCards)}</div>
+            ) : (
+              cash.sub && <div className={`legend__cashSub ${dimClass(CASH.id, hot)}`}>{cash.sub}</div>
             )}
           </div>
         </div>
