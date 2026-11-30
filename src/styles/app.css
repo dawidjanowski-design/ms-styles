@@ -2918,3 +2918,5 @@ select.field__control {
 [data-style='10'] .corpEmptyState__curSub { grid-area: sub; font-size: 13px; color: var(--muted); }
 [data-style='10'] .corpEmptyState__curChev { grid-area: chev; color: var(--muted); transition: transform 140ms var(--ease); }
 [data-style='10'] .corpEmptyState__cur:hover .corpEmptyState__curChev { transform: translateX(2px); color: var(--ink); }
+/* Krotkie ekrany (np. pusta waluta) — szare tlo ekranu siega do dolu okna. */
+[data-style='10'] .screen { min-height: calc(100vh - 68px); }
