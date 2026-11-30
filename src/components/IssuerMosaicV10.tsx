@@ -10,33 +10,61 @@ import { CORP_ISSUERS } from '../data/corpV10';
 type Tile = { id: string; title: string; value: number; color: number };
 type Box = Tile & { x: number; y: number; w: number; h: number };
 
-/* Podzial binarny: lista dzieli sie na dwie grupy o mozliwie rownych sumach,
-   tniemy wzdluz dluzszego boku — kafelki wychodza blisko kwadratow, a
-   najwiekszy emitent laduje po lewej na cala wysokosc. */
-function uklad(tiles: Tile[], x: number, y: number, w: number, h: number, out: Box[]) {
-  if (tiles.length === 0) return;
-  if (tiles.length === 1) {
-    out.push({ ...tiles[0], x, y, w, h });
-    return;
-  }
+/* Squarified treemap (Bruls i in.): kafelki ukladane w pasy wzdluz krotszego
+   boku, pas rosnie, dopoki najgorsze proporcje kafelka sie poprawiaja — wychodza
+   prostokaty bliskie kwadratom, najwiekszy emitent w lewym gornym rogu.
+   Liczymy w jednostkach o proporcjach kontenera (W:H), wynik w procentach. */
+const W = 3.4;
+const H = 1;
+
+function najgorszy(pas: number[], bok: number) {
+  const s = pas.reduce((a, v) => a + v, 0);
+  const max = Math.max(...pas);
+  const min = Math.min(...pas);
+  return Math.max((bok * bok * max) / (s * s), (s * s) / (bok * bok * min));
+}
+
+function uklad(tiles: Tile[], out: Box[]) {
   const suma = tiles.reduce((a, t) => a + t.value, 0);
-  let acc = 0;
-  let k = 0;
-  for (; k < tiles.length - 1; k++) {
-    if (acc + tiles[k].value / 2 >= suma / 2 && k > 0) break;
-    acc += tiles[k].value;
-  }
-  const a = tiles.slice(0, k);
-  const b = tiles.slice(k);
-  const r = acc / suma;
-  /* Szerokosc w procentach kontenera, wysokosc w jego wysokosci — porownujemy
-     z poprawka na proporcje kontenera (ok. 4:1). */
-  if (w * 4 >= h) {
-    uklad(a, x, y, w * r, h, out);
-    uklad(b, x + w * r, y, w * (1 - r), h, out);
-  } else {
-    uklad(a, x, y, w, h * r, out);
-    uklad(b, x, y + h * r, w, h * (1 - r), out);
+  const pola = tiles.map((t) => (t.value / suma) * W * H);
+  let x = 0;
+  let y = 0;
+  let w = W;
+  let h = H;
+  let i = 0;
+  while (i < tiles.length) {
+    const bok = Math.min(w, h);
+    const pas: number[] = [pola[i]];
+    let j = i + 1;
+    while (j < tiles.length && najgorszy([...pas, pola[j]], bok) <= najgorszy(pas, bok)) {
+      pas.push(pola[j]);
+      j++;
+    }
+    const s = pas.reduce((a, v) => a + v, 0);
+    if (w >= h) {
+      /* pas pionowy przy lewej krawedzi */
+      const szer = s / h;
+      let yy = y;
+      pas.forEach((p, k) => {
+        const wys = p / szer;
+        out.push({ ...tiles[i + k], x: (x / W) * 100, y: (yy / H) * 100, w: (szer / W) * 100, h: (wys / H) * 100 });
+        yy += wys;
+      });
+      x += szer;
+      w -= szer;
+    } else {
+      /* pas poziomy przy gornej krawedzi */
+      const wys = s / w;
+      let xx = x;
+      pas.forEach((p, k) => {
+        const szer = p / wys;
+        out.push({ ...tiles[i + k], x: (xx / W) * 100, y: (y / H) * 100, w: (szer / W) * 100, h: (wys / H) * 100 });
+        xx += szer;
+      });
+      y += wys;
+      h -= wys;
+    }
+    i = j;
   }
 }
 
@@ -56,10 +84,6 @@ export function IssuerMosaicV10({
   const boxes: Box[] = [];
   uklad(
     rows.map((r, i) => ({ id: r.id, title: r.title, value: r.value, color: (i % 7) + 1 })),
-    0,
-    0,
-    100,
-    100,
     boxes,
   );
 
@@ -73,7 +97,7 @@ export function IssuerMosaicV10({
       {boxes.map((b) => {
         const udzial = `${((b.value / suma) * 100).toFixed(1).replace('.', ',')}%`;
         /* Maly kafelek: bez kwoty, a najmniejszy tylko z udzialem w dymku. */
-        const maly = b.w * b.h < 160;
+        const maly = b.w * b.h < 700;
         const link = Boolean(CORP_ISSUERS[b.id]);
         return (
           <button
