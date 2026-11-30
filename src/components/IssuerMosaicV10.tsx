@@ -107,6 +107,8 @@ export function IssuerMosaicV10({
      udzialow): ponizej 0,10 wysoka, do 0,20 srednia, powyzej niska. */
   const hhi = rows.reduce((a, r) => a + (r.value / suma) ** 2, 0);
   const poziom = hhi < 0.1 ? 'wysoka' : hhi <= 0.2 ? 'średnia' : 'niska';
+  const maxV = Math.max(...glowni.map((r) => r.value));
+  const minV = Math.min(...glowni.map((r) => r.value));
   const boxes: Box[] = [];
   /* „Pozostali” zawsze na koncu (prawy dolny rog), nawet gdy suma jest duza. */
   uklad(tiles, boxes);
@@ -138,7 +140,15 @@ export function IssuerMosaicV10({
               role="listitem"
               key={b.id}
               className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'} ${hot && hot !== b.id ? 'is-dim' : ''}`}
-              style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
+              style={{
+                left: `${b.x}%`,
+                top: `${b.y}%`,
+                width: `${b.w}%`,
+                height: `${b.h}%`,
+                /* Jeden kolor (zielen obligacji korporacyjnych), odcien od udzialu:
+                   najwiekszy emitent najciemniejszy. */
+                ['--mix' as string]: `${Math.round(6 + 26 * ((v - minV) / (maxV - minV || 1)))}%`,
+              }}
               aria-label={`${b.title} · ${udzial} · ${kwota(v, currency)}`}
               aria-disabled={!link}
               onMouseEnter={() => setHot(b.id)}

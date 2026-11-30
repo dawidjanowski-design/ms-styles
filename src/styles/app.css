@@ -3237,3 +3237,7 @@ select.field__control {
 /* Najechany kafelek zostaje, reszta sie przygasza — jak legenda Portfela. */
 .mosaic__tile { transition: opacity 180ms var(--ease); }
 .mosaic__tile.is-dim { opacity: 0.35; }
+/* Mozaika w jednym kolorze — odcienie zieleni obligacji wg udzialu. */
+.mosaic .mosaic__inner { background: color-mix(in srgb, var(--c-corp) var(--mix, 10%), var(--card-bg)); }
+.mosaic .mosaic__tile:not(.is-static):hover .mosaic__inner { background: color-mix(in srgb, var(--c-corp) calc(var(--mix, 10%) + 6%), var(--card-bg)); }
+.mosaic .mosaic__tile--c0 .mosaic__inner { background: color-mix(in srgb, #8a8f98 12%, var(--card-bg)); }
