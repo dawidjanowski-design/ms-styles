@@ -3091,9 +3091,11 @@ select.field__control {
 [data-style='1'] .content--airy { gap: 40px; }
 [data-style='1'] .content--airy > .cash { margin-top: -8px; }
 
-/* Nr 12: logo w pasku przy przewijaniu */
+/* Nr 12: logo w pasku przy przewijaniu — w tym samym miejscu co w naglowku,
+   wiec pasek ma wtedy te same boczne marginesy co naglowek. */
+[data-variant='12'] .screenBar__inner { width: auto; margin: 0; padding: 0 var(--header-px); }
 .screenBar__logo {
-  display: inline-flex; align-items: center; height: 36px; padding: 0 4px;
+  display: inline-flex; align-items: center; height: 36px; padding: 0;
   border: 0; background: transparent; cursor: pointer; color: var(--ink);
 }
 .screenBar__logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }

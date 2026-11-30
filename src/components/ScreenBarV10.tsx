@@ -42,7 +42,7 @@ function ScreenBar({
             aria-expanded={menuOpen}
             onClick={onMenu}
           >
-            <Logo width={96} />
+            <Logo />
           </button>
         ) : (
           <button type="button" className="screenBar__menu" aria-expanded={menuOpen} onClick={onMenu}>
