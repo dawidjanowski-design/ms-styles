@@ -126,6 +126,8 @@ export type Widget = {
   title: string;
   filters: string[];
   value: string;
+  /** strzalka wzrostu/spadku zamiast znaku */
+  trend?: boolean;
   sub: string;
   /** slupki miesieczne z kwotami — tooltip czyta je wprost */
   bars?: { label: string; value: number; text: string }[];
@@ -159,7 +161,8 @@ export const CORP_WIDGETS: Widget[] = [
     id: 'irr',
     title: 'Stopa zwrotu (IRR)',
     filters: ['12 miesięcy', 'Aktualnie posiadane'],
-    value: '7,10%',
+    value: '+7,10%',
+    trend: true,
     sub: 'w skali roku · XI 2025 – X 2026',
   },
   {
@@ -167,6 +170,7 @@ export const CORP_WIDGETS: Widget[] = [
     title: 'Wynik portfela',
     filters: ['12 miesięcy'],
     value: '+62 540,00 PLN',
+    trend: true,
     sub: 'nominalnie, po prowizjach',
     parts: [
       { label: 'Odsetki', value: '+48 220,00 PLN' },

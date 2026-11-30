@@ -621,7 +621,9 @@ function Widgets() {
                 <Select key={f} label={f} />
               ))}
             </div>
-            <div className="corpWidget__value">{w.value}</div>
+            <div className="corpWidget__value">
+              <TrendValue value={w.value} on={Boolean(w.trend)} />
+            </div>
             <span className="corpWidget__sub">{w.sub}</span>
 
             {w.bars && <InterestChart bars={w.bars} />}
