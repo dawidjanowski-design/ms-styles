@@ -68,8 +68,8 @@ function uklad(tiles: Tile[], out: Box[]) {
   }
 }
 
-/* Do 15 emitentow pokazujemy wszystkich; powyzej — 15 najwiekszych + „Pozostali”. */
-const TOP = 15;
+/* Do 20 emitentow pokazujemy wszystkich; powyzej — 20 najwiekszych + „Pozostali”. */
+const TOP = 20;
 const RESZTA = '__reszta';
 const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
 
