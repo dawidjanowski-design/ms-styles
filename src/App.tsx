@@ -128,6 +128,7 @@ export default function App() {
           onOpenAsset={(id) => setScreen({ name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
           client={client}
+          variant={picked}
         />
       )}
       {/* Nr 10 ma wlasny ekran obligacji korporacyjnych — uklad sekcji jest

@@ -1098,6 +1098,18 @@ function AssetAddTile({ id, styleId }: { id: string; styleId: StyleId }) {
   return <V10AddTile title={nameOf(id, styleId)} sub={`${p.first} ${p.rest}`} />;
 }
 
+/* Nr 11: OKI i Asset Management siedza pod rachunkami maklerskimi —
+   jedna sekcja zamiast trzech. Pozostale grupy (np. IKE) zostaja osobno. */
+function mergeV11(groups: typeof V10_ACCOUNT_GROUPS): typeof V10_ACCOUNT_GROUPS {
+  const wchodza = ['am', 'oki'];
+  const glowna = groups.find((g) => g.id === 'maklerskie');
+  if (!glowna) return groups;
+  const dolaczone = groups.filter((g) => wchodza.includes(g.id)).flatMap((g) => g.accounts);
+  return groups
+    .filter((g) => !wchodza.includes(g.id))
+    .map((g) => (g.id === 'maklerskie' ? { ...g, accounts: [...g.accounts, ...dolaczone] } : g));
+}
+
 export function PortfolioScreen({
   styleId,
   currency,
@@ -1105,6 +1117,7 @@ export function PortfolioScreen({
   onOpenAsset,
   onOpenAccount,
   client = 'dj',
+  variant,
 }: {
   styleId: StyleId;
   currency: Currency;
@@ -1113,6 +1126,8 @@ export function PortfolioScreen({
   onOpenAccount: (id: string) => void;
   /** nr 10: scenariusz z przelacznika klientow */
   client?: ClientId;
+  /** nr 11 — kopia nr 10 z innym ukladem rachunkow */
+  variant?: string;
 }) {
   const [view, setView] = useState<string>('Aktywa');
   /* Inny klient niz Dawid = scenariusz z clientsV10: tylko PLN, bez ekranow
@@ -1245,7 +1260,10 @@ export function PortfolioScreen({
                 <AccountsV10
                   styleId={styleId}
                   onOpenAccount={onOpenAccount}
-                  groups={scen ? clientGroups(scen) : undefined}
+                  groups={(() => {
+                    const g = scen ? clientGroups(scen) : V10_ACCOUNT_GROUPS;
+                    return variant === '11' ? mergeV11(g) : g;
+                  })()}
                   linkAll={!scen}
                   /* Klasa aktywow -> ekran obligacji (jedyny gotowy), gotowka ->
                      szuflada wolnej gotowki — jak klik w legendzie wykresu. */
