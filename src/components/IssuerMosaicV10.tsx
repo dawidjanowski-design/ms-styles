@@ -7,7 +7,7 @@ import { CORP_ISSUERS } from '../data/corpV10';
    kafelka odpowiada wartosci pozycji. Uklad z Figmy 70:2814: kolorowa kreska
    u gory, nazwa i udzial w pierwszej linii, kwota na dole. */
 
-type Tile = { id: string; title: string; value: number; color: number };
+type Tile = { id: string; title: string; value: number; color: number; real?: number };
 type Box = Tile & { x: number; y: number; w: number; h: number };
 
 /* Squarified treemap (Bruls i in.): kafelki ukladane w pasy wzdluz krotszego
@@ -92,11 +92,14 @@ export function IssuerMosaicV10({
   const glowni = zwin ? rows.slice(0, TOP) : rows;
   const reszta = zwin ? rows.slice(TOP) : [];
   const tiles: Tile[] = glowni.map((r, i) => ({ id: r.id, title: r.title, value: r.value, color: (i % 7) + 1 }));
+  /* „Pozostali” zajmuje miejsce najmniejszego kafelka — najwiekszy emitent
+     zostaje najwiekszy na mozaice. Kwota i udzial w opisie sa prawdziwe. */
   if (reszta.length)
     tiles.push({
       id: RESZTA,
       title: `Pozostali · ${reszta.length} emitentów`,
-      value: reszta.reduce((a, r) => a + r.value, 0),
+      value: Math.min(reszta.reduce((a, r) => a + r.value, 0), glowni[glowni.length - 1].value * 0.9),
+      real: reszta.reduce((a, r) => a + r.value, 0),
       color: 0,
     });
   const boxes: Box[] = [];
@@ -112,7 +115,8 @@ export function IssuerMosaicV10({
         onMouseLeave={() => setHot(null)}
       >
         {boxes.map((b) => {
-          const udzial = pct(b.value, suma);
+          const v = b.real ?? b.value;
+          const udzial = pct(v, suma);
           const maly = b.w * b.h < 700;
           const rest = b.id === RESZTA;
           const link = rest || Boolean(CORP_ISSUERS[b.id]);
@@ -123,7 +127,7 @@ export function IssuerMosaicV10({
               key={b.id}
               className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'}`}
               style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
-              aria-label={`${b.title} · ${udzial} · ${kwota(b.value, currency)}`}
+              aria-label={`${b.title} · ${udzial} · ${kwota(v, currency)}`}
               aria-disabled={!link}
               onMouseEnter={() => setHot(b.id)}
               onFocus={() => setHot(b.id)}
@@ -135,7 +139,7 @@ export function IssuerMosaicV10({
                   <span className="mosaic__name">{b.title}</span>
                   <span className="mosaic__share">{udzial}</span>
                 </span>
-                <span className="mosaic__value">{kwota(b.value, currency).replace(/,00(?= )/, '')}</span>
+                <span className="mosaic__value">{kwota(v, currency).replace(/,00(?= )/, '')}</span>
               </span>
             </button>
           );
@@ -157,7 +161,7 @@ export function IssuerMosaicV10({
             >
               <span className="mosaicTip__name">{b.title}</span>
               <span className="mosaicTip__row">
-                {pct(b.value, suma)} · {kwota(b.value, currency)}
+                {pct(b.real ?? b.value, suma)} · {kwota(b.real ?? b.value, currency)}
               </span>
               {b.id === RESZTA && (
                 <span className="mosaicTip__list">
