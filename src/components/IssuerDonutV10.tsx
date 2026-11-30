@@ -53,14 +53,12 @@ export function IssuerDonutV10({
   const otworz = (id: string) => (CORP_ISSUERS[id] ? () => onOpenIssuer(id) : undefined);
 
   return (
-    <section className="corpSection">
-      <div className="corpSection__head">
-        <div className="result__titleRow">
-          <h2 className="sectionTitle">Struktura emitentów</h2>
-          <span className={`divLevel divLevel--${poziom === 'wysoka' ? 'hi' : poziom === 'średnia' ? 'mid' : 'lo'}`}>
-            Dywersyfikacja: {poziom}
-          </span>
-        </div>
+    <section className="panel donutPanel">
+      <div className="panel__head">
+        <h2 className="sectionTitle">Struktura emitentów</h2>
+        <span className={`divLevel divLevel--${poziom === 'wysoka' ? 'hi' : poziom === 'średnia' ? 'mid' : 'lo'}`}>
+          Dywersyfikacja: {poziom}
+        </span>
       </div>
     <div className="donut" onMouseLeave={() => setHot(null)}>
       <div className="donut__chart">

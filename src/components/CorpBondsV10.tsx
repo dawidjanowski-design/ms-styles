@@ -25,6 +25,7 @@ import {
   kwota,
   odmiana,
   podsumowanie,
+  serieW,
   ustawSerie,
   procent,
   wiersze,
@@ -488,6 +489,74 @@ function Structure({
       </span>
     );
   };
+
+  /* Nr 12: tabela serii w bialej karcie, jak „Serie w portfelu” u emitenta —
+     tytul w karcie, seria nad emitentem i liczba sztuk, kwota na koncu. */
+  if (leanVariant) {
+    const dane = new Map(serieW(currency).map((x) => [x.id, x]));
+    const lista = [...rows].sort((a, b) => b.value - a.value);
+    return (
+      <section className="panel strV12">
+        <CorpFullTableV10
+          open={full}
+          currency={currency}
+          onClose={() => setFull(false)}
+          onOpenIssuer={onOpenIssuer}
+          onOpenSeries={onOpenSeries}
+        />
+        <div className="panel__head">
+          <h2 className="sectionTitle">Struktura portfela</h2>
+          <div className="panel__actions">
+            <span className="panel__meta">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
+            <button type="button" className="btn strV12__full" onClick={() => setFull(true)}>
+              <Maximize2 size={14} />
+              Pełna tabela
+            </button>
+          </div>
+        </div>
+        <div className="seriesTable">
+          <div className="seriesRow seriesRow--head">
+            {['Seria', 'Oprocentowanie', 'Wykup', 'Wartość'].map((c, k) => (
+              <span key={c} className={`table__th ${k > 0 ? 'is-right' : ''}`}>
+                {c}
+              </span>
+            ))}
+            <span />
+          </div>
+          {lista.map((r) => {
+            const d = dane.get(r.id);
+            const link = Boolean(CORP_SERIES_DETAIL[r.id]);
+            return (
+              <button
+                type="button"
+                className={`seriesRow ${link ? '' : 'is-static'}`}
+                key={r.id}
+                onClick={link ? () => onOpenSeries(r.id) : undefined}
+              >
+                <span className="seriesRow__titleBlock">
+                  <span className="seriesRow__name">{r.title}</span>
+                  <span className="seriesRow__sub">
+                    {r.sub} · {r.count} szt.
+                  </span>
+                </span>
+                <span className="seriesRow__cell">
+                  {d?.base ? `${d.base} · ` : ''}
+                  {d ? procent(d.coupon) : ''}
+                </span>
+                <span className="seriesRow__cell">{r.maturity}</span>
+                <span className="seriesRow__value">
+                  {r.curValue ? `≈ ${kwota(r.value, currency)}` : kwota(r.value, currency)}
+                </span>
+                <span className="seriesRow__chev" aria-hidden="true">
+                  {link ? '›' : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="corpSection">

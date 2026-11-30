@@ -3175,7 +3175,6 @@ select.field__control {
 /* ================= nr 12: pierscien emitentow ================= */
 .donut {
   display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: center;
-  padding: 24px; background: var(--card-bg); border-radius: var(--card-radius); box-shadow: var(--shadow-card);
 }
 .donut__chart { position: relative; width: 320px; height: 320px; }
 .donut__chart svg { width: 100%; height: 100%; overflow: visible; }
@@ -3221,3 +3220,10 @@ select.field__control {
 .divLevel--hi { background: var(--c-corp-bg); color: var(--c-corp); }
 .divLevel--mid { background: var(--c-partial-bg); color: var(--c-partial); }
 .divLevel--lo { background: #fbe7e5; color: #c0392b; }
+
+/* Nr 12: struktura portfela jako lista serii w karcie */
+.strV12__full { height: var(--pill-h); padding: 0 14px; gap: 6px; }
+.strV12 .seriesRow { grid-template-columns: minmax(0, 1fr) 240px 110px 160px 14px; }
+.strV12 .seriesRow:not(.seriesRow--head):not(.is-static) { cursor: pointer; }
+.strV12 .seriesRow.is-static { cursor: default; }
+.strV12 .seriesRow:not(.seriesRow--head) { border-radius: 0; background: transparent; border-left: 0; border-right: 0; border-top: 0; font: inherit; }
