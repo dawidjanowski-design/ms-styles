@@ -713,17 +713,22 @@ function ResultSectionV1() {
         <Pills items={RESULT_RANGES.map((r) => r.id)} value={range} onChange={setRange} />
       </div>
       <article className="resultCard r1">
-        <div className="r1__block">
-          <span className="r1__label">{d.caption}</span>
-          {/* Stopa zwrotu jako zielona pigulka obok kwoty, jak zmiana przy
-              kwocie klasy aktywow. */}
-          <div className="r1__amountRow">
-            <Amount int={d.amount} dec={d.decimals} className="r1__main" />
-            <span className="resultCard__rate" title="Stopa zwrotu (XIRR)">
-              {/^\d/.test(d.rate) ? `+${d.rate}` : d.rate}
-            </span>
+        <div className="r1__top">
+          <div className="r1__block">
+            <span className="r1__label">{d.caption}</span>
+            <div className="r1__amountRow">
+              <Amount int={d.amount} dec={d.decimals} className="r1__main" />
+              <span className="resultCard__rate">
+                Stopa zwrotu: {/^\d/.test(d.rate) ? `+${d.rate}` : d.rate}
+              </span>
+            </div>
           </div>
+          <button type="button" className="r1__btn">
+            Pogłębiona analiza wyniku
+            <ChevronRight size={16} />
+          </button>
         </div>
+        <div className="divider" />
         <div className="r1__stats">
           {d.stats.map((m) => (
             <div className="r1__stat" key={m.label}>
@@ -732,13 +737,7 @@ function ResultSectionV1() {
             </div>
           ))}
         </div>
-        <div className="r1__foot">
-          <button type="button" className="r1__btn">
-            Pogłębiona analiza wyniku
-            <ChevronRight size={14} />
-          </button>
-          <span className="r1__note">{d.note}</span>
-        </div>
+        <span className="r1__note">{d.note}</span>
       </article>
     </section>
   );
