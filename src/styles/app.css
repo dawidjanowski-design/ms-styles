@@ -3100,3 +3100,5 @@ select.field__control {
 }
 .screenBar__logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 [data-variant='12'] .screenBar__title { padding-left: 0; border-left: 0; }
+/* Nr 12: bez „Kup obligacje” przy strukturze portfela. */
+[data-variant='12'] .corpSection__actions .corpBuy { display: none; }
