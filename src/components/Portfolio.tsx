@@ -237,7 +237,8 @@ export function Legend({
       color={META[colorId(r.id, styleId)].colors[paletteOf(styleId)].legend}
       name={nameOf(r.id, styleId)}
       share={pct(r.share)}
-      value={r.value}
+      /* Nr 1: gotowka w legendzie bez znaku przyblizenia. */
+      value={styleId === '1' ? r.value.replace(/^≈\s*/, '') : r.value}
       hot={hot}
       setHot={setHot}
       onOpen={onOpenAsset && DETAIL_ASSETS.has(r.id) ? () => onOpenAsset(r.id) : undefined}
