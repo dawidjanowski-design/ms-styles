@@ -2939,3 +2939,47 @@ select.field__control {
 .ordRow__amount { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ordRow__chev { color: var(--muted); transition: transform 140ms var(--ease); }
 .ordRow:hover .ordRow__chev { transform: translateX(2px); color: var(--ink); }
+
+/* Pojedynczy wybor w menu (DropdownV10) */
+.dropV10 { width: 240px; left: 0; right: auto; }
+.corpSection__actions .dropV10 { left: auto; right: 0; }
+.dropV10__item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 10px 12px; border-radius: 10px; font: inherit; font-size: 14px; color: var(--ink);
+  background: transparent; border: 0; text-align: left; cursor: pointer;
+  transition: background 140ms var(--ease);
+}
+.dropV10__item:hover { background: var(--screen-bg); }
+.dropV10__item.is-on { font-weight: 500; }
+
+/* Wybor okresu z kalendarzem (DateRangeV10) */
+.dateRange { width: auto; padding: 8px; }
+.dateRange__body { display: flex; gap: 8px; }
+.dateRange__presets { display: flex; flex-direction: column; gap: 2px; width: 148px; padding-right: 8px; border-right: 1px solid var(--divider); }
+.dateRange__cal { position: relative; padding: 4px 8px; }
+.dateRange__nav { position: absolute; top: 2px; left: 4px; right: 4px; display: flex; justify-content: space-between; pointer-events: none; }
+.dateRange__arrow {
+  pointer-events: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink); cursor: pointer; transition: background 140ms var(--ease);
+}
+.dateRange__arrow:hover { background: var(--screen-bg); }
+.dateRange__arrow--prev svg { transform: rotate(180deg); }
+.dateRange__months { display: flex; gap: 24px; }
+.dateRange__month { width: 252px; }
+.dateRange__monthName { height: 32px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.dateRange__grid { display: grid; grid-template-columns: repeat(7, 36px); row-gap: 2px; }
+.dateRange__dow { height: 28px; display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+.dateRange__day {
+  height: 36px; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--ink);
+  border-radius: 999px; cursor: pointer; font-variant-numeric: tabular-nums; transition: background 120ms var(--ease);
+}
+.dateRange__day:hover { background: var(--screen-bg); }
+.dateRange__day.is-in { background: var(--shell-bg); border-radius: 0; }
+.dateRange__day.is-edge { background: var(--ink); color: var(--card-bg); }
+.dateRange__day.is-start { border-radius: 999px 0 0 999px; }
+.dateRange__day.is-end { border-radius: 0 999px 999px 0; }
+.dateRange__day.is-start.is-end { border-radius: 999px; }
+.dateRange__foot { padding: 10px 6px 2px; margin-top: 8px; }
+.dateRange__sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dateRange__btns { display: flex; gap: 6px; align-items: center; }
+.acctFilter__done:disabled { opacity: 0.4; cursor: default; }

@@ -34,6 +34,8 @@ import { Amount, Pills } from './ui';
 import { CorpFullTableV10 } from './CorpFullTableV10';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { useScreenBarV10 } from './ScreenBarV10';
+import { DropdownV10 } from './DropdownV10';
+import { DateRangeV10 } from './DateRangeV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
 import { DETAIL_ASSETS, META, TrendValue } from './Portfolio';
@@ -624,8 +626,9 @@ function Widgets() {
           <span className="result__period">{OKRESY[okres]}</span>
         </div>
         <div className="corpSection__actions">
-          <Pills
-            items={['Wszystkie pozycje', 'Aktualnie posiadane']}
+          <DropdownV10
+            label="Zakres pozycji"
+            options={['Wszystkie pozycje', 'Aktualnie posiadane']}
             value={zakres}
             onChange={setZakres}
           />
@@ -678,9 +681,9 @@ function Flows() {
           <h2 className="sectionTitle">Zapadalność i odsetki</h2>
         </div>
         <div className="corpSection__actions">
-          {CORP_FLOWS_FILTERS.map((f) => (
-            <Select key={f} label={f} />
-          ))}
+          <Select label={CORP_FLOWS_FILTERS[0]} />
+          <DateRangeV10 today={new Date(2026, 10, 20)} />
+          <Select label={CORP_FLOWS_FILTERS[2]} />
         </div>
       </div>
       <div className="corpCard">

@@ -206,7 +206,7 @@ export const CORP_FLOWS: FlowMonth[] = [
   { label: 'Później', full: 'po październiku 2027', nominal: 872922, interest: 18640, note: 'Wszystkie przepływy po wybranym horyzoncie' },
 ];
 
-export const CORP_FLOWS_FILTERS = ['Nominał i odsetki', '12 miesięcy · po miesiącach', 'Kalendarz'];
+export const CORP_FLOWS_FILTERS = ['Nominał i odsetki', '12 miesięcy', 'Kalendarz'];
 
 export const CORP_FLOWS_NOTE =
   'Ostatni słupek zbiera wszystkie przepływy po wybranym horyzoncie. Ogłoszone wcześniejsze ' +
