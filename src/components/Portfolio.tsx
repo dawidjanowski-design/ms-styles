@@ -86,7 +86,7 @@ const nameOf = (id: string, styleId: StyleId) =>
 function ordered(rows: AllocationRow[], styleId: StyleId): AllocationRow[] {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const out: AllocationRow[] = [];
-  const kolejnosc = styleId === '10' ? V10_LEGEND_ORDER : LEGEND_ORDER[orderOf(styleId)];
+  const kolejnosc = styleId === '10' || styleId === '1' ? V10_LEGEND_ORDER : LEGEND_ORDER[orderOf(styleId)];
   for (const id of kolejnosc) {
     const row = byId.get(id);
     if (row) out.push(row);
