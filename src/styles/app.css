@@ -2951,6 +2951,7 @@ select.field__control {
 }
 .dropV10__item:hover { background: var(--screen-bg); }
 .dropV10__item.is-on { font-weight: 500; }
+.dateRange__presets .dropV10__item.is-on { background: var(--screen-bg); }
 
 /* Wybor okresu z kalendarzem (DateRangeV10) */
 .dateRange { width: auto; padding: 8px; }
