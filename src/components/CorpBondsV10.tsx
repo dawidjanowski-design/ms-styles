@@ -97,7 +97,7 @@ function Select({ label }: { label: string }) {
    kreska liczniki skladu i najblizsze zdarzenia. */
 /* Chevron przy tytule: lista klas aktywow z kwotami. Wlasny ekran ma na razie
    tylko ta klasa — pozostale sa przygaszone. */
-function ClassSwitch({ onBack }: { onBack: () => void }) {
+function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -113,13 +113,21 @@ function ClassSwitch({ onBack }: { onBack: () => void }) {
   }, [open]);
   const klasy = V10_ALLOCATION.filter((a) => a.id !== CASH.id);
   return (
-    <div className="classSw" ref={ref}>
-      <h1 className="corpHead__title">
+    <div className={`classSw ${compact ? 'classSw--compact' : ''}`} ref={ref}>
+      {/* Ten sam przelacznik w pasku przy przewijaniu — mniejszy, bez h1. */}
+      {compact ? (
         <button type="button" className="classSw__btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {CORP_HEAD.title}
-          <ChevronDown size={18} className="corpHead__chev" />
+          <ChevronDown size={14} className="corpHead__chev" />
         </button>
-      </h1>
+      ) : (
+        <h1 className="corpHead__title">
+          <button type="button" className="classSw__btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {CORP_HEAD.title}
+            <ChevronDown size={18} className="corpHead__chev" />
+          </button>
+        </h1>
+      )}
       {open && (
         <div className="classSw__menu" role="group" aria-label="Klasy aktywów">
           {klasy.map((k) => {
@@ -911,7 +919,11 @@ export function CorpBondsV10({
   const udzial = V10_ALLOCATION.find((a) => a.id === 'corp')?.share ?? 0;
   /* Ten sam pasek przy przewijaniu co na Portfelu — rachunki i waluty
      przyklejaja sie w nim po prawej. */
-  const { holderRef, bar } = useScreenBarV10(true, CORP_HEAD.title, [currency, konta.length]);
+  const { holderRef, bar } = useScreenBarV10(
+    true,
+    <ClassSwitch onBack={onBack} compact />,
+    [currency, konta.length],
+  );
   return (
     <div className="screenOuter">
       {bar}

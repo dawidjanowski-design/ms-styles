@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu } from '../icons/Feather';
 
@@ -13,7 +13,7 @@ function ScreenBar({
   onMenu,
   onClose,
 }: {
-  title: string;
+  title: ReactNode;
   menuOpen: boolean;
   onMenu: () => void;
   onClose: () => void;
@@ -36,7 +36,7 @@ function ScreenBar({
           <Menu size={16} />
           <span>Menu</span>
         </button>
-        <span className="screenBar__title">{title}</span>
+        <div className="screenBar__title">{title}</div>
       </div>
     </div>
   );
@@ -45,7 +45,7 @@ function ScreenBar({
 /* Holder (ref) zostaje w tresci i trzyma miejsce; jego pierwsze dziecko
    przechodzi na position: fixed, gdy dojedzie do krawedzi, i stoi w pasku
    po prawej, w tej samej pozycji w poziomie. */
-export function useScreenBarV10(enabled: boolean, title: string, deps: unknown[] = []) {
+export function useScreenBarV10(enabled: boolean, title: ReactNode, deps: unknown[] = []) {
   const holderRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

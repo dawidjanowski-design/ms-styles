@@ -2984,3 +2984,8 @@ select.field__control {
 .dateRange__sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dateRange__btns { display: flex; gap: 6px; align-items: center; }
 .acctFilter__done:disabled { opacity: 0.4; cursor: default; }
+
+/* Przelacznik klasy aktywow w pasku przy przewijaniu */
+.screenBar__title:has(.classSw) { padding-left: 6px; }
+.classSw--compact .classSw__btn { margin: -4px 0; padding: 4px 10px 4px 8px; gap: 6px; }
+.classSw--compact .classSw__menu { top: calc(100% + 14px); left: -2px; }
