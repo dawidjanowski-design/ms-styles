@@ -3017,3 +3017,4 @@ select.field__control {
 }
 [data-variant='11'] .v10Add:hover .v10Add__plus { background: var(--ink); color: var(--card-bg); box-shadow: none; }
 [data-variant='11'] .v10Add__sub { display: none; }
+[data-variant='11'] .acctV10 .v10Lines, [data-variant='11'] .v10Lines { display: none; }
