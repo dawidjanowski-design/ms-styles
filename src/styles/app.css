@@ -3076,7 +3076,7 @@ select.field__control {
 .r1__btn {
   display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 12px 0 14px;
   flex: none; border-radius: 999px; border: 0; background: transparent;
-  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer;
+  font: 500 13px/1 Inter, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--ink); cursor: pointer;
   transition: background 140ms var(--ease);
 }
 .r1__btn:hover { background: var(--screen-bg); }
