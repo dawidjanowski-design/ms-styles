@@ -3090,3 +3090,10 @@ select.field__control {
 /* Nr 1: 40 px miedzy sekcjami Portfela, jak w nr 10–12. */
 [data-style='1'] .content--airy { gap: 40px; }
 [data-style='1'] .content--airy > .cash { margin-top: -8px; }
+
+/* Nr 12: logo w pasku przy przewijaniu */
+.screenBar__logo {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 4px;
+  border: 0; background: transparent; cursor: pointer; color: var(--ink);
+}
+.screenBar__logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }

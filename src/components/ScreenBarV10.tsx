@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu } from '../icons/Feather';
+import { Logo } from '../icons/Logo';
 
 /* Nr 10: pasek ekranu przy przewijaniu. Naglowek aplikacji odjezdza do gory,
    na jego miejsce wjezdza nizszy pasek z przyciskiem Menu i nazwa ekranu.
@@ -32,10 +33,23 @@ function ScreenBar({
   return (
     <div className={`screenBar ${menuOpen ? 'screenBar--below' : ''}`} role="region" aria-label="Pasek ekranu">
       <div className="screenBar__inner">
-        <button type="button" className="screenBar__menu" aria-expanded={menuOpen} onClick={onMenu}>
-          <Menu size={16} />
-          <span>Menu</span>
-        </button>
+        {/* Nr 12: logo zamiast przycisku Menu — klik tak samo przywraca naglowek. */}
+        {document.documentElement.dataset.variant === '12' ? (
+          <button
+            type="button"
+            className="screenBar__logo"
+            aria-label="Pokaż menu"
+            aria-expanded={menuOpen}
+            onClick={onMenu}
+          >
+            <Logo width={96} />
+          </button>
+        ) : (
+          <button type="button" className="screenBar__menu" aria-expanded={menuOpen} onClick={onMenu}>
+            <Menu size={16} />
+            <span>Menu</span>
+          </button>
+        )}
         <div className="screenBar__title">{title}</div>
       </div>
     </div>
