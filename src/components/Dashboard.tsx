@@ -13,6 +13,8 @@ import { Logo } from '../icons/Logo';
 import { AllocationChart, Legend, META, assetColor } from './Portfolio';
 import { Amount } from './ui';
 import { V10_PULPIT_SPLIT } from '../data/portfolio';
+import { ChevronRight } from '../icons/Feather';
+import { OpType } from './OpsBitsV10';
 
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
 const isV3 = (s: StyleId) =>
@@ -168,25 +170,38 @@ function OrdersV10() {
         </span>
       </div>
 
-      {/* Na pelnej szerokosci zlecenie to jeden wiersz tabeli jak zdarzenia
-          w nr 2: data zlozenia, seria ze stanem, typ i rachunek, kwota. */}
-      <div className="eventsCard">
-        {V10_ORDERS.map((z) => (
-          <button type="button" className="eventRow eventRow--orders" key={z.name}>
-            <span className="eventRow__date">{z.date}</span>
-            <span className="eventRow__meta">
-              <span className="eventRow__type">{z.name}</span>
-              <span className={`badge badge--${z.tone}`}>{z.status}</span>
-            </span>
-            <span className="eventRow__instrument">
-              {z.type} · {z.account} {z.accountNo}
-            </span>
-            <span className="eventRow__amount">{z.amount}</span>
-            <span className="eventRow__chev" aria-hidden="true">
-              ›
-            </span>
-          </button>
-        ))}
+      {/* Ta sama tabela w skorupie co w obligacjach: naglowek kolumn,
+          dwulinijkowe wiersze (seria nad rachunkiem), typ z ikona kierunku. */}
+      <div className="corpCard corpShell ordShell">
+        <div className="ordRow ordRow--head">
+          <span>Zlecenie</span>
+          <span>Typ</span>
+          <span>Status</span>
+          <span>Złożone</span>
+          <span className="ordRow__num">Kwota</span>
+          <span />
+        </div>
+        <div className="corpShell__inner">
+          {V10_ORDERS.map((z) => (
+            <button type="button" className="ordRow" key={z.name}>
+              <span className="ordRow__main">
+                <span className="ordRow__name">{z.name}</span>
+                <span className="ordRow__sub">
+                  {z.account} · {z.accountNo}
+                </span>
+              </span>
+              <span className="ordRow__cell">
+                <OpType type={z.type} negative={z.type !== 'Sprzedaż'} />
+              </span>
+              <span className="ordRow__cell">
+                <span className={`badge badge--${z.tone}`}>{z.status}</span>
+              </span>
+              <span className="ordRow__cell ordRow__date">{z.date}</span>
+              <span className="ordRow__num ordRow__amount">{z.amount}</span>
+              <ChevronRight size={16} className="ordRow__chev" />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

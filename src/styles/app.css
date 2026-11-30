@@ -2481,7 +2481,7 @@ select.field__control {
   margin: 0; background: var(--card-bg); border-radius: var(--card-radius);
   box-shadow: 0 0 0 1px var(--shell-line), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
-.corpShell__inner :is(.corpRow, .closedRow, .opsRow, .issRow, .issGroup):last-child {
+.corpShell__inner :is(.corpRow, .closedRow, .opsRow, .issRow, .issGroup, .ordRow):last-child {
   border-bottom: 0;
   border-bottom-left-radius: var(--card-radius); border-bottom-right-radius: var(--card-radius);
 }
@@ -2920,3 +2920,25 @@ select.field__control {
 [data-style='10'] .corpEmptyState__cur:hover .corpEmptyState__curChev { transform: translateX(2px); color: var(--ink); }
 /* Krotkie ekrany (np. pusta waluta) — szare tlo ekranu siega do dolu okna. */
 [data-style='10'] .screen { min-height: calc(100vh - 68px); }
+
+/* Pulpit: biezace zlecenia w skorupie jak tabele obligacji */
+.ordShell { padding: 0 4px 4px; }
+.ordRow {
+  display: grid; grid-template-columns: minmax(0, 2.4fr) 1fr 1.4fr 0.9fr 1fr 16px;
+  align-items: center; gap: 16px; width: 100%; padding: 16px 20px;
+  border: 0; border-bottom: 1px solid var(--divider); background: transparent;
+  font: inherit; text-align: left; cursor: pointer; color: var(--ink);
+  transition: background 140ms var(--ease);
+}
+.ordRow:not(.ordRow--head):hover { background: var(--row-hover); }
+.ordShell .corpShell__inner .ordRow:first-child { border-top-left-radius: var(--card-radius); border-top-right-radius: var(--card-radius); }
+.ordRow--head { padding: 14px 24px 10px; border-bottom: 0; cursor: default; font-size: 13px; color: var(--muted); }
+.ordRow__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ordRow__name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ordRow__sub { font-size: 13px; color: var(--muted); }
+.ordRow__cell { font-size: 13px; display: flex; align-items: center; }
+.ordRow__date { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ordRow__num { text-align: right; justify-self: end; }
+.ordRow__amount { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ordRow__chev { color: var(--muted); transition: transform 140ms var(--ease); }
+.ordRow:hover .ordRow__chev { transform: translateX(2px); color: var(--ink); }
