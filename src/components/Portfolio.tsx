@@ -699,6 +699,23 @@ function AddAccountTile({ has }: { has: Set<string> }) {
   );
 }
 
+/* Nr 1: fundusze i Asset Management pokazuja wynik 12M — te same liczby,
+   co na kartach nr 10 (V10_ASSET_DETAIL), zeby stylistyki sie nie rozjezdzaly. */
+const V1_HIGHLIGHTS: Record<string, Metric[]> = {
+  am: [
+    { label: 'Stopa zwrotu 12M', value: '+6,10%' },
+    { label: 'Wynik 12M', value: '+58 520 PLN' },
+  ],
+  fio: [
+    { label: 'Stopa zwrotu 12M', value: '+4,28%' },
+    { label: 'Wynik 12M', value: '+24 180 PLN' },
+  ],
+  fiz: [
+    { label: 'Stopa zwrotu 12M', value: '+7,02%' },
+    { label: 'Wynik 12M', value: '+28 640 PLN' },
+  ],
+};
+
 /* ----------------------------- wynik portfela ----------------------------- */
 
 /* Nr 1: wynik w jednej karcie — kwota i stopa zwrotu u gory, cztery szare
@@ -852,7 +869,13 @@ function AssetCard({
   /* Nr 10: na kartach obligacji bez „Najbliższy wykup” — data jest na ekranie
      szczegolow, karta zostaje przy wynikach. */
   const highlights =
-    styleId === '10' ? asset.highlights.filter((m) => m.label !== 'Najbliższy wykup') : asset.highlights;
+    styleId === '10'
+      ? asset.highlights.filter((m) => m.label !== 'Najbliższy wykup')
+      : styleId === '1'
+        ? (V1_HIGHLIGHTS[asset.id] ?? asset.highlights).map((m) =>
+            m.label === 'Śr. rentowność (ważona)' ? { ...m, label: 'Śr. rentowność' } : m,
+          )
+        : asset.highlights;
   const footRows = asset.rows;
   const dates = v5 ? asset.highlights.filter(isDate) : [];
   const results = asset.highlights.filter((m) => !dates.includes(m));
