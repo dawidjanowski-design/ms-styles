@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Currency } from '../data/currencies';
 import { kwota, wiersze } from '../data/corpMath';
 import { CORP_ISSUERS } from '../data/corpV10';
@@ -46,6 +47,7 @@ export function IssuerMosaicV10({
   currency: Currency;
   onOpenIssuer: (issuer: string) => void;
 }) {
+  const [hot, setHot] = useState<string | null>(null);
   const rows = wiersze(currency, 'Emitenci')
     .filter((r) => r.value > 0)
     .sort((a, b) => b.value - a.value);
@@ -62,7 +64,12 @@ export function IssuerMosaicV10({
   );
 
   return (
-    <div className="mosaic" role="list" aria-label="Emitenci według wartości">
+    <div
+      className="mosaic"
+      role="list"
+      aria-label="Emitenci według wartości"
+      onMouseLeave={() => setHot(null)}
+    >
       {boxes.map((b) => {
         const udzial = `${((b.value / suma) * 100).toFixed(1).replace('.', ',')}%`;
         /* Maly kafelek: bez kwoty, a najmniejszy tylko z udzialem w dymku. */
@@ -75,7 +82,10 @@ export function IssuerMosaicV10({
             key={b.id}
             className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''}`}
             style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
-            title={`${b.title} · ${udzial} · ${kwota(b.value, currency)}`}
+            aria-label={`${b.title} · ${udzial} · ${kwota(b.value, currency)}`}
+            onMouseEnter={() => setHot(b.id)}
+            onFocus={() => setHot(b.id)}
+            onBlur={() => setHot(null)}
             onClick={link ? () => onOpenIssuer(b.id) : undefined}
             disabled={!link}
           >
@@ -89,6 +99,28 @@ export function IssuerMosaicV10({
           </button>
         );
       })}
+      {/* Dymek pod kafelkiem: pelna nazwa (w malych kafelkach sie ucina),
+          udzial i kwota. */}
+      {(() => {
+        const b = boxes.find((x) => x.id === hot);
+        if (!b) return null;
+        const dol = b.y + b.h > 70;
+        return (
+          <div
+            className={`mosaicTip ${dol ? 'mosaicTip--up' : ''}`}
+            role="tooltip"
+            style={{
+              left: `${Math.min(Math.max(b.x + b.w / 2, 12), 88)}%`,
+              top: dol ? `${b.y}%` : `${b.y + b.h}%`,
+            }}
+          >
+            <span className="mosaicTip__name">{b.title}</span>
+            <span className="mosaicTip__row">
+              {`${((b.value / suma) * 100).toFixed(1).replace('.', ',')}%`} · {kwota(b.value, currency)}
+            </span>
+          </div>
+        );
+      })()}
     </div>
   );
 }
