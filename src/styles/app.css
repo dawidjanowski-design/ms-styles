@@ -3026,7 +3026,7 @@ select.field__control {
 .addAll__tile.is-open { background: var(--card-bg); }
 [data-v11] .addAll__tile.is-open .v10Add__plus { background: var(--ink); color: var(--card-bg); }
 .addAll__menu {
-  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 210;
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 210;
   width: 300px; padding: 6px; border-radius: 16px; background: var(--card-bg);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -12px rgba(0, 0, 0, 0.22);
   animation: clientSwIn 160ms var(--ease);
