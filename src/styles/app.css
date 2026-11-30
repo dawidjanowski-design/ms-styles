@@ -3231,3 +3231,6 @@ select.field__control {
 .mosaic .mosaic__value { display: none; }
 /* Bez mocnej kolorowej belki u gory — kolor zostaje w tle i procencie. */
 .mosaic .mosaic__inner { box-shadow: none; }
+/* Nazwa u gory, udzial w lewym dolnym rogu, na czarno. */
+.mosaic .mosaic__top { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; }
+.mosaic .mosaic__share { color: var(--ink); font-size: 14px; }
