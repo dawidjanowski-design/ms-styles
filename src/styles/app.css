@@ -3051,3 +3051,7 @@ select.field__control {
 /* Krotki pasek obok kwoty limitu, zamiast na cala szerokosc karty. */
 [data-v11] .acctV10 > .acctCard__limit { flex-direction: row; align-items: center; gap: 10px; }
 [data-v11] .acctV10 .acctCard__limitTrack { width: 72px; height: 4px; flex: none; }
+/* Nr 1 i nr 12: przyciski przy gotowce tej samej wysokosci co przelaczniki. */
+:is([data-style='1'], [data-variant='12']) .cash__actions .btn {
+  height: var(--pill-h); padding: 0 calc(var(--pill-px) + 2px); font-size: var(--pill-size);
+}
