@@ -3072,7 +3072,7 @@ select.field__control {
 .r1__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .r1__btn {
   display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 12px 0 14px;
-  border-radius: 999px; border: 1px solid var(--divider); background: transparent;
+  margin-left: -14px; border-radius: 999px; border: 0; background: transparent;
   font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer;
   transition: background 140ms var(--ease);
 }
