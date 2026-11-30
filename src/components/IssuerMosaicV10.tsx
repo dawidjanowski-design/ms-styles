@@ -137,7 +137,7 @@ export function IssuerMosaicV10({
               type="button"
               role="listitem"
               key={b.id}
-              className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'}`}
+              className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'} ${hot && hot !== b.id ? 'is-dim' : ''}`}
               style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
               aria-label={`${b.title} · ${udzial} · ${kwota(v, currency)}`}
               aria-disabled={!link}

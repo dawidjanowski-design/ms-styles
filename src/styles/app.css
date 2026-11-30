@@ -3234,3 +3234,6 @@ select.field__control {
 /* Nazwa u gory, udzial w lewym dolnym rogu, na czarno. */
 .mosaic .mosaic__top { flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .mosaic .mosaic__share { color: var(--ink); font-size: 14px; }
+/* Najechany kafelek zostaje, reszta sie przygasza — jak legenda Portfela. */
+.mosaic__tile { transition: opacity 180ms var(--ease); }
+.mosaic__tile.is-dim { opacity: 0.35; }
