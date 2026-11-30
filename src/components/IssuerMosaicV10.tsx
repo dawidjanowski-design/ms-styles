@@ -69,36 +69,6 @@ function uklad(tiles: Tile[], out: Box[]) {
 }
 
 /* Do 20 emitentow pokazujemy wszystkich; powyzej — 20 najwiekszych + „Pozostali”. */
-/* Rzedy o mozliwie rownych sumach, kolejnosc zachowana (najwieksi u gory). */
-function wiersze2(tiles: Tile[], ile: number, out: Box[]) {
-  const suma = tiles.reduce((a, t) => a + t.value, 0);
-  const cel = suma / ile;
-  const rzedy: Tile[][] = [[]];
-  let acc = 0;
-  for (const t of tiles) {
-    const r = rzedy[rzedy.length - 1];
-    if (r.length && acc + t.value / 2 > cel && rzedy.length < ile) {
-      rzedy.push([t]);
-      acc = t.value;
-    } else {
-      r.push(t);
-      acc += t.value;
-    }
-  }
-  let y = 0;
-  for (const r of rzedy) {
-    const rs = r.reduce((a, t) => a + t.value, 0);
-    const h = (rs / suma) * 100;
-    let x = 0;
-    for (const t of r) {
-      const w = (t.value / rs) * 100;
-      out.push({ ...t, x, y, w, h });
-      x += w;
-    }
-    y += h;
-  }
-}
-
 const TOP = 20;
 const RESZTA = '__reszta';
 const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
@@ -138,10 +108,8 @@ export function IssuerMosaicV10({
   const hhi = rows.reduce((a, r) => a + (r.value / suma) ** 2, 0);
   const poziom = hhi < 0.1 ? 'wysoka' : hhi <= 0.2 ? 'średnia' : 'niska';
   const boxes: Box[] = [];
-  /* Przy wielu emitentach: uklad w rzedach — kafelki zawsze poziome, z miejscem
-     na nazwe (squarify dawal waskie pionowe paski przy najmniejszych). */
-  if (tiles.length > 9) wiersze2(tiles, Math.round(Math.sqrt(tiles.length / 1.25)), boxes);
-  else uklad(tiles, boxes);
+  /* „Pozostali” zawsze na koncu (prawy dolny rog), nawet gdy suma jest duza. */
+  uklad(tiles, boxes);
 
   return (
     <section className="panel donutPanel">
