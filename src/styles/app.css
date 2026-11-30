@@ -2993,28 +2993,50 @@ select.field__control {
 
 /* ================= nr 11: kopia nr 10 z roznicami ================= */
 /* Mniejsze przelaczniki — wymiary jak w nr 1. */
-[data-variant='11'] {
+[data-v11] {
   --pill-h: 33px; --pill-px: 13.714px; --pill-gap: 3.43px; --pill-track-pad: 1.714px;
 }
 /* Pogłebiona analiza wyniku jako przycisk-duch, jak przed zmiana na grafit. */
-[data-variant='11'] .rp__btn.btn--primary,
-[data-variant='11'] .rp__btn.btn--primary:hover {
+[data-v11] .rp__btn.btn--primary,
+[data-v11] .rp__btn.btn--primary:hover {
   background: transparent; color: var(--ink); box-shadow: none;
   margin-bottom: -8px; margin-left: -16px;
 }
-[data-variant='11'] .rp__btn.btn--primary:hover { background: var(--row-hover); }
-[data-variant='11'] .rp__btn .rp__btnChev { color: var(--muted); opacity: 1; }
-[data-variant='11'] .rp__btn:hover .rp__btnChev { color: var(--ink); }
-[data-variant='11'] .rp__btn.btn--primary:active { box-shadow: none; transform: none; }
+[data-v11] .rp__btn.btn--primary:hover { background: var(--row-hover); }
+[data-v11] .rp__btn .rp__btnChev { color: var(--muted); opacity: 1; }
+[data-v11] .rp__btn:hover .rp__btnChev { color: var(--ink); }
+[data-v11] .rp__btn.btn--primary:active { box-shadow: none; transform: none; }
 /* Nr 11: struktura rachunkow bez podtytulow grup. */
-[data-variant='11'] .v10Group__sub { display: none; }
+[data-v11] .v10Group__sub { display: none; }
 
 
 /* Nr 11: plus w kafelkach dodawania dyskretny — czarne kolko dopiero na hover. */
-[data-variant='11'] .v10Add__plus {
+[data-v11] .v10Add__plus {
   background: transparent; color: var(--muted);
   transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
-[data-variant='11'] .v10Add:hover .v10Add__plus { background: var(--ink); color: var(--card-bg); box-shadow: none; }
-[data-variant='11'] .v10Add__sub { display: none; }
-[data-variant='11'] .acctV10 .v10Lines, [data-variant='11'] .v10Lines { display: none; }
+[data-v11] .v10Add:hover .v10Add__plus { background: var(--ink); color: var(--card-bg); box-shadow: none; }
+[data-v11] .v10Add__sub { display: none; }
+[data-v11] .acctV10 .v10Lines, [data-v11] .v10Lines { display: none; }
+
+/* Nr 12: jedna karta „Dodaj rachunek” na cala szerokosc pod grupami */
+.addAll { position: relative; }
+.addAll__tile { flex-direction: row; gap: 12px; padding: 24px 28px; }
+.addAll__tile .v10Add__plus { margin-bottom: 0; }
+.addAll__tile.is-open { background: var(--card-bg); }
+[data-v11] .addAll__tile.is-open .v10Add__plus { background: var(--ink); color: var(--card-bg); }
+.addAll__menu {
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 210;
+  width: 300px; padding: 6px; border-radius: 16px; background: var(--card-bg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -12px rgba(0, 0, 0, 0.22);
+  animation: clientSwIn 160ms var(--ease);
+}
+.addAll__item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-align: left; cursor: pointer;
+  transition: background 140ms var(--ease);
+}
+.addAll__item:hover:not(:disabled) { background: var(--screen-bg); }
+.addAll__item:disabled { color: var(--muted); cursor: default; font-weight: 400; }
+.addAll__note { font-size: 13px; color: var(--muted); font-weight: 400; }

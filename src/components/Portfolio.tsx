@@ -1,5 +1,5 @@
 import { V10_ACCOUNT_DETAIL } from '../data/accountV10';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ASSETS,
   CASH,
@@ -584,9 +584,12 @@ function AccountsV10({
   groups = V10_ACCOUNT_GROUPS,
   linkAll = false,
   onOpenPosition,
+  oneAdd = false,
 }: {
   styleId: StyleId;
   onOpenAccount: (id: string) => void;
+  /** nr 12: jedna karta dodawania na dole zamiast kafelkow w grupach */
+  oneAdd?: boolean;
   groups?: typeof V10_ACCOUNT_GROUPS;
   linkAll?: boolean;
   onOpenPosition?: (asset: string) => void;
@@ -619,10 +622,73 @@ function AccountsV10({
                 }
               />
             ))}
-            {g.add && <V10AddTile title={g.add.title} sub={g.add.sub} />}
+            {g.add && !oneAdd && <V10AddTile title={g.add.title} sub={g.add.sub} />}
           </div>
         </section>
       ))}
+      {oneAdd && (
+        <AddAccountTile
+          has={new Set(groups.flatMap((g) => g.accounts.map((a) => a.id)))}
+        />
+      )}
+    </div>
+  );
+}
+
+/* Nr 12: jedna karta na cala szerokosc pod wszystkimi grupami; klik otwiera
+   liste typow rachunku. OKI i IKE mozna miec tylko po jednym. */
+function AddAccountTile({ has }: { has: Set<string> }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', out);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('mousedown', out);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const opcje = [
+    { label: 'Rachunek maklerski', off: false },
+    { label: 'OKI', off: has.has('oki') },
+    { label: 'Strategia Asset Management', off: false },
+    { label: 'IKE', off: has.has('ike') },
+    { label: 'IKZE', off: has.has('ikze') },
+  ];
+  return (
+    <div className="addAll" ref={ref}>
+      <button
+        type="button"
+        className={`v10Add addAll__tile ${open ? 'is-open' : ''}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="v10Add__plus">
+          <Plus size={18} />
+        </span>
+        <span className="v10Add__title">Dodaj rachunek</span>
+      </button>
+      {open && (
+        <div className="addAll__menu" role="menu">
+          {opcje.map((o) => (
+            <button
+              type="button"
+              role="menuitem"
+              key={o.label}
+              className="addAll__item"
+              disabled={o.off}
+              onClick={() => setOpen(false)}
+            >
+              {o.label}
+              {o.off && <span className="addAll__note">już masz</span>}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1264,10 +1330,11 @@ export function PortfolioScreen({
                    innymi zasadami. */
                 <AccountsV10
                   styleId={styleId}
+                  oneAdd={variant === '12'}
                   onOpenAccount={onOpenAccount}
                   groups={(() => {
                     const g = scen ? clientGroups(scen) : V10_ACCOUNT_GROUPS;
-                    return variant === '11' ? mergeV11(g) : g;
+                    return variant === '11' || variant === '12' ? mergeV11(g) : g;
                   })()}
                   linkAll={!scen}
                   /* Klasa aktywow -> ekran obligacji (jedyny gotowy), gotowka ->

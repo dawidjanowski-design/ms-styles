@@ -14,8 +14,8 @@ import type { ClientId } from './data/clientsV10';
 
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
 /* Nr 11 to kopia nr 10 — ekrany i CSS dostaja '10', a roznice siedza
-   w CSS pod [data-variant='11']. */
-type PickId = StyleId | '11';
+   w CSS pod [data-v11]. Nr 12 = nr 11 + jedna karta dodawania rachunku. */
+type PickId = StyleId | '11' | '12';
 const STYLES: { id: PickId; label: string }[] = [
   { id: '1', label: 'nr 1' },
   { id: '2', label: 'nr 2' },
@@ -28,6 +28,7 @@ const STYLES: { id: PickId; label: string }[] = [
   { id: '9', label: 'nr 9' },
   { id: '10', label: 'nr 10' },
   { id: '11', label: 'nr 11' },
+  { id: '12', label: 'nr 12' },
   { id: 'makieta', label: 'Makieta' },
 ];
 const IDS = STYLES.map((s) => s.id) as string[];
@@ -51,7 +52,7 @@ export default function App() {
       return '1';
     }
   });
-  const styleId: StyleId = picked === '11' ? '10' : picked;
+  const styleId: StyleId = picked === '11' || picked === '12' ? '10' : picked;
   const [screen, setScreen] = useState<Screen>({ name: 'pulpit' });
   /* Waluta jest wspolna dla Portfela i ekranu klasy aktywow — wejscie w
      obligacje z widoku EUR ma pokazac obligacje w EUR, a nie zaczynac od nowa. */
@@ -79,6 +80,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-style', styleId);
     document.documentElement.setAttribute('data-variant', picked);
+    /* Nr 12 dziedziczy wszystko z nr 11 — CSS pyta o „11” w data-v11. */
+    if (picked === '11' || picked === '12') document.documentElement.setAttribute('data-v11', '');
+    else document.documentElement.removeAttribute('data-v11');
     /* Nr 3 i nr 4 dziela uklad i typografie — CSS pyta o rodzine, zeby nie
        powielac kazdej reguly pod dwa numery. Nr 5 wraca do jednej karty
        ekranu zamiast pasm, wiec jest rodzina sama dla siebie. */
