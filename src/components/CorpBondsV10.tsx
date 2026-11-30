@@ -578,21 +578,19 @@ function FlowsChart() {
           onBlur={() => setHot(null)}
           aria-label={`${m.full}: nominał ${zl(m.nominal)}, odsetki ${zl(m.interest)}`}
         >
-          {/* Dwie strefy z wlasnymi skalami: u gory wykupy (setki tysiecy),
-              pod kreska odsetki (tysiace) — na wspolnej skali odsetki bylyby
-              plaska kreska. */}
+          {/* Wykup i odsetki w jednym slupku, 4 px przerwy. Odsetki maja wlasna
+              skale (do 72 px) — na skali wykupow bylyby plaska kreska; wykup
+              wypelnia reszte wysokosci. */}
           <span className="corpFlow__stack">
             {m.nominal > 0 && (
               <span
                 className="corpFlow__bar corpFlow__bar--strong"
-                style={{ height: `${(m.nominal / OS_MAX) * 100}%` }}
+                style={{ height: `calc((100% - 76px) * ${m.nominal / OS_MAX})` }}
               />
             )}
-          </span>
-          <span className="corpFlow__ods">
             <span
               className="corpFlow__bar corpFlow__bar--soft"
-              style={{ height: `${Math.max(MIN_ODS, (m.interest / ODS_MAX) * 100)}%` }}
+              style={{ height: `${Math.max(MIN_ODS, (m.interest / ODS_MAX) * 72)}px` }}
             />
           </span>
           <span className="corpFlow__label">{m.label}</span>
