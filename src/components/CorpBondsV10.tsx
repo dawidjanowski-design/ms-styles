@@ -308,12 +308,6 @@ function Structure({
       <span className="corpRow__issuer">
         {r.title}
         {r.sub && <span className="corpRow__expand">{r.sub}</span>}
-        {!total && !r.sub && (
-          <span className="corpRow__expand">
-            rozwiń serie
-            <ChevronDown size={12} />
-          </span>
-        )}
       </span>
       <span className="corpRow__cell">{r.count}</span>
       <span className="corpRow__cell corpRow__cell--num">{procent(r.rate)}</span>
