@@ -3084,3 +3084,6 @@ select.field__control {
 .r1__btn svg { color: var(--muted); }
 .r1__note { font-size: 13px; color: var(--muted); }
 @media (max-width: 900px) { .r1__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Nr 1: stopa zwrotu na zielono (zielen wyniku z nr 2), nie w kolorze obligacji nr 1. */
+[data-style='1'] { --rate-pos: #046816; --rate-pos-bg: #e0eae1; }
+[data-style='1'] .r1 .resultCard__rate { background: var(--rate-pos-bg); color: var(--rate-pos); font-weight: 500; }
