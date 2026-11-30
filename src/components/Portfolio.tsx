@@ -713,14 +713,15 @@ function ResultSectionV1() {
         <Pills items={RESULT_RANGES.map((r) => r.id)} value={range} onChange={setRange} />
       </div>
       <article className="resultCard r1">
-        <div className="r1__top">
-          <div className="r1__block">
-            <span className="r1__label">{d.caption}</span>
+        <div className="r1__block">
+          <span className="r1__label">{d.caption}</span>
+          {/* Stopa zwrotu jako zielona pigulka obok kwoty, jak zmiana przy
+              kwocie klasy aktywow. */}
+          <div className="r1__amountRow">
             <Amount int={d.amount} dec={d.decimals} className="r1__main" />
-          </div>
-          <div className="r1__block r1__block--end">
-            <span className="r1__label">Stopa zwrotu</span>
-            <span className="r1__rate">{d.rate}</span>
+            <span className="resultCard__rate" title="Stopa zwrotu (XIRR)">
+              {/^\d/.test(d.rate) ? `+${d.rate}` : d.rate}
+            </span>
           </div>
         </div>
         <div className="r1__stats">

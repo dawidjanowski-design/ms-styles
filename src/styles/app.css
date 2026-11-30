@@ -3060,7 +3060,7 @@ select.field__control {
 .r1 { display: flex; flex-direction: column; gap: 20px; padding: var(--asset-card-pad, 20px); }
 .r1__top { display: flex; justify-content: space-between; gap: 24px; }
 .r1__block { display: flex; flex-direction: column; gap: 4px; }
-.r1__block--end { align-items: flex-start; }
+.r1__amountRow { display: flex; align-items: center; gap: 12px; }
 .r1__label { font-size: 13px; color: var(--muted); }
 /* Fonty jak w wyniku nr 10–12: kwota 30/21,6, stopa 22, reszta 13–14. */
 .r1__main { white-space: nowrap; }
@@ -3076,7 +3076,7 @@ select.field__control {
 .r1__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .r1__btn {
   display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 12px 0 14px;
-  margin-left: -14px; border-radius: 999px; border: 0; background: transparent;
+  align-self: flex-start; border-radius: 999px; border: 0; background: transparent;
   font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer;
   transition: background 140ms var(--ease);
 }
