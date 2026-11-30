@@ -17,6 +17,7 @@ import {
 import { emitent, kwota, odmiana, procent } from '../data/corpMath';
 import { Amount } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
+import { TrendValue } from './Portfolio';
 import { ChevronDown, ChevronRight, ChevronUp, Download } from '../icons/Feather';
 
 const RACHUNKI: [string, string, string] = ['rachunek', 'rachunki', 'rachunków'];
@@ -170,12 +171,12 @@ export function IssuerV10({
   const wynikowe: Metric[] = [
     { label: 'Śr. rentowność (ważona)', value: procent(e.rate), sub: 'do wykupu, w skali roku' },
     { label: 'Wypłacone odsetki 12M', value: kwota(e.odsetki, 'PLN'), sub: 'ostatnie 12 miesięcy' },
-    { label: 'Stopa zwrotu 12M', value: procent(e.stopa), sub: 'IRR, w skali roku' },
+    { label: 'Stopa zwrotu 12M', value: `${e.stopa > 0 ? '+' : ''}${procent(e.stopa)}`, sub: 'IRR, w skali roku', trend: true },
     {
       label: 'Wynik 12M',
       value: `+${kwota(e.wynik, 'PLN')}`,
       sub: 'nominalnie, po prowizjach',
-      positive: e.wynik > 0,
+      trend: true,
     },
   ];
   const warunki: Metric[] = [
@@ -189,7 +190,8 @@ export function IssuerV10({
     <div className="resultStat" key={m.label}>
       <span className="resultStat__label">{m.label}</span>
       <span className={`resultStat__value ${m.positive ? 'resultStat__value--pos' : ''}`}>
-        {m.value}
+        {/* Wynik i stopa zwrotu ze strzalka, jak na kartach aktywow Portfela. */}
+        <TrendValue value={m.value} on={Boolean(m.trend)} />
       </span>
       {m.sub && <span className="resultStat__sub">{m.sub}</span>}
     </div>

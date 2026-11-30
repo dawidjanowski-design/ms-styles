@@ -35,7 +35,7 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
-import { DETAIL_ASSETS, META } from './Portfolio';
+import { DETAIL_ASSETS, META, TrendValue } from './Portfolio';
 
 /* Rachunki z obligacjami korporacyjnymi. Seria bez rozbicia na rachunki
    lezy na Glownym (·6858). Liczba serii liczona z danych. */
@@ -162,12 +162,12 @@ function Summary({ currency }: { currency: Currency }) {
   const wynikowe: Metric[] = [
     { label: 'Śr. rentowność (ważona)', value: procent(p.rate), sub: 'do wykupu, w skali roku' },
     { label: 'Wypłacone odsetki 12M', value: kwota(p.odsetki, currency), sub: 'ostatnie 12 miesięcy' },
-    { label: 'Stopa zwrotu 12M', value: procent(p.stopa), sub: 'IRR, w skali roku' },
+    { label: 'Stopa zwrotu 12M', value: `${p.stopa > 0 ? '+' : ''}${procent(p.stopa)}`, sub: 'IRR, w skali roku', trend: true },
     {
       label: 'Wynik 12M',
       value: `+${kwota(p.wynik, currency)}`,
       sub: 'nominalnie, po prowizjach',
-      positive: p.wynik > 0,
+      trend: true,
     },
   ];
   /* Cztery kafelki w obu rzedach — siatka ma byc parzysta. Najblizsza
@@ -198,7 +198,8 @@ function Summary({ currency }: { currency: Currency }) {
     <div className="resultStat" key={m.label}>
       <span className="resultStat__label">{m.label}</span>
       <span className={`resultStat__value ${m.positive ? 'resultStat__value--pos' : ''}`}>
-        {m.value}
+        {/* Wynik i stopa zwrotu ze strzalka, jak na kartach aktywow Portfela. */}
+        <TrendValue value={m.value} on={Boolean(m.trend)} />
       </span>
       {m.sub && <span className="resultStat__sub">{m.sub}</span>}
     </div>

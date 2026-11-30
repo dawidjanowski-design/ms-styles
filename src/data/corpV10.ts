@@ -4,7 +4,14 @@
    emitentow, serie, przeplywy i operacje. */
 
 /** `positive` — kwota wyniku na plusie, rysowana zielenia klasy. */
-export type Metric = { label: string; value: string; sub?: string; positive?: boolean };
+export type Metric = {
+  label: string;
+  value: string;
+  sub?: string;
+  positive?: boolean;
+  /** strzalka wzrostu/spadku zamiast znaku (jak na kartach aktywow) */
+  trend?: boolean;
+};
 
 export const CORP_HEAD = {
   title: 'Obligacje korporacyjne',

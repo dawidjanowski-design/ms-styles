@@ -692,7 +692,7 @@ const isDate = (m: Metric) => /^\d{2}\.\d{2}\.\d{4}$/.test(m.value);
 
 /* Nr 10 (review 11f): przy wynikach i stopach zwrotu strzalka zamiast znaku
    +/−. Trojkat w gore zielony, w dol czerwony; liczba zostaje w kolorze tekstu. */
-function TrendValue({ value, on }: { value: string; on: boolean }) {
+export function TrendValue({ value, on }: { value: string; on: boolean }) {
   const m = on ? /^\s*([+−-])\s*(.*)$/.exec(value) : null;
   if (!m) return <>{value}</>;
   const up = m[1] === '+';

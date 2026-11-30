@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { CORP_ISSUERS, type Metric } from '../data/corpV10';
 import { kwota, odmiana, procent, seria } from '../data/corpMath';
 import { Amount } from './ui';
+import { TrendValue } from './Portfolio';
 import { AlertTriangle, ChevronDown, ChevronRight, ChevronUp } from '../icons/Feather';
 
 const RACHUNKI: [string, string, string] = ['rachunek', 'rachunki', 'rachunków'];
@@ -43,9 +44,9 @@ export function SeriesV10({
       label: 'Wynik',
       note: 'odsetki + zmiana wyceny',
       value: `${wynik >= 0 ? '+' : ''}${kwota(wynik, 'PLN')}`,
-      positive: wynik > 0,
+      trend: true,
     },
-    { label: 'Stopa zwrotu', note: 'IRR, w skali roku', value: procent(d.irr) },
+    { label: 'Stopa zwrotu', note: 'IRR, w skali roku', value: `${d.irr > 0 ? '+' : ''}${procent(d.irr)}`, trend: true },
   ];
 
   return (
@@ -160,7 +161,9 @@ export function SeriesV10({
                         <div className="serKv" key={r.label}>
                           <span className="serKv__label">{r.label}</span>
                           <span className="serKv__note">{r.note}</span>
-                          <span className={`is-num ${r.positive ? 'is-positive' : ''}`}>{r.value}</span>
+                          <span className="is-num">
+                            <TrendValue value={r.value} on={Boolean(r.trend)} />
+                          </span>
                         </div>
                       ))}
                   </div>
