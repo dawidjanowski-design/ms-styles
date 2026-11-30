@@ -3089,3 +3089,4 @@ select.field__control {
 [data-style='1'] .r1 .resultCard__rate { background: var(--rate-pos-bg); color: var(--rate-pos); font-size: 14px; padding: 5px 14px; }
 /* Nr 1: 40 px miedzy sekcjami Portfela, jak w nr 10–12. */
 [data-style='1'] .content--airy { gap: 40px; }
+[data-style='1'] .content--airy > .cash { margin-top: -8px; }
