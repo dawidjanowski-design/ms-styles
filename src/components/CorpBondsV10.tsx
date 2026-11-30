@@ -1053,8 +1053,17 @@ export function CorpBondsV10({
           {/* Naglowek jak na Portfelu: tytul (z przelacznikiem klasy), pod nim
               kwota z wynikiem i udzialem. Karta ponizej trzyma juz tylko metryki. */}
           <div className="corpHead">
-            {/* Nr 12: bez tytulu i skladu — okruszki i karta podsumowania wystarcza. */}
-            {v12 ? null : (
+            {v12 ? (
+              /* Nr 12: naglowek jak u emitenta — sam tytul i sklad, kwota
+                 w karcie podsumowania. */
+              <div className="corpHead__text">
+                <h1 className="corpHead__title">{CORP_HEAD.title}</h1>
+                <p className="corpHead__sub">
+                  {odmiana(p.emitenci, ['emitent', 'emitentów', 'emitentów'])} ·{' '}
+                  {odmiana(p.serie, ['seria', 'serie', 'serii'])} · stan na {CORP_HEAD.asOf}
+                </p>
+              </div>
+            ) : (
             <div className="corpHead__text">
               <ClassSwitch onBack={onBack} />
               <div className="corpHead__amountRow">
@@ -1069,7 +1078,7 @@ export function CorpBondsV10({
               </p>
             </div>
             )}
-            <div className={`corpHead__dock ${v12 ? "corpHead__dock--end" : ""}`} ref={holderRef}>
+            <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={ACCOUNT_OPTIONS} value={konta} onChange={setKonta} />
                 <Pills
