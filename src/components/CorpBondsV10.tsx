@@ -181,18 +181,12 @@ function SummaryCard({
   udzial: string;
 }) {
   const p = podsumowanie(currency);
-  /* Pierwszy rzad: sklad i dochod z kuponow, drugi: wynik i kalendarz. */
+  /* Jeden rzad metryk: sklad i dochod z kuponow. */
   const wynikowe: Metric[] = [
     { label: 'Wartość nominalna', value: kwota(p.nominal, currency), sub: 'suma nominałów serii' },
     { label: 'Śr. oprocentowanie (ważone)', value: procent(p.coupon), sub: 'kupony, ważone wartością' },
     { label: 'Śr. rentowność (ważona)', value: procent(p.rate), sub: 'do wykupu, w skali roku' },
     { label: 'Wypłacone odsetki 12M', value: kwota(p.odsetki, currency), sub: 'ostatnie 12 miesięcy' },
-  ];
-  const warunki: Metric[] = [
-    { label: 'Stopa zwrotu 12M', value: `${p.stopa > 0 ? '+' : ''}${procent(p.stopa)}`, sub: 'IRR, w skali roku', trend: true },
-    { label: 'Wynik 12M', value: `+${kwota(p.wynik, currency)}`, sub: 'nominalnie, po prowizjach', trend: true },
-    { label: 'Najbliższa wypłata odsetek', value: '31.12.2026' },
-    { label: 'Najbliższy wykup', value: p.najblizszyWykup },
   ];
   const kafelek = (m: Metric) => (
     <div className="resultStat" key={m.label}>
@@ -214,7 +208,6 @@ function SummaryCard({
       </div>
       <div className="divider" />
       <div className="resultCard__stats">{wynikowe.map(kafelek)}</div>
-      <div className="resultCard__stats">{warunki.map(kafelek)}</div>
       <div className="divider" />
       <div className="corpCounters">
         <span className="corpCounter">
