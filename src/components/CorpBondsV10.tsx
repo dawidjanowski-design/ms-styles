@@ -75,7 +75,8 @@ const SEG_SOFT = 'var(--c-interest, var(--c-corp-soft))';
    minimalna wysokosc — inaczej w miesiacu bez wykupu nie byloby czego
    ogladac. Dokladne kwoty czyta dymek. */
 const OS_MAX = 900000;
-const MIN_ODS = 9;
+const MIN_ODS = 8;
+const ODS_MAX = Math.max(...CORP_FLOWS.map((m) => m.interest));
 
 function Select({ label }: { label: string }) {
   return (
@@ -577,6 +578,9 @@ function FlowsChart() {
           onBlur={() => setHot(null)}
           aria-label={`${m.full}: nominał ${zl(m.nominal)}, odsetki ${zl(m.interest)}`}
         >
+          {/* Dwie strefy z wlasnymi skalami: u gory wykupy (setki tysiecy),
+              pod kreska odsetki (tysiace) — na wspolnej skali odsetki bylyby
+              plaska kreska. */}
           <span className="corpFlow__stack">
             {m.nominal > 0 && (
               <span
@@ -584,9 +588,11 @@ function FlowsChart() {
                 style={{ height: `${(m.nominal / OS_MAX) * 100}%` }}
               />
             )}
+          </span>
+          <span className="corpFlow__ods">
             <span
               className="corpFlow__bar corpFlow__bar--soft"
-              style={{ height: `${MIN_ODS + (m.interest / OS_MAX) * 100}px` }}
+              style={{ height: `${Math.max(MIN_ODS, (m.interest / ODS_MAX) * 100)}%` }}
             />
           </span>
           <span className="corpFlow__label">{m.label}</span>

@@ -184,18 +184,18 @@ export type FlowMonth = {
 /* Kwoty, nie ulamki: wysokosc slupka liczy komponent wzgledem najwiekszego
    miesiaca, a dymek pokazuje te same liczby, ktore rysuja wykres. */
 export const CORP_FLOWS: FlowMonth[] = [
-  { label: 'XI', full: 'listopad 2026', nominal: 0, interest: 4120 },
-  { label: 'XII', full: 'grudzień 2026', nominal: 200000, interest: 5240, note: 'Cavatina Holding, seria D — wykup 18.12' },
-  { label: 'I', full: 'styczeń 2027', nominal: 0, interest: 3980 },
-  { label: 'II', full: 'luty 2027', nominal: 0, interest: 4310 },
-  { label: 'III', full: 'marzec 2027', nominal: 0, interest: 4120 },
-  { label: 'IV', full: 'kwiecień 2027', nominal: 0, interest: 4480 },
-  { label: 'V', full: 'maj 2027', nominal: 0, interest: 3960 },
-  { label: 'VI', full: 'czerwiec 2027', nominal: 720000, interest: 5680, note: 'VEHIS, serie K i M — wykup 09.06' },
-  { label: 'VII', full: 'lipiec 2027', nominal: 0, interest: 3840 },
-  { label: 'VIII', full: 'sierpień 2027', nominal: 0, interest: 4260 },
-  { label: 'IX', full: 'wrzesień 2027', nominal: 0, interest: 4010 },
-  { label: 'X', full: 'październik 2027', nominal: 0, interest: 4390 },
+  { label: 'XI', full: 'listopad 2026', nominal: 0, interest: 1860 },
+  { label: 'XII', full: 'grudzień 2026', nominal: 200000, interest: 9420, note: 'Cavatina Holding, seria D — wykup 18.12' },
+  { label: 'I', full: 'styczeń 2027', nominal: 0, interest: 2340 },
+  { label: 'II', full: 'luty 2027', nominal: 0, interest: 1980 },
+  { label: 'III', full: 'marzec 2027', nominal: 0, interest: 7860 },
+  { label: 'IV', full: 'kwiecień 2027', nominal: 0, interest: 2120 },
+  { label: 'V', full: 'maj 2027', nominal: 0, interest: 1740 },
+  { label: 'VI', full: 'czerwiec 2027', nominal: 720000, interest: 11280, note: 'VEHIS, serie K i M — wykup 09.06' },
+  { label: 'VII', full: 'lipiec 2027', nominal: 0, interest: 2460 },
+  { label: 'VIII', full: 'sierpień 2027', nominal: 0, interest: 1920 },
+  { label: 'IX', full: 'wrzesień 2027', nominal: 0, interest: 8140 },
+  { label: 'X', full: 'październik 2027', nominal: 0, interest: 2280 },
   { label: 'Później', full: 'po październiku 2027', nominal: 872922, interest: 18640, note: 'Wszystkie przepływy po wybranym horyzoncie' },
 ];
 
