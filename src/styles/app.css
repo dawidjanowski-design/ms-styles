@@ -3008,3 +3008,20 @@ select.field__control {
 [data-variant='11'] .rp__btn.btn--primary:active { box-shadow: none; transform: none; }
 /* Nr 11: struktura rachunkow bez podtytulow grup. */
 [data-variant='11'] .v10Group__sub { display: none; }
+
+/* Nr 11: „Dodaj rachunek” przy sekcji rachunkow maklerskich */
+.v10Group__head:has(.addAcct) { align-items: center; }
+.addAcct__btn { gap: 6px; height: 36px; padding: 0 14px 0 12px; font-size: 13px; }
+.addAcct__chev { opacity: 0.7; transition: transform 160ms var(--ease); }
+.addAcct__btn[aria-expanded='true'] .addAcct__chev { transform: rotate(180deg); }
+.addAcct__menu { width: 280px; }
+.addAcct__item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; text-align: left; cursor: pointer; transition: background 140ms var(--ease);
+}
+.addAcct__item:hover:not(:disabled) { background: var(--screen-bg); }
+.addAcct__item:disabled { cursor: default; }
+.addAcct__item:disabled .addAcct__label { color: var(--muted); }
+.addAcct__label { font-size: 14px; font-weight: 500; color: var(--ink); }
+.addAcct__sub { font-size: 13px; color: var(--muted); }
