@@ -325,8 +325,8 @@ function CashOverview({
   onOpenCash?: (label: string) => void;
   /** nr 5 (Figma 997:519) pisze puste saldo jako 0,00, a nie myslnikiem */
   zeroAsNumber?: boolean;
-  /** nr 10: wplata, wyplata i transfer stoja przy gotowce, a nie w menu */
-  actions?: boolean;
+  /** nr 10 i nr 1: przyciski przy tytule gotowki, a nie w menu */
+  actions?: boolean | { label: string; primary?: boolean; ghost?: boolean }[];
   /** eksperyment nr 10 (EUR): puste karty zostaja, zeby sekcja nie miala dziury */
   keepEmpty?: boolean;
 }) {
@@ -339,7 +339,7 @@ function CashOverview({
         <div className="cash__head">
           <h2 className="sectionTitle">Gotówka i środki rozliczeniowe</h2>
           <div className="cash__actions">
-            {V10_CASH_ACTIONS.map((a) => (
+            {(actions === true ? V10_CASH_ACTIONS : actions).map((a) => (
               <button
                 key={a.label}
                 type="button"
@@ -1298,7 +1298,13 @@ export function PortfolioScreen({
             onOpenTransit={transitHandler}
             onOpenCash={styleId === '10' ? (l) => setCashKind(l as CashKind) : undefined}
             zeroAsNumber={styleId === '5'}
-            actions={styleId === '10'}
+            actions={
+              styleId === '10'
+                ? true
+                : styleId === '1'
+                  ? [{ label: 'Wpłać' }, { label: 'Wypłać' }]
+                  : false
+            }
             /* Nr 10: wszystkie trzy karty zostaja w kazdej walucie i u kazdego
                klienta — pusta jest przygaszona, z kreska zamiast kwot. */
             keepEmpty={styleId === '10'}
