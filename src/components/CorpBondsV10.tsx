@@ -208,7 +208,6 @@ function SummaryCard({
         <span className="resultCard__caption">Wartość bieżąca</span>
         <div className="resultCard__amountRow">
           <Amount int={calosc} dec={`,${dec}`} className="resultCard__amount" />
-          <span className="resultCard__rate">+8%</span>
         </div>
         <span className="resultCard__note resultCard__note--left">{udzial}</span>
       </div>
