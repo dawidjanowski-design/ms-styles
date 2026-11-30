@@ -3072,7 +3072,7 @@ select.field__control {
   display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
   border-radius: 12px; background: var(--screen-bg);
 }
-.r1__value { font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r1__value { font-size: 16px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .r1__btn {
   display: inline-flex; align-items: center; gap: 6px; height: var(--pill-h); padding: 0 12px 0 14px;
   flex: none; border-radius: 999px; border: 0; background: transparent;
