@@ -292,6 +292,7 @@ function Structure({
     if (sort.col === 'count') return r.countNum;
     if (sort.col === 'rate') return r.rate;
     if (sort.col === 'maturity') return r.maturity.split('.').reverse().join('');
+    if (sort.col === 'nominal') return r.nominal;
     return r[metric];
   };
   const widoczne = [...rows].sort((a, b) => {
@@ -304,6 +305,10 @@ function Structure({
   const etykietaWartosci = metric === 'value' ? 'Wartość bieżąca' : 'Wartość nominalna';
   /* Nr 12, widok emitentow: liczba serii pod nazwa zamiast kolumny. */
   const lean = leanVariant && grouping === 'Emitenci';
+  /* W tym widoku obie wartosci stoja obok siebie — glowna zawsze biezaca. */
+  useEffect(() => {
+    if (lean) setMetric('value');
+  }, [lean]);
 
   const komorki = (r: Wiersz, total?: boolean) => {
     /* Wiersz emitenta albo serii z wlasna karta prowadzi do niej. */
@@ -331,6 +336,12 @@ function Structure({
       {!lean && <span className="corpRow__cell">{r.count}</span>}
       <span className="corpRow__cell corpRow__cell--num">{procent(r.rate)}</span>
       {!lean && <span className="corpRow__cell corpRow__cell--num">{r.maturity}</span>}
+      {/* Nr 12: nominal obok wartosci biezacej — bez przelaczania kolumny. */}
+      {lean && (
+        <span className="corpRow__cell corpRow__cell--num">
+          {r.curValue ? `≈ ${kwota(r.nominal, currency)}` : kwota(r.nominal, currency)}
+        </span>
+      )}
       <span className="corpRow__cell corpRow__cell--num">
         {r.curValue ? `≈ ${kwota(r[metric], currency)}` : kwota(r[metric], currency)}
         {r.curValue && <span className="corpRow__sub">{r.curValue}</span>}
@@ -465,7 +476,12 @@ function Structure({
                       num: true,
                       sort: true,
                     })}
-                  {naglowek('value', etykietaWartosci, { num: true, sort: true, menu: true })}
+                  {lean && naglowek('nominal', 'Wartość nominalna', { num: true, sort: true })}
+                  {naglowek('value', lean ? 'Wartość bieżąca' : etykietaWartosci, {
+                    num: true,
+                    sort: true,
+                    menu: !lean,
+                  })}
                   {naglowek('share', 'Udział', { num: true, sort: true })}
                 </div>
 

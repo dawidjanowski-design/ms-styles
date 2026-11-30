@@ -3104,4 +3104,4 @@ select.field__control {
 [data-variant='12'] .corpSection__actions .corpBuy { display: none; }
 
 /* Nr 12: struktura emitentow bez kolumn Serie i Najblizszy wykup. */
-.corpTable--lean .corpRow { grid-template-columns: 2.4fr 1fr 1.4fr 0.8fr; }
+.corpTable--lean .corpRow { grid-template-columns: 2.2fr 1fr 1.4fr 1.4fr 0.8fr; }
