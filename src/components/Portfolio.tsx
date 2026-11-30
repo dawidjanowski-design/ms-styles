@@ -78,9 +78,9 @@ export const META: Record<
   [CASH.id]: { name: CASH.name, colors: CASH.colors },
 };
 
-/** Nazwa klasy; nr 10 uzywa pelnych nazw z wireframe'ow. */
+/** Nazwa klasy; nr 10 (i nr 1) uzywa pelnych nazw z wireframe'ow. */
 const nameOf = (id: string, styleId: StyleId) =>
-  (styleId === '10' && V10_NAMES[id]) || META[id].name;
+  ((styleId === '10' || styleId === '1') && V10_NAMES[id]) || META[id].name;
 
 /** Kolejność pozycji różni się między stylistykami; gotówka zawsze na końcu. */
 function ordered(rows: AllocationRow[], styleId: StyleId): AllocationRow[] {
