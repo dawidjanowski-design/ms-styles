@@ -3288,3 +3288,10 @@ select.field__control {
 .acctFilters--bare { grid-template-columns: 200px 240px minmax(0, 1fr); }
 .acctFilters--bare .selectBtn { width: 100%; justify-content: space-between; }
 .acctFilters--bare .acctSearch { background: var(--card-bg); box-shadow: var(--shadow-pill); height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); }
+/* Rachunek: ciensza skorupa (naglowek i stopka), wyszukiwarka nie szersza
+   niz przelacznik zakladek transakcji. */
+.acctShellHead { padding: 10px 24px 8px; }
+.acctFilters--bare + .corpShell .corpShell__row { padding: 10px 20px; }
+.acctFilters--bare { display: flex; align-items: center; gap: 12px; }
+.acctFilters--bare .selectBtn { width: 200px; }
+.acctFilters--bare .acctSearch { flex: 0 1 426px; }
