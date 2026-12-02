@@ -3245,3 +3245,27 @@ select.field__control {
 .donutPanel .r-bl .mosaic__inner { border-bottom-left-radius: 12px; }
 .donutPanel .r-br .mosaic__inner { border-bottom-right-radius: 12px; }
 .donutPanel .mosaic__tile { padding: 1px; }
+/* Palety mozaiki. Domyslna: „teczowa” (zapisana, klasy mosaic__tile--c1..c7 wyzej).
+   Alternatywy wlaczane klasa na .mosaic: --pal-stonowana, --pal-chlodna, --pal-zielona. */
+.mosaic--pal-stonowana .mosaic__tile--c1 { --mc: #5b7a99; }
+.mosaic--pal-stonowana .mosaic__tile--c2 { --mc: #7f9c8a; }
+.mosaic--pal-stonowana .mosaic__tile--c3 { --mc: #a8977a; }
+.mosaic--pal-stonowana .mosaic__tile--c4 { --mc: #8a8fb0; }
+.mosaic--pal-stonowana .mosaic__tile--c5 { --mc: #6f9aa3; }
+.mosaic--pal-stonowana .mosaic__tile--c6 { --mc: #9c8aa0; }
+.mosaic--pal-stonowana .mosaic__tile--c7 { --mc: #a3a07a; }
+.mosaic--pal-chlodna .mosaic__tile--c1 { --mc: #1e4e8c; }
+.mosaic--pal-chlodna .mosaic__tile--c2 { --mc: #2f7d9c; }
+.mosaic--pal-chlodna .mosaic__tile--c3 { --mc: #3a9a8f; }
+.mosaic--pal-chlodna .mosaic__tile--c4 { --mc: #5a7fb8; }
+.mosaic--pal-chlodna .mosaic__tile--c5 { --mc: #2c6e74; }
+.mosaic--pal-chlodna .mosaic__tile--c6 { --mc: #6a8fc7; }
+.mosaic--pal-chlodna .mosaic__tile--c7 { --mc: #4b8fa6; }
+.mosaic--pal-zielona .mosaic__tile--c1 { --mc: #046816; }
+.mosaic--pal-zielona .mosaic__tile--c2 { --mc: #2f7a4f; }
+.mosaic--pal-zielona .mosaic__tile--c3 { --mc: #5c8a3a; }
+.mosaic--pal-zielona .mosaic__tile--c4 { --mc: #1f6f6a; }
+.mosaic--pal-zielona .mosaic__tile--c5 { --mc: #7a8f3c; }
+.mosaic--pal-zielona .mosaic__tile--c6 { --mc: #3d7d5c; }
+.mosaic--pal-zielona .mosaic__tile--c7 { --mc: #5f9a7a; }
+:is(.mosaic--pal-stonowana, .mosaic--pal-chlodna, .mosaic--pal-zielona) .mosaic__inner { background: color-mix(in srgb, var(--mc) 14%, var(--card-bg)); }
