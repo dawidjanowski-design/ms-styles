@@ -3237,3 +3237,19 @@ select.field__control {
 /* Najechany kafelek zostaje, reszta sie przygasza — jak legenda Portfela. */
 .mosaic__tile { transition: opacity 180ms var(--ease); }
 .mosaic__tile.is-dim { opacity: 0.35; }
+
+/* Mozaika osadzona w karcie: wspolna zaokraglona ramka, 2 px przerwy, stopka
+   z koncentracja pod kreska. */
+.donutPanel .mosaic { margin: 0 -1px; }
+.donutPanel .r-tl .mosaic__inner { border-top-left-radius: 12px; }
+.donutPanel .r-tr .mosaic__inner { border-top-right-radius: 12px; }
+.donutPanel .r-bl .mosaic__inner { border-bottom-left-radius: 12px; }
+.donutPanel .r-br .mosaic__inner { border-bottom-right-radius: 12px; }
+.donutPanel .mosaic__tile { padding: 1px; }
+.mosaicStats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  padding-top: 16px; border-top: 1px solid var(--divider);
+}
+.mosaicStat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mosaicStat__label { font-size: 13px; color: var(--muted); }
+.mosaicStat__value { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }

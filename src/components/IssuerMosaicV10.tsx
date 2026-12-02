@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Currency } from '../data/currencies';
-import { kwota, wiersze } from '../data/corpMath';
+import { kwota, odmiana, wiersze } from '../data/corpMath';
 import { CORP_ISSUERS } from '../data/corpV10';
 
 /* Nr 12: mozaika emitentow (treemap) pod karta wartosci biezacej — pole
@@ -113,8 +113,12 @@ export function IssuerMosaicV10({
 
   return (
     <section className="panel donutPanel">
+      {/* Naglowek jak w Monarch/Searchable: tytul z liczba, po prawej ocena. */}
       <div className="panel__head">
-        <h2 className="sectionTitle">Struktura emitentów</h2>
+        <div className="result__titleRow">
+          <h2 className="sectionTitle">Struktura emitentów</h2>
+          <span className="panel__meta">{odmiana(rows.length, ['emitent', 'emitentów', 'emitentów'])}</span>
+        </div>
         <span className={`divLevel divLevel--${poziom === 'wysoka' ? 'hi' : poziom === 'średnia' ? 'mid' : 'lo'}`}>
           Dywersyfikacja: {poziom}
         </span>
@@ -131,13 +135,19 @@ export function IssuerMosaicV10({
           const udzial = pct(v, suma);
           const maly = b.w * b.h < 700;
           const rest = b.id === RESZTA;
+          /* Zaokraglamy tylko zewnetrzne rogi calej mozaiki. */
+          const lewo = b.x < 0.01;
+          const prawo = b.x + b.w > 99.99;
+          const gora = b.y < 0.01;
+          const dol = b.y + b.h > 99.99;
+          const rogi = `${gora && lewo ? ' r-tl' : ''}${gora && prawo ? ' r-tr' : ''}${dol && lewo ? ' r-bl' : ''}${dol && prawo ? ' r-br' : ''}`;
           const link = rest || Boolean(CORP_ISSUERS[b.id]);
           return (
             <button
               type="button"
               role="listitem"
               key={b.id}
-              className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'} ${hot && hot !== b.id ? 'is-dim' : ''}`}
+              className={`mosaic__tile mosaic__tile--c${b.color} ${maly ? 'is-small' : ''} ${link ? '' : 'is-static'} ${hot && hot !== b.id ? 'is-dim' : ''}${rogi}`}
               style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
               aria-label={`${b.title} · ${udzial} · ${kwota(v, currency)}`}
               aria-disabled={!link}
@@ -196,6 +206,25 @@ export function IssuerMosaicV10({
         </button>
       )}
     </div>
+      {/* Stopka z koncentracja — liczby, ktorych z mozaiki nie da sie odczytac na oko. */}
+      <div className="mosaicStats">
+        <span className="mosaicStat">
+          <span className="mosaicStat__label">Największy emitent</span>
+          <span className="mosaicStat__value">
+            {rows[0].title} · {pct(rows[0].value, suma)}
+          </span>
+        </span>
+        <span className="mosaicStat">
+          <span className="mosaicStat__label">Udział 5 największych</span>
+          <span className="mosaicStat__value">
+            {pct(rows.slice(0, 5).reduce((a, r) => a + r.value, 0), suma)}
+          </span>
+        </span>
+        <span className="mosaicStat">
+          <span className="mosaicStat__label">Średnio na emitenta</span>
+          <span className="mosaicStat__value">{pct(suma / rows.length, suma)}</span>
+        </span>
+      </div>
     </section>
   );
 }
