@@ -18,7 +18,7 @@ import { emitent, kwota, odmiana, procent } from '../data/corpMath';
 import { Amount } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { TrendValue } from './Portfolio';
-import { ChevronDown, ChevronRight, ChevronUp, Download } from '../icons/Feather';
+import { ChevronDown, ChevronRight, ChevronUp, Download, Plus } from '../icons/Feather';
 
 const RACHUNKI: [string, string, string] = ['rachunek', 'rachunki', 'rachunków'];
 const SERIE: [string, string, string] = ['seria', 'serie', 'serii'];
@@ -227,6 +227,11 @@ export function IssuerV10({
             </div>
             <div className="corpHead__scope">
               <Select label="Wszystkie rachunki" />
+              {/* Nr 12/13: dokupienie obligacji tego emitenta obok filtra rachunkow. */}
+              <button type="button" className="btn btn--primary issBuy">
+                <Plus size={16} />
+                Dokup obligacje
+              </button>
             </div>
           </div>
 

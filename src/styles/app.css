@@ -3275,3 +3275,5 @@ select.field__control {
 [data-v12] :is(.btn, .btnAction, .selectBtn, .acctFilter__btn) {
   height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); min-height: 0; font-size: var(--pill-size);
 }
+.issBuy { display: none; gap: 6px; }
+[data-v12] .issBuy { display: inline-flex; }
