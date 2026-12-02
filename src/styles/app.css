@@ -3053,7 +3053,7 @@ select.field__control {
 [data-v11] .acctV10 > .acctCard__limit { flex-direction: row; align-items: center; gap: 10px; }
 [data-v11] .acctV10 .acctCard__limitTrack { width: 72px; height: 4px; flex: none; }
 /* Nr 1 i nr 12: przyciski przy gotowce tej samej wysokosci co przelaczniki. */
-:is([data-style='1'], [data-variant='12']) .cash__actions .btn {
+:is([data-style='1'], [data-v12]) .cash__actions .btn {
   height: var(--pill-h); padding: 0 calc(var(--pill-px) + 2px); font-size: var(--pill-size);
 }
 
@@ -3100,9 +3100,9 @@ select.field__control {
   border: 0; background: transparent; cursor: pointer; color: var(--ink);
 }
 .screenBar__logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
-[data-variant='12'] .screenBar__title { padding-left: 0; border-left: 0; }
+[data-v12] .screenBar__title { padding-left: 0; border-left: 0; }
 /* Nr 12: bez „Kup obligacje” przy strukturze portfela. */
-[data-variant='12'] .corpSection__actions .corpBuy { display: none; }
+[data-v12] .corpSection__actions .corpBuy { display: none; }
 
 /* Nr 12: struktura emitentow bez kolumn Serie i Najblizszy wykup. */
 .corpTable--lean .corpRow { grid-template-columns: 2.2fr 1fr 1.4fr 1.4fr 0.8fr; }
@@ -3245,15 +3245,15 @@ select.field__control {
 .donutPanel .r-bl .mosaic__inner { border-bottom-left-radius: 12px; }
 .donutPanel .r-br .mosaic__inner { border-bottom-right-radius: 12px; }
 .donutPanel .mosaic__tile { padding: 1px; }
-/* Palety mozaiki. Domyslna: „teczowa” (zapisana, klasy mosaic__tile--c1..c7 wyzej).
+/* Palety mozaiki (nr 13 uzywa stonowanej). Domyslna: „teczowa” (zapisana, klasy mosaic__tile--c1..c7 wyzej).
    Alternatywy wlaczane klasa na .mosaic: --pal-stonowana, --pal-chlodna, --pal-zielona. */
-.mosaic--pal-stonowana .mosaic__tile--c1 { --mc: #5b7a99; }
-.mosaic--pal-stonowana .mosaic__tile--c2 { --mc: #7f9c8a; }
-.mosaic--pal-stonowana .mosaic__tile--c3 { --mc: #a8977a; }
-.mosaic--pal-stonowana .mosaic__tile--c4 { --mc: #8a8fb0; }
-.mosaic--pal-stonowana .mosaic__tile--c5 { --mc: #6f9aa3; }
-.mosaic--pal-stonowana .mosaic__tile--c6 { --mc: #9c8aa0; }
-.mosaic--pal-stonowana .mosaic__tile--c7 { --mc: #a3a07a; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c1 { --mc: #5b7a99; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c2 { --mc: #7f9c8a; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c3 { --mc: #a8977a; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c4 { --mc: #8a8fb0; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c5 { --mc: #6f9aa3; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c6 { --mc: #9c8aa0; }
+:is(.mosaic--pal-stonowana, [data-variant='13'] .mosaic) .mosaic__tile--c7 { --mc: #a3a07a; }
 .mosaic--pal-chlodna .mosaic__tile--c1 { --mc: #1e4e8c; }
 .mosaic--pal-chlodna .mosaic__tile--c2 { --mc: #2f7d9c; }
 .mosaic--pal-chlodna .mosaic__tile--c3 { --mc: #3a9a8f; }
@@ -3268,10 +3268,10 @@ select.field__control {
 .mosaic--pal-zielona .mosaic__tile--c5 { --mc: #7a8f3c; }
 .mosaic--pal-zielona .mosaic__tile--c6 { --mc: #3d7d5c; }
 .mosaic--pal-zielona .mosaic__tile--c7 { --mc: #5f9a7a; }
-:is(.mosaic--pal-stonowana, .mosaic--pal-chlodna, .mosaic--pal-zielona) .mosaic__inner { background: color-mix(in srgb, var(--mc) 14%, var(--card-bg)); }
+:is(.mosaic--pal-stonowana, .mosaic--pal-chlodna, .mosaic--pal-zielona, [data-variant='13'] .mosaic) .mosaic__inner { background: color-mix(in srgb, var(--mc) 14%, var(--card-bg)); }
 /* Nr 12: filtr rachunkow na obligacjach tej samej wysokosci co przelacznik walut. */
-[data-variant='12'] .corpHead__scope .acctFilter__btn { padding: 0 12px 0 14px; }
+[data-v12] .corpHead__scope .acctFilter__btn { padding: 0 12px 0 14px; }
 /* Nr 12: wszystkie przyciski i dropdowny tej samej wysokosci co przelaczniki. */
-[data-variant='12'] :is(.btn, .btnAction, .selectBtn, .acctFilter__btn) {
+[data-v12] :is(.btn, .btnAction, .selectBtn, .acctFilter__btn) {
   height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); min-height: 0; font-size: var(--pill-size);
 }

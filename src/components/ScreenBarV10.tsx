@@ -34,7 +34,7 @@ function ScreenBar({
     <div className={`screenBar ${menuOpen ? 'screenBar--below' : ''}`} role="region" aria-label="Pasek ekranu">
       <div className="screenBar__inner">
         {/* Nr 12: logo zamiast przycisku Menu — klik tak samo przywraca naglowek. */}
-        {document.documentElement.dataset.variant === '12' ? (
+        {'v12' in document.documentElement.dataset ? (
           <button
             type="button"
             className="screenBar__logo"

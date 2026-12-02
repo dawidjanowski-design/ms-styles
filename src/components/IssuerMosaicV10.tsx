@@ -125,7 +125,7 @@ export function IssuerMosaicV10({
       </div>
     <div className="mosaicWrap">
       <div
-        className={`mosaic mosaic--pal-stonowana ${wszyscy ? 'mosaic--all' : ''}`}
+        className={`mosaic ${wszyscy ? 'mosaic--all' : ''}`}
         role="list"
         aria-label="Emitenci według wartości"
         onMouseLeave={() => setHot(null)}

@@ -15,7 +15,7 @@ import type { ClientId } from './data/clientsV10';
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
 /* Nr 11 to kopia nr 10 — ekrany i CSS dostaja '10', a roznice siedza
    w CSS pod [data-v11]. Nr 12 = nr 11 + jedna karta dodawania rachunku. */
-type PickId = StyleId | '11' | '12';
+type PickId = StyleId | '11' | '12' | '13';
 const STYLES: { id: PickId; label: string }[] = [
   { id: '1', label: 'nr 1' },
   { id: '2', label: 'nr 2' },
@@ -29,6 +29,7 @@ const STYLES: { id: PickId; label: string }[] = [
   { id: '10', label: 'nr 10' },
   { id: '11', label: 'nr 11' },
   { id: '12', label: 'nr 12' },
+  { id: '13', label: 'nr 13' },
   { id: 'makieta', label: 'Makieta' },
 ];
 const IDS = STYLES.map((s) => s.id) as string[];
@@ -52,7 +53,7 @@ export default function App() {
       return '1';
     }
   });
-  const styleId: StyleId = picked === '11' || picked === '12' ? '10' : picked;
+  const styleId: StyleId = picked === '11' || picked === '12' || picked === '13' ? '10' : picked;
   const [screen, setScreen] = useState<Screen>({ name: 'pulpit' });
   /* Waluta jest wspolna dla Portfela i ekranu klasy aktywow — wejscie w
      obligacje z widoku EUR ma pokazac obligacje w EUR, a nie zaczynac od nowa. */
@@ -81,8 +82,11 @@ export default function App() {
     document.documentElement.setAttribute('data-style', styleId);
     document.documentElement.setAttribute('data-variant', picked);
     /* Nr 12 dziedziczy wszystko z nr 11 — CSS pyta o „11” w data-v11. */
-    if (picked === '11' || picked === '12') document.documentElement.setAttribute('data-v11', '');
+    if (picked === '11' || picked === '12' || picked === '13') document.documentElement.setAttribute('data-v11', '');
     else document.documentElement.removeAttribute('data-v11');
+    /* Nr 13 = nr 12 + stonowana paleta mozaiki; CSS pyta o „12” w data-v12. */
+    if (picked === '12' || picked === '13') document.documentElement.setAttribute('data-v12', '');
+    else document.documentElement.removeAttribute('data-v12');
     /* Nr 3 i nr 4 dziela uklad i typografie — CSS pyta o rodzine, zeby nie
        powielac kazdej reguly pod dwa numery. Nr 5 wraca do jednej karty
        ekranu zamiast pasm, wiec jest rodzina sama dla siebie. */
@@ -132,7 +136,7 @@ export default function App() {
           onOpenAsset={(id) => setScreen({ name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
           client={client}
-          variant={picked}
+          variant={picked === '13' ? '12' : picked}
         />
       )}
       {/* Nr 10 ma wlasny ekran obligacji korporacyjnych — uklad sekcji jest
@@ -144,7 +148,7 @@ export default function App() {
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}
-          variant={picked}
+          variant={picked === '13' ? '12' : picked}
           client={client}
         />
       )}
