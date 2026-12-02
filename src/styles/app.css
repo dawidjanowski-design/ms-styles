@@ -3271,3 +3271,7 @@ select.field__control {
 :is(.mosaic--pal-stonowana, .mosaic--pal-chlodna, .mosaic--pal-zielona) .mosaic__inner { background: color-mix(in srgb, var(--mc) 14%, var(--card-bg)); }
 /* Nr 12: filtr rachunkow na obligacjach tej samej wysokosci co przelacznik walut. */
 [data-variant='12'] .corpHead__scope .acctFilter__btn { height: var(--pill-h); padding: 0 12px 0 14px; font-size: var(--pill-size); }
+/* Nr 12: wszystkie przyciski i dropdowny tej samej wysokosci co przelaczniki. */
+[data-variant='12'] :is(.btn, .btnAction, .selectBtn, .acctFilter__btn) {
+  height: var(--pill-h); min-height: 0; font-size: var(--pill-size);
+}
