@@ -132,18 +132,9 @@ export function AccountV10({
           <section className="corpSection">
             <div className="corpSection__head">
               <h2 className="sectionTitle">Aktywa na rachunku</h2>
-              <span className="acctCount">
-                {emitenci} emitentów · {fundusze} funduszy
-              </span>
             </div>
-            {/* Ta sama skorupa co tabele w obligacjach: szary naglowek kolumn,
-                biale wnetrze, szara stopka z suma. */}
+            {/* Skorupa jak w obligacjach, ale szara tylko od dolu (stopka z liczba). */}
             <div className="corpCard corpShell">
-              <div className="acctShellHead">
-                <span>Pozycja</span>
-                <span className="is-num">Wartość</span>
-                <span />
-              </div>
               <div className="corpShell__inner">
               <div className="acctAssets">
                 {a.groups.map((g) => (
@@ -181,6 +172,13 @@ export function AccountV10({
                   </div>
                 ))}
               </div>
+              </div>
+              <div className="corpShell__foot">
+                <div className="corpSection__foot corpShell__row">
+                  <span className="corpNote">
+                    {emitenci} emitentów · {fundusze} funduszy
+                  </span>
+                </div>
               </div>
             </div>
           </section>

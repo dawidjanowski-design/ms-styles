@@ -3295,3 +3295,10 @@ select.field__control {
 .acctFilters--bare { display: flex; align-items: center; gap: 12px; }
 .acctFilters--bare .selectBtn { width: 200px; }
 .acctFilters--bare .acctSearch { flex: 0 1 426px; }
+/* Skorupa rachunku: bez szarego pasa u gory — biala karta od krawedzi,
+   szara tylko stopka. Wyszukiwarka po prawej. */
+.acctCashGrid ~ * {}
+.corpSection .corpCard.corpShell:has(.acctAssets), .acctFilters--bare + .corpShell { padding-top: 0; }
+.corpShell:has(.acctAssets) .corpShell__inner, .acctFilters--bare + .corpShell .corpShell__inner { box-shadow: 0 0 0 1px var(--shell-line); }
+.corpShell:has(.acctAssets) .corpShell__row { padding: 10px 20px; }
+.acctFilters--bare .acctSearch { margin-left: auto; }
