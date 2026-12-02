@@ -323,16 +323,19 @@ function Structure({
   onOpenIssuer,
   onOpenSeries,
   lean: leanVariant = false,
+  seriesOnly = false,
 }: {
   currency: Currency;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
-  /** nr 12: emitenci bez kolumn Serie i Najblizszy wykup, udzial bez paska */
+  /** nr 12: lista serii w bialej karcie */
   lean?: boolean;
+  /** nr 13: ta sama tabela co w innych sekcjach, ale tylko serie */
+  seriesOnly?: boolean;
 }) {
   const [groupingState, setGrouping] = useState('Emitenci');
   /* Nr 12: emitentow pokazuje mozaika nad tabela — tabela tylko z seriami. */
-  const grouping = leanVariant ? 'Serie' : groupingState;
+  const grouping = leanVariant || seriesOnly ? 'Serie' : groupingState;
   /* Udzial malejaco to domyslny porzadek: najpierw to, co wazy najwiecej. */
   const [sort, setSort] = useState<Sort>({ col: 'share', dir: -1 });
   /* Kolumna wartosci ma dwie metryki — biezaca i nominalna. */
@@ -565,7 +568,7 @@ function Structure({
           <h2 className="sectionTitle">Struktura portfela</h2>
         </div>
         <div className="corpSection__actions">
-          {!leanVariant && (
+          {!leanVariant && !seriesOnly && (
             <Pills items={['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           )}
           {/* Jedyna grafitowa akcja ekranu obligacji — jak „Wpłać” na Portfelu. */}
@@ -1084,7 +1087,7 @@ export function CorpBondsV10({
   const udzial = V10_ALLOCATION.find((a) => a.id === 'corp')?.share ?? 0;
   /* Ten sam pasek przy przewijaniu co na Portfelu — rachunki i waluty
      przyklejaja sie w nim po prawej. */
-  const v12 = variant === '12';
+  const v12 = variant === '12' || variant === '13';
   const { holderRef, bar } = useScreenBarV10(
     true,
     <ClassSwitch onBack={onBack} compact />,
@@ -1160,7 +1163,9 @@ export function CorpBondsV10({
               ) : (
                 <Summary currency={currency} />
               )}
-              <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} lean={variant === '12'} />
+              <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} lean={variant === '12'}
+                seriesOnly={variant === '13'}
+              />
               <Widgets />
               <Flows />
               <Closed />

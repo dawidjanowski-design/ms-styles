@@ -148,7 +148,7 @@ export default function App() {
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}
-          variant={picked === '13' ? '12' : picked}
+          variant={picked}
           client={client}
         />
       )}
