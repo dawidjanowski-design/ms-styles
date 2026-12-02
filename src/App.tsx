@@ -16,6 +16,8 @@ type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'mak
 /* Nr 11 to kopia nr 10 — ekrany i CSS dostaja '10', a roznice siedza
    w CSS pod [data-v11]. Nr 12 = nr 11 + jedna karta dodawania rachunku. */
 type PickId = StyleId | '11' | '12' | '13';
+/** Stylistyki zwiniete w pasku w jedna grupe. */
+const GRUPA: PickId[] = ['4', '5', '6', '7', '8'];
 const STYLES: { id: PickId; label: string }[] = [
   { id: '1', label: 'nr 1' },
   { id: '2', label: 'nr 2' },
@@ -55,6 +57,7 @@ export default function App() {
   });
   const styleId: StyleId = picked === '11' || picked === '12' || picked === '13' ? '10' : picked;
   const [screen, setScreen] = useState<Screen>({ name: 'pulpit' });
+  const [grupa, setGrupa] = useState(false);
   /* Waluta jest wspolna dla Portfela i ekranu klasy aktywow — wejscie w
      obligacje z widoku EUR ma pokazac obligacje w EUR, a nie zaczynac od nowa. */
   const [currency, setCurrency] = useState<Currency>(CURRENCIES[0]);
@@ -212,16 +215,57 @@ export default function App() {
 
       <div className="styleSwitch" role="group" aria-label="Wybór stylistyki">
         <span>Stylistyka</span>
-        {STYLES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={picked === s.id}
-            onClick={() => setStyleId(s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
+        {STYLES.map((s) => {
+          /* Nr 4–8 zwiniete w jedna grupe — rozwija sie w miejscu po kliknieciu. */
+          const wGrupie = GRUPA.includes(s.id);
+          if (wGrupie && !grupa) {
+            if (s.id !== GRUPA[0]) return null;
+            const wybrany = GRUPA.includes(picked);
+            return (
+              <button
+                key="grupa"
+                type="button"
+                className="styleSwitch__group"
+                aria-pressed={wybrany}
+                aria-expanded={false}
+                onClick={() => setGrupa(true)}
+              >
+                {wybrany ? `nr ${picked}` : 'nr 4–8'}
+                <span className="styleSwitch__chev" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            );
+          }
+          const przycisk = (
+            <button
+              key={s.id}
+              type="button"
+              className={wGrupie ? 'is-grouped' : undefined}
+              aria-pressed={picked === s.id}
+              onClick={() => {
+                setStyleId(s.id);
+                if (wGrupie) setGrupa(false);
+              }}
+            >
+              {s.label}
+            </button>
+          );
+          if (wGrupie && s.id === GRUPA[GRUPA.length - 1])
+            return [
+              przycisk,
+              <button
+                key="zwin"
+                type="button"
+                className="styleSwitch__collapse"
+                aria-label="Zwiń stylistyki 4–8"
+                onClick={() => setGrupa(false)}
+              >
+                ‹
+              </button>,
+            ];
+          return przycisk;
+        })}
       </div>
     </>
   );
