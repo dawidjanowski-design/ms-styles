@@ -8,6 +8,7 @@ import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/ac
 import { META } from './Portfolio';
 import { Amount, Pills } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
+import { DropdownV10 } from './DropdownV10';
 import { ChevronDown, ChevronRight, Search } from '../icons/Feather';
 
 function Select({ label }: { label: string }) {
@@ -186,10 +187,16 @@ export function AccountV10({
           <section className="corpSection">
             <div className="corpSection__head">
               <h2 className="sectionTitle">Transakcje</h2>
-              <Pills items={V10_TX_TABS} value={tab} onChange={setTab} />
+              <span className="acctTabsPills">
+                <Pills items={V10_TX_TABS} value={tab} onChange={setTab} />
+              </span>
             </div>
             {/* Filtry nad tabela, poza karta — jak w sekcjach obligacji. */}
             <div className="acctFilters acctFilters--bare">
+              {/* Nr 12/13: zakladki transakcji jako dropdown po lewej zamiast przelacznika. */}
+              <span className="acctTabsDrop">
+                <DropdownV10 label="Rodzaj transakcji" options={[...V10_TX_TABS]} value={tab} onChange={setTab} />
+              </span>
               <Select label="2026" />
               <Select label="Wszystkie typy" />
               <span className="acctSearch">

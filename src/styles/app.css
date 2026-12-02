@@ -3311,3 +3311,9 @@ select.field__control {
 .issRow--account.is-link { cursor: pointer; transition: background 140ms var(--ease); }
 .issRow--account.is-link:hover { background: var(--row-hover); }
 .issRow--account.is-link:hover .issRow__branch { color: var(--ink); }
+
+/* Nr 12/13 na rachunku: kreski zamiast kropek przy klasach, zakladki transakcji w dropdownie. */
+[data-v12] .acctGroup__dot { width: 4px; height: 16px; border-radius: 4px; }
+.acctTabsDrop { display: none; }
+[data-v12] .acctTabsDrop { display: contents; }
+[data-v12] .acctTabsPills { display: none; }
