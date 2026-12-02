@@ -3277,3 +3277,14 @@ select.field__control {
 }
 .issBuy { display: none; gap: 6px; }
 [data-v12] .issBuy { display: inline-flex; }
+
+/* Rachunek: tabele w skorupie jak w obligacjach. */
+.acctShellHead {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; gap: 16px;
+  padding: 14px 24px 10px; font-size: 13px; color: var(--muted);
+}
+.acctShellHead .is-num { text-align: right; }
+.corpShell__inner .acctGroup:first-child .acctGroup__head { border-radius: var(--card-radius) var(--card-radius) 0 0; }
+.acctFilters--bare { grid-template-columns: 200px 240px minmax(0, 1fr); }
+.acctFilters--bare .selectBtn { width: 100%; justify-content: space-between; }
+.acctFilters--bare .acctSearch { background: var(--card-bg); box-shadow: var(--shadow-pill); height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); }

@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
 import { META } from './Portfolio';
 import { Amount, Pills } from './ui';
+import { OpStatus, OpType } from './OpsBitsV10';
 import { ChevronDown, ChevronRight, Search } from '../icons/Feather';
 
 function Select({ label }: { label: string }) {
@@ -135,7 +136,15 @@ export function AccountV10({
                 {emitenci} emitentów · {fundusze} funduszy
               </span>
             </div>
-            <div className="corpCard">
+            {/* Ta sama skorupa co tabele w obligacjach: szary naglowek kolumn,
+                biale wnetrze, szara stopka z suma. */}
+            <div className="corpCard corpShell">
+              <div className="acctShellHead">
+                <span>Pozycja</span>
+                <span className="is-num">Wartość</span>
+                <span />
+              </div>
+              <div className="corpShell__inner">
               <div className="acctAssets">
                 {a.groups.map((g) => (
                   <div className="acctGroup" key={g.name}>
@@ -172,6 +181,7 @@ export function AccountV10({
                   </div>
                 ))}
               </div>
+              </div>
             </div>
           </section>
 
@@ -180,56 +190,53 @@ export function AccountV10({
               <h2 className="sectionTitle">Transakcje</h2>
               <Pills items={V10_TX_TABS} value={tab} onChange={setTab} />
             </div>
-            <div className="corpCard">
-              <div className="acctFilters">
-                <label className="acctField">
-                  <span className="acctField__label">Okres</span>
-                  <Select label="2026" />
-                </label>
-                <label className="acctField">
-                  <span className="acctField__label">Typ transakcji</span>
-                  <Select label="Wszystkie typy" />
-                </label>
-                <label className="acctField acctField--grow">
-                  <span className="acctField__label">Instrument</span>
-                  <span className="acctSearch">
-                    <Search size={16} className="icon--muted" />
-                    <input
-                      type="search"
-                      placeholder="Szukaj instrumentu"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                    />
-                  </span>
-                </label>
-              </div>
-
-              <div className="opsTable">
-                <div className="opsRow opsRow--head acctTx">
-                  <span>Data</span>
-                  <span>Typ transakcji</span>
-                  <span>Instrument</span>
-                  <span className="is-num">Kwota</span>
-                  <span className="is-num">Status</span>
-                </div>
-                {rows.map((t) => (
-                  <div className="opsRow acctTx" key={t.date + t.instrument}>
-                    <span>{t.date}</span>
-                    <span>{t.type}</span>
-                    <span className="acctTx__instrument">{t.instrument}</span>
-                    <span className={`is-num ${t.inflow ? 'is-positive' : ''}`}>{t.amount}</span>
-                    <span className="is-num">
-                      <span className={`badge ${t.tone ? `badge--${t.tone}` : ''}`}>{t.status}</span>
-                    </span>
+            {/* Filtry nad tabela, poza karta — jak w sekcjach obligacji. */}
+            <div className="acctFilters acctFilters--bare">
+              <Select label="2026" />
+              <Select label="Wszystkie typy" />
+              <span className="acctSearch">
+                <Search size={16} className="icon--muted" />
+                <input
+                  type="search"
+                  placeholder="Szukaj instrumentu"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </span>
+            </div>
+            <div className="corpCard corpShell">
+              <div className="corpShell__inner">
+                <div className="opsTable">
+                  <div className="opsRow opsRow--head acctTx">
+                    <span>Data</span>
+                    <span>Typ transakcji</span>
+                    <span>Instrument</span>
+                    <span className="is-num">Kwota</span>
+                    <span className="is-num">Status</span>
                   </div>
-                ))}
-                {rows.length === 0 && (
-                  <p className="acctEmpty">Brak transakcji dla wybranych filtrów w 2026.</p>
-                )}
+                  {rows.map((t) => (
+                    <div className="opsRow acctTx" key={t.date + t.instrument}>
+                      <span>{t.date}</span>
+                      <OpType type={t.type} negative={!t.inflow} />
+                      <span className="acctTx__instrument opsRow__name">{t.instrument}</span>
+                      <span className={`is-num ${t.inflow ? 'is-positive' : ''}`}>{t.amount}</span>
+                      <span className="is-num opsRow__status">
+                        <OpStatus status={t.status} />
+                      </span>
+                    </div>
+                  ))}
+                  {rows.length === 0 && (
+                    <p className="acctEmpty">Brak transakcji dla wybranych filtrów w 2026.</p>
+                  )}
+                </div>
               </div>
-              <p className="corpNote">
-                {rows.length} z {a.transactions.length} transakcji
-              </p>
+              <div className="corpShell__foot">
+                <div className="corpSection__foot corpShell__row">
+                  <span className="corpNote">
+                    {rows.length} z {a.transactions.length} transakcji
+                  </span>
+                </div>
+              </div>
             </div>
           </section>
         </div>
