@@ -3270,8 +3270,8 @@ select.field__control {
 .mosaic--pal-zielona .mosaic__tile--c7 { --mc: #5f9a7a; }
 :is(.mosaic--pal-stonowana, .mosaic--pal-chlodna, .mosaic--pal-zielona) .mosaic__inner { background: color-mix(in srgb, var(--mc) 14%, var(--card-bg)); }
 /* Nr 12: filtr rachunkow na obligacjach tej samej wysokosci co przelacznik walut. */
-[data-variant='12'] .corpHead__scope .acctFilter__btn { height: var(--pill-h); padding: 0 12px 0 14px; font-size: var(--pill-size); }
+[data-variant='12'] .corpHead__scope .acctFilter__btn { padding: 0 12px 0 14px; }
 /* Nr 12: wszystkie przyciski i dropdowny tej samej wysokosci co przelaczniki. */
 [data-variant='12'] :is(.btn, .btnAction, .selectBtn, .acctFilter__btn) {
-  height: var(--pill-h); min-height: 0; font-size: var(--pill-size);
+  height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); min-height: 0; font-size: var(--pill-size);
 }
