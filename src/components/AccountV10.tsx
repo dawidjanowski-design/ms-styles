@@ -109,7 +109,8 @@ export function AccountV10({
             <div className="corpSection__head">
               <h2 className="sectionTitle">Gotówka na rachunku</h2>
               <div className="corpSection__actions">
-                <button type="button" className="btn">
+                {/* Glowna akcja gotowki — grafitowa, jak „Wpłać” na Portfelu. */}
+                <button type="button" className="btn btn--primary">
                   Wpłać
                 </button>
                 <button type="button" className="btn">
