@@ -181,6 +181,7 @@ export default function App() {
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenAsset={() => setScreen({ name: 'asset', id: 'corp' })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}
+          onOpenAccount={() => setScreen({ name: 'account', id: 'glowny' })}
         />
       )}
       {/* Nr 10: karta serii z wireframe'u 1121:4573. */}

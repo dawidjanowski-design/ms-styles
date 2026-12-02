@@ -3301,3 +3301,13 @@ select.field__control {
 .corpShell:has(.acctAssets) .corpShell__inner, .acctFilters--bare + .corpShell .corpShell__inner { box-shadow: 0 0 0 1px var(--shell-line); }
 .corpShell:has(.acctAssets) .corpShell__row { padding: 10px 20px; }
 .acctFilters--bare .acctSearch { margin-left: auto; }
+
+/* Emitent: rachunki w tabeli serii prowadza do strony rachunku. */
+.issRow__acct {
+  justify-self: end; padding: 4px 8px; margin: -4px -8px; border: 0; border-radius: 8px; background: transparent;
+  font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; transition: background 140ms var(--ease), color 140ms var(--ease);
+}
+.issRow__acct:hover { background: var(--row-hover); color: var(--ink); }
+.issRow--account.is-link { cursor: pointer; transition: background 140ms var(--ease); }
+.issRow--account.is-link:hover { background: var(--row-hover); }
+.issRow--account.is-link:hover .issRow__branch { color: var(--ink); }

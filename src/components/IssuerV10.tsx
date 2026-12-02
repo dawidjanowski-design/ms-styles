@@ -39,9 +39,11 @@ const poDacie = (x: string) => x.split('.').reverse().join('');
 function SeriesTable({
   serie,
   onOpenSeries,
+  onOpenAccount,
 }: {
   serie: Serie[];
   onOpenSeries: (id: string) => void;
+  onOpenAccount?: () => void;
 }) {
   const e = emitent(serie[0]?.issuer ?? '');
   /* Seria na kilku rachunkach startuje rozwinieta — rozbicie to glowna
@@ -103,15 +105,27 @@ function SeriesTable({
                       {rozwiniete ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     </button>
                   ) : (
-                    <span className="is-num issRow__muted">{konta[0]?.account ?? '—'}</span>
+                    konta[0] && onOpenAccount ? (
+                      <button type="button" className="issRow__acct" onClick={onOpenAccount}>
+                        {konta[0].account}
+                      </button>
+                    ) : (
+                      <span className="is-num issRow__muted">{konta[0]?.account ?? '—'}</span>
+                    )
                   )}
                 </div>
 
                 {rozwiniete &&
                   konta.map((k, i) => (
                     <div
-                      className={`issRow issRow--account ${i === konta.length - 1 ? 'is-last' : ''}`}
+                      className={`issRow issRow--account ${i === konta.length - 1 ? 'is-last' : ''} ${
+                        onOpenAccount ? 'is-link' : ''
+                      }`}
                       key={k.account}
+                      role={onOpenAccount ? 'link' : undefined}
+                      tabIndex={onOpenAccount ? 0 : undefined}
+                      onClick={onOpenAccount}
+                      onKeyDown={onOpenAccount ? (ev) => ev.key === 'Enter' && onOpenAccount() : undefined}
                     >
                       {/* Galaz drzewa laczy rachunek z seria powyzej. */}
                       <span className="issRow__muted issRow__branch">{k.account}</span>
@@ -151,11 +165,14 @@ export function IssuerV10({
   onBack,
   onOpenAsset,
   onOpenSeries,
+  onOpenAccount,
 }: {
   issuer: string;
   onBack: () => void;
   onOpenAsset: () => void;
   onOpenSeries: (id: string) => void;
+  /** Rachunek z tabeli serii — na razie kazdy prowadzi do Glownego. */
+  onOpenAccount?: () => void;
 }) {
   const e = emitent(issuer);
   const info = CORP_ISSUERS[issuer];
@@ -279,7 +296,7 @@ export function IssuerV10({
             </div>
           </section>
 
-          <SeriesTable serie={e.serie} onOpenSeries={onOpenSeries} />
+          <SeriesTable serie={e.serie} onOpenSeries={onOpenSeries} onOpenAccount={onOpenAccount} />
 
           {zamkniete.length > 0 && (
             <section className="corpSection" ref={zamknieteRef}>
