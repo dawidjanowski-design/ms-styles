@@ -206,25 +206,6 @@ export function IssuerMosaicV10({
         </button>
       )}
     </div>
-      {/* Stopka z koncentracja — liczby, ktorych z mozaiki nie da sie odczytac na oko. */}
-      <div className="mosaicStats">
-        <span className="mosaicStat">
-          <span className="mosaicStat__label">Największy emitent</span>
-          <span className="mosaicStat__value">
-            {rows[0].title} · {pct(rows[0].value, suma)}
-          </span>
-        </span>
-        <span className="mosaicStat">
-          <span className="mosaicStat__label">Udział 5 największych</span>
-          <span className="mosaicStat__value">
-            {pct(rows.slice(0, 5).reduce((a, r) => a + r.value, 0), suma)}
-          </span>
-        </span>
-        <span className="mosaicStat">
-          <span className="mosaicStat__label">Średnio na emitenta</span>
-          <span className="mosaicStat__value">{pct(suma / rows.length, suma)}</span>
-        </span>
-      </div>
     </section>
   );
 }
