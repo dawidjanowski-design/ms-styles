@@ -3216,7 +3216,7 @@ select.field__control {
 .donut--c14 { --dc: #a855f7; }
 .donut--c15 { --dc: #64748b; }
 
-.divLevel { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.divLevel { padding: 6px 14px; border-radius: 999px; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 .divLevel--hi { background: var(--c-corp-bg); color: var(--c-corp); }
 .divLevel--mid { background: var(--c-partial-bg); color: var(--c-partial); }
 .divLevel--lo { background: #fbe7e5; color: #c0392b; }
