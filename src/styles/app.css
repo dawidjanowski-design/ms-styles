@@ -3329,5 +3329,5 @@ select.field__control {
 .strV13 .seriesRow:not(.seriesRow--head):not(.is-static) { cursor: pointer; }
 .strV13 .seriesRow.is-static { cursor: default; }
 .strV13 .seriesRow:not(.seriesRow--head) { background: transparent; border-left: 0; border-right: 0; border-top: 0; font: inherit; }
-.strV13 .seriesRow:last-child { border-bottom: 0; }
+.strV13 .seriesRow:last-child { border-bottom: 0; padding-bottom: 14px; }
 .strV13 .seriesRow--head { padding-top: 16px; padding-bottom: 10px; }
