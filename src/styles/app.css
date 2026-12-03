@@ -3322,3 +3322,5 @@ select.field__control {
 .acctTabsDrop { display: none; }
 [data-v12] .acctTabsDrop { display: contents; }
 [data-v12] .acctTabsPills { display: none; }
+/* Nr 13: udzial w strukturze portfela sam procent, bez paska. */
+[data-variant='13'] .corpTable .corpShare { display: none; }
