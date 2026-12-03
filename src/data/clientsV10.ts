@@ -13,7 +13,7 @@ export type ScenId = Exclude<ClientId, 'dj' | 'pk'>;
 
 export const CLIENTS: { id: ClientId; name: string; initials: string; note: string }[] = [
   { id: 'dj', name: 'Dawid Jankowski', initials: 'DJ', note: 'Pełny portfel · PLN, EUR, USD' },
-  { id: 'ak', name: 'Katarzyna Lewandowska', initials: 'KL', note: 'Tylko obligacje korporacyjne' },
+  { id: 'ak', name: 'Katarzyna Lewandowska', initials: 'KL', note: 'Jedna obligacja korporacyjna' },
   { id: 'mw', name: 'Tomasz Zieliński', initials: 'TZ', note: 'Fundusze, Asset Management i IKE' },
   { id: 'zn', name: 'Julia Kamińska', initials: 'JK', note: 'Nowy klient · tylko gotówka' },
   { id: 'pk', name: 'Paweł Kowalski', initials: 'PK', note: 'Obligacje od 20 emitentów' },
@@ -54,8 +54,8 @@ const SPEC: Record<ScenId, Spec> = {
           { label: 'Najbliższy wykup', value: '15.03.2027' },
         ],
         rows: [
-          { label: 'Emitenci', value: '4' },
-          { label: 'Serie', value: '5' },
+          { label: 'Emitenci', value: '1' },
+          { label: 'Serie', value: '1' },
         ],
       },
     },

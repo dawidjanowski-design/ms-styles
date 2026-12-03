@@ -29,3 +29,9 @@ export const CORP_SERIES_MANY: Serie[] = [
   { id: 'mk21', ticker: 'POL1127', name: 'seria H', issuer: 'Polmax Energia', cur: 'PLN', count: 54, rate: 7.15, coupon: 7.20, maturity: '05.11.2027', value: 53787, nominal: 53400, interest12m: 1053, result12m: 1834 },
   { id: 'mkcvh', ticker: 'CVH1226', name: 'seria P2026B', issuer: 'Cavatina Holding', cur: 'EUR', count: 24, rate: 6.8, coupon: 6.7, maturity: '18.12.2026', value: 109368, nominal: 108500, interest12m: 1422, result12m: 2844, curValue: 23694, curNominal: 23504, curInterest12m: 308, curResult12m: 616 },
 ];
+
+/* Katarzyna Lewandowska — jedna seria jednego emitenta. Liczby jak na jej
+   portfelu: 612 400 PLN, rentownosc 7,85%, kupon 7,70%, wykup 15.03.2027. */
+export const CORP_SERIES_ONE: Serie[] = [
+  { id: 'kl1', ticker: 'VEH0327', name: 'seria L', issuer: 'VEHIS', cur: 'PLN', count: 610, rate: 7.85, coupon: 7.7, maturity: '15.03.2027', value: 612400, nominal: 610000, interest12m: 41260, result12m: 44820 },
+];

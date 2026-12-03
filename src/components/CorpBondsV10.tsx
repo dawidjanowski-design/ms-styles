@@ -39,7 +39,7 @@ import { useScreenBarV10 } from './ScreenBarV10';
 import { DropdownV10 } from './DropdownV10';
 import { DateRangeV10 } from './DateRangeV10';
 import { IssuerMosaicV10 } from './IssuerMosaicV10';
-import { CORP_SERIES_MANY } from '../data/corpManyV10';
+import { CORP_SERIES_MANY, CORP_SERIES_ONE } from '../data/corpManyV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { CASH, V10_ALLOCATION, V10_NAMES } from '../data/portfolio';
 import { DETAIL_ASSETS, META, TrendValue } from './Portfolio';
@@ -178,11 +178,13 @@ function SummaryCard({
   calosc,
   dec,
   udzial,
+  rachunki,
 }: {
   currency: Currency;
   calosc: string;
   dec: string;
   udzial: string;
+  rachunki: number;
 }) {
   const p = podsumowanie(currency);
   /* Jeden rzad metryk: sklad i dochod z kuponow. */
@@ -221,7 +223,7 @@ function SummaryCard({
           Serie<strong>{p.serie}</strong>
         </span>
         <span className="corpCounter">
-          Rachunki<strong>{KONTA.length}</strong>
+          Rachunki<strong>{rachunki}</strong>
         </span>
       </div>
     </section>
@@ -1115,8 +1117,10 @@ export function CorpBondsV10({
   /** klient z przelacznika — „pk” ma obligacje od 20 emitentow */
   client?: string;
 }) {
-  ustawSerie(client === 'pk' ? CORP_SERIES_MANY : CORP_SERIES);
-  const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
+  ustawSerie(client === 'pk' ? CORP_SERIES_MANY : client === 'ak' ? CORP_SERIES_ONE : CORP_SERIES);
+  /* Katarzyna ma tylko rachunek Główny. */
+  const opcjeKont = client === 'ak' ? [{ ...ACCOUNT_OPTIONS[0], meta: '1 seria' }] : ACCOUNT_OPTIONS;
+  const [konta, setKonta] = useState<string[]>(opcjeKont.map((k) => k.id));
   const p = podsumowanie(currency);
   const [calosc, dec] = kwota(p.value, currency).split(',');
   /* Udzial z wykresu portfela (V10_ALLOCATION), zeby dwie liczby sie zgadzaly. */
@@ -1131,7 +1135,7 @@ export function CorpBondsV10({
   );
   const udzialTekst =
     currency === 'Łącznie'
-      ? `${udzial.toFixed(1).replace('.', ',')}% wartości całego portfela`
+      ? `${(client === 'ak' ? (612400 / 661174) * 100 : udzial).toFixed(1).replace('.', ',')}% wartości całego portfela`
       : `wszystkie pozycje w ${jednostka(currency)}`;
   return (
     <div className="screenOuter">
@@ -1176,7 +1180,7 @@ export function CorpBondsV10({
             )}
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
-                <AccountFilterV10 options={ACCOUNT_OPTIONS} value={konta} onChange={setKonta} />
+                <AccountFilterV10 options={opcjeKont} value={konta} onChange={setKonta} />
                 <Pills
                   items={CURRENCIES}
                   value={currency}
@@ -1192,7 +1196,7 @@ export function CorpBondsV10({
             <>
               {v12 ? (
                 <>
-                  <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} />
+                  <SummaryCard currency={currency} calosc={calosc} dec={dec} udzial={udzialTekst} rachunki={opcjeKont.length} />
                   {/* Pierscien (IssuerDonutV10) schowany — wrocila mozaika. */}
                   <IssuerMosaicV10 currency={currency} onOpenIssuer={onOpenIssuer} />
                 </>
