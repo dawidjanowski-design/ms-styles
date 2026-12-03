@@ -1303,7 +1303,8 @@ export function PortfolioScreen({
 
   const data = scen ? clientView(scen) : VIEWS[currency];
   const currencies = scen ? (['Łącznie', 'PLN'] as const) : CURRENCIES;
-  const openAsset = scen ? undefined : onOpenAsset;
+  /* Katarzyna (jedna obligacja) ma wlasny ekran obligacji korporacyjnych. */
+  const openAsset = scen && scen !== 'ak' ? undefined : onOpenAsset;
   /* Nr 10 bierze udzialy i wiersz gotowki wprost z wireframe'u — ale tylko
      w widoku lacznym, bo tylko ten wireframe opisuje. W PLN/EUR/USD zostaja
      dane wspolne dla wszystkich stylistyk. */
