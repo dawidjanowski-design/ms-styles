@@ -495,28 +495,10 @@ function Structure({
 
   /* Nr 12: tabela serii w bialej karcie, jak „Serie w portfelu” u emitenta —
      tytul w karcie, seria nad emitentem i liczba sztuk, kwota na koncu. */
-  if (leanVariant) {
+  if (leanVariant || seriesOnly) {
     const dane = new Map(serieW(currency).map((x) => [x.id, x]));
     const lista = [...rows].sort((a, b) => b.value - a.value);
-    return (
-      <section className="panel strV12">
-        <CorpFullTableV10
-          open={full}
-          currency={currency}
-          onClose={() => setFull(false)}
-          onOpenIssuer={onOpenIssuer}
-          onOpenSeries={onOpenSeries}
-        />
-        <div className="panel__head">
-          <h2 className="sectionTitle">Struktura portfela</h2>
-          <div className="panel__actions">
-            <span className="panel__meta">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
-            <button type="button" className="btn strV12__full" onClick={() => setFull(true)}>
-              <Maximize2 size={14} />
-              Pełna tabela
-            </button>
-          </div>
-        </div>
+    const tabela = (
         <div className="seriesTable">
           <div className="seriesRow seriesRow--head">
             {['Seria', 'Oprocentowanie', 'Wykup', 'Wartość'].map((c, k) => (
@@ -557,6 +539,60 @@ function Structure({
             );
           })}
         </div>
+    );
+    /* Nr 13: te same dane co w nr 12, ale w skorupie i z przyciskami nad sekcja
+       — jak pozostale tabele na ekranie. */
+    if (seriesOnly)
+      return (
+        <section className="corpSection">
+          <CorpFullTableV10
+            open={full}
+            currency={currency}
+            onClose={() => setFull(false)}
+            onOpenIssuer={onOpenIssuer}
+            onOpenSeries={onOpenSeries}
+          />
+          <div className="corpSection__head">
+            <div className="corpSection__text">
+              <h2 className="sectionTitle">Struktura portfela</h2>
+            </div>
+            <div className="corpSection__actions">
+              <button type="button" className="btn" onClick={() => setFull(true)}>
+                <Maximize2 size={14} />
+                Pełna tabela
+              </button>
+            </div>
+          </div>
+          <div className="corpCard corpShell strV13">
+            <div className="corpShell__inner">{tabela}</div>
+            <div className="corpShell__foot">
+              <div className="corpSection__foot corpShell__row">
+                <span className="corpNote">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    return (
+      <section className="panel strV12">
+        <CorpFullTableV10
+          open={full}
+          currency={currency}
+          onClose={() => setFull(false)}
+          onOpenIssuer={onOpenIssuer}
+          onOpenSeries={onOpenSeries}
+        />
+        <div className="panel__head">
+          <h2 className="sectionTitle">Struktura portfela</h2>
+          <div className="panel__actions">
+            <span className="panel__meta">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
+            <button type="button" className="btn strV12__full" onClick={() => setFull(true)}>
+              <Maximize2 size={14} />
+              Pełna tabela
+            </button>
+          </div>
+        </div>
+        {tabela}
       </section>
     );
   }

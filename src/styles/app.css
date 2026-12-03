@@ -3324,3 +3324,9 @@ select.field__control {
 [data-v12] .acctTabsPills { display: none; }
 /* Nr 13: udzial w strukturze portfela sam procent, bez paska. */
 [data-variant='13'] .corpTable .corpShare { display: none; }
+/* Nr 13: lista serii z nr 12 w skorupie tabel obligacji. */
+.strV13 .seriesRow { grid-template-columns: minmax(0, 1fr) 240px 110px 160px 14px; padding-left: 20px; padding-right: 20px; }
+.strV13 .seriesRow:not(.seriesRow--head):not(.is-static) { cursor: pointer; }
+.strV13 .seriesRow.is-static { cursor: default; }
+.strV13 .seriesRow:not(.seriesRow--head) { background: transparent; border-left: 0; border-right: 0; border-top: 0; font: inherit; }
+.strV13 .seriesRow:last-child { border-bottom: 0; }
