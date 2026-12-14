@@ -322,7 +322,7 @@ function Summary({ currency }: { currency: Currency }) {
 type Sort = { col: string; dir: 1 | -1 };
 
 /** nr 13: tyle wierszy struktury widac przed „Załaduj więcej” */
-const ZWIN = 5;
+const ZWIN = 8;
 
 function Structure({
   currency,
@@ -351,7 +351,7 @@ function Structure({
   const [wycena, setWycena] = useState('Nominał');
   const biezace = seriesOnly && wycena === 'Wartość';
   const nominalne = seriesOnly && !biezace;
-  /* Nr 13: powyzej pieciu wierszy tabela zwinieta, reszta pod „Załaduj więcej”. */
+  /* Nr 13: powyzej osmiu wierszy tabela zwinieta, reszta pod „Załaduj więcej”. */
   const [rozwin, setRozwin] = useState(false);
   const [menu, setMenu] = useState(false);
   /* „Pełna tabela” — wszystkie kolumny serii na calym ekranie. */
