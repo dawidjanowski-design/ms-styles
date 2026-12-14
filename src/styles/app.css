@@ -3336,8 +3336,10 @@ select.field__control {
 .strV13__sum { text-align: right; white-space: nowrap; }
 .strV13__sum--value { grid-column: 3 / 5; }
 .strV13__foot strong { font-weight: 500; color: var(--ink); margin-left: 4px; }
-.strMore { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 14px 20px; border: 0; border-top: 1px solid var(--divider); background: transparent; font: inherit; font-weight: 500; color: var(--ink); cursor: pointer; }
+.strMore { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 9px 20px; border: 0; border-top: 1px solid var(--divider); background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
 .strMore:hover { background: var(--row-hover); }
 .strMore .icon { color: var(--muted); }
 .strV13 .seriesRow:has(+ .strMore) { border-bottom: 0; }
 .corpShell__inner .strMore:last-child { border-radius: 0 0 var(--card-radius) var(--card-radius); }
+.strMore:hover { color: var(--ink); }
+.strMore .icon { width: 12px; height: 12px; }
