@@ -3350,3 +3350,4 @@ select.field__control {
 .ftRow__th.is-num .ftRow__sort { position: absolute; right: -15px; top: 50%; margin-top: -6px; }
 .ftRow__th.is-num.is-up .ftRow__sort, .ftRow__th.is-num .ftRow__sort.is-up { margin-top: -6px; }
 .ft__sep { width: 1px; height: 24px; background: var(--divider); margin: 0 4px; }
+.ftExport__menu { left: auto; right: 0; width: 160px; }

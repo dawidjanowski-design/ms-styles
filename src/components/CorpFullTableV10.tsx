@@ -43,6 +43,14 @@ export function CorpFullTableV10({
   const [grouping, setGrouping] = useState(flat ? 'Serie' : 'Emitenci');
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 }>({ col: 'value', dir: -1 });
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const out = (e: MouseEvent) => !menuRef.current?.contains(e.target as Node) && setMenu(false);
+    document.addEventListener('mousedown', out);
+    return () => document.removeEventListener('mousedown', out);
+  }, [menu]);
 
   useEffect(() => {
     if (!open) return;
@@ -177,11 +185,9 @@ export function CorpFullTableV10({
     );
   };
 
-  /* Eksport widocznej tabeli do XML (arkusz SpreadsheetML — otwiera sie w Excelu). */
-  const eksport = () => {
-    const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const wiersz = (cells: string[]) =>
-      `<Row>${cells.map((c) => `<Cell><Data ss:Type="String">${esc(c)}</Data></Cell>`).join('')}</Row>`;
+  /* Eksport widocznej tabeli: CSV, XLS albo XML. XLS i XML to arkusz
+     SpreadsheetML — oba otwieraja sie w Excelu. */
+  const eksport = (format: 'CSV' | 'XLS' | 'XML') => {
     const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...cols.slice(1).map((c) => c.label)];
     const dane =
       grouping === 'Serie'
@@ -190,16 +196,30 @@ export function CorpFullTableV10({
             const a = agg(g.list);
             return [g.name, '', '', a.count, a.coupon, a.rate, a.next, a.maturity, a.nominal, a.value, a.interest, a.share];
           });
-    const xml =
-      '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
-      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
-      `<Worksheet ss:Name="Struktura portfela"><Table>${[naglowek, ...dane].map(wiersz).join('')}</Table></Worksheet></Workbook>`;
-    const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
+    const tabela = [naglowek, ...dane];
+    let tresc: string;
+    let typ: string;
+    if (format === 'CSV') {
+      const pole = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+      tresc = '\uFEFF' + tabela.map((r) => r.map(pole).join(';')).join('\r\n');
+      typ = 'text/csv';
+    } else {
+      const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const wiersz = (cells: string[]) =>
+        `<Row>${cells.map((c) => `<Cell><Data ss:Type="String">${esc(c)}</Data></Cell>`).join('')}</Row>`;
+      tresc =
+        '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
+        '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+        `<Worksheet ss:Name="Struktura portfela"><Table>${tabela.map(wiersz).join('')}</Table></Worksheet></Workbook>`;
+      typ = format === 'XLS' ? 'application/vnd.ms-excel' : 'application/xml';
+    }
+    const url = URL.createObjectURL(new Blob([tresc], { type: typ }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `struktura-portfela-${grouping.toLowerCase()}.xml`;
+    a.download = `struktura-portfela-${grouping.toLowerCase()}.${format.toLowerCase()}`;
     a.click();
     URL.revokeObjectURL(url);
+    setMenu(false);
   };
 
   return createPortal(
@@ -218,10 +238,22 @@ export function CorpFullTableV10({
           {scope && <span className="ft__sep" aria-hidden="true" />}
           <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           {flat && (
-            <button type="button" className="btn" onClick={eksport}>
-              <Download size={14} />
-              Eksport XML
-            </button>
+            <div className="acctFilter ftExport" ref={menuRef}>
+              <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+                <Download size={14} />
+                Eksport
+                <ChevronDown size={14} />
+              </button>
+              {menu && (
+                <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
+                  {(['CSV', 'XLS', 'XML'] as const).map((f) => (
+                    <button type="button" role="menuitem" key={f} className="dropV10__item" onClick={() => eksport(f)}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
           <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={onClose} ref={closeRef}>
             <X size={18} />
