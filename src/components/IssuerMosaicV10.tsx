@@ -3,73 +3,50 @@ import type { Currency } from '../data/currencies';
 import { kwota, odmiana, wiersze } from '../data/corpMath';
 import { CORP_ISSUERS } from '../data/corpV10';
 
-/* Nr 12: mozaika emitentow (treemap) pod karta wartosci biezacej — pole
+/* Nr 12/13: mozaika emitentow pod karta wartosci biezacej — pole
    kafelka odpowiada wartosci pozycji. Uklad z Figmy 70:2814: kolorowa kreska
    u gory, nazwa i udzial w pierwszej linii, kwota na dole. */
 
 type Tile = { id: string; title: string; value: number; color: number; real?: number };
 type Box = Tile & { x: number; y: number; w: number; h: number };
 
-/* Squarified treemap (Bruls i in.): kafelki ukladane w pasy wzdluz krotszego
-   boku, pas rosnie, dopoki najgorsze proporcje kafelka sie poprawiaja — wychodza
-   prostokaty bliskie kwadratom, najwiekszy emitent w lewym gornym rogu.
-   Liczymy w jednostkach o proporcjach kontenera (W:H), wynik w procentach. */
-const W = 3.4;
-const H = 1;
-
-function najgorszy(pas: number[], bok: number) {
-  const s = pas.reduce((a, v) => a + v, 0);
-  const max = Math.max(...pas);
-  const min = Math.min(...pas);
-  return Math.max((bok * bok * max) / (s * s), (s * s) / (bok * bok * min));
-}
+/* Mozaika w rownych wierszach: emitenci malejaco, dzieleni na kolejne wiersze
+   o zblizonej sumie wartosci; w wierszu szerokosc kafelka = udzial w wierszu.
+   Wszystkie kafelki maja te sama wysokosc — wynik w procentach kontenera. */
+export const liczbaWierszy = (n: number) => Math.min(n, n <= 2 ? 1 : n <= 6 ? 2 : 3);
 
 function uklad(tiles: Tile[], out: Box[]) {
+  const R = liczbaWierszy(tiles.length);
   const suma = tiles.reduce((a, t) => a + t.value, 0);
-  const pola = tiles.map((t) => (t.value / suma) * W * H);
-  let x = 0;
-  let y = 0;
-  let w = W;
-  let h = H;
   let i = 0;
-  while (i < tiles.length) {
-    const bok = Math.min(w, h);
-    const pas: number[] = [pola[i]];
-    let j = i + 1;
-    while (j < tiles.length && najgorszy([...pas, pola[j]], bok) <= najgorszy(pas, bok)) {
-      pas.push(pola[j]);
-      j++;
+  let narastajaco = 0;
+  for (let r = 0; r < R; r++) {
+    const cel = (suma * (r + 1)) / R;
+    const start = i;
+    /* co najmniej jeden kafelek w wierszu i po jednym na kazdy kolejny */
+    while (i < tiles.length - (R - r - 1)) {
+      const t = tiles[i];
+      if (i > start && r < R - 1 && narastajaco + t.value / 2 > cel) break;
+      narastajaco += t.value;
+      i++;
+      if (r < R - 1 && narastajaco >= cel) break;
     }
-    const s = pas.reduce((a, v) => a + v, 0);
-    if (w >= h) {
-      /* pas pionowy przy lewej krawedzi */
-      const szer = s / h;
-      let yy = y;
-      pas.forEach((p, k) => {
-        const wys = p / szer;
-        out.push({ ...tiles[i + k], x: (x / W) * 100, y: (yy / H) * 100, w: (szer / W) * 100, h: (wys / H) * 100 });
-        yy += wys;
-      });
-      x += szer;
-      w -= szer;
-    } else {
-      /* pas poziomy przy gornej krawedzi */
-      const wys = s / w;
-      let xx = x;
-      pas.forEach((p, k) => {
-        const szer = p / wys;
-        out.push({ ...tiles[i + k], x: (xx / W) * 100, y: (y / H) * 100, w: (szer / W) * 100, h: (wys / H) * 100 });
-        xx += szer;
-      });
-      y += wys;
-      h -= wys;
-    }
-    i = j;
+    if (r === R - 1) i = tiles.length;
+    const wiersz = tiles.slice(start, i);
+    const s = wiersz.reduce((a, t) => a + t.value, 0);
+    let x = 0;
+    wiersz.forEach((t) => {
+      const w = (t.value / s) * 100;
+      out.push({ ...t, x, y: (r / R) * 100, w, h: 100 / R });
+      x += w;
+    });
   }
 }
 
 /* Do 20 emitentow pokazujemy wszystkich; powyzej — 20 najwiekszych + „Pozostali”. */
 const TOP = 20;
+/** wysokosc jednego wiersza mozaiki, px */
+const WIERSZ = 104;
 const RESZTA = '__reszta';
 const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
 
@@ -125,7 +102,8 @@ export function IssuerMosaicV10({
       </div>
     <div className="mosaicWrap">
       <div
-        className={`mosaic ${wszyscy ? 'mosaic--all' : ''}`}
+        className="mosaic"
+        style={{ height: liczbaWierszy(tiles.length) * WIERSZ }}
         role="list"
         aria-label="Emitenci według wartości"
         onMouseLeave={() => setHot(null)}
