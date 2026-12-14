@@ -215,6 +215,7 @@ export function CorpFullTableV10({
         </div>
         <div className="ft__actions">
           {scope}
+          {scope && <span className="ft__sep" aria-hidden="true" />}
           <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           {flat && (
             <button type="button" className="btn" onClick={eksport}>
