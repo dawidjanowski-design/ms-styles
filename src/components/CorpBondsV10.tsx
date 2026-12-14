@@ -523,7 +523,7 @@ function Structure({
               >
                 <span className="seriesRow__titleBlock">
                   {/* Emitent i seria na gorze, kod gieldowy pod spodem. */}
-                  <span className="seriesRow__name">{d ? `${d.issuer} · ${d.name}` : r.title}</span>
+                  <span className="seriesRow__name">{d ? (seriesOnly ? d.issuer : `${d.issuer} · ${d.name}`) : r.title}</span>
                   <span className="seriesRow__sub">
                     {d ? d.ticker : r.sub} · {r.count} szt.
                   </span>
@@ -544,8 +544,8 @@ function Structure({
           })}
         </div>
     );
-    /* Nr 13: na karcie sami emitenci (serie sa w pelnej tabeli), w skorupie
-       i z przyciskami nad sekcja — jak pozostale tabele na ekranie. */
+    /* Nr 13: w wierszu sam emitent (nazwa serii jest w pelnej tabeli), pod nim
+       kod i sztuki; w skorupie i z przyciskami nad sekcja. */
     if (seriesOnly) {
       const wszystkie = serieW(currency);
       const sumaW = (l: typeof wszystkie) => l.reduce((a, x) => a + w(x, 'value', currency), 0);
@@ -553,31 +553,7 @@ function Structure({
         const v = sumaW(l);
         return v ? l.reduce((a, x) => a + x.coupon * w(x, 'value', currency), 0) / v : 0;
       };
-      const klucz = (d: string) => d.split('.').reverse().join('');
-      const emitenci = [...new Set(wszystkie.map((x) => x.issuer))]
-        .map((name) => {
-          const l = wszystkie.filter((x) => x.issuer === name);
-          return {
-            name,
-            l,
-            value: sumaW(l),
-            wykup: l.map((x) => x.maturity).sort((a, b) => klucz(a).localeCompare(klucz(b)))[0],
-          };
-        })
-        .sort((a, b) => b.value - a.value);
-      const tabelaEmitentow = (
-        <div className="seriesTable">
-          <div className="seriesRow seriesRow--head">
-            {['Emitent', 'Oprocentowanie', 'Najbl. wykup', 'Wartość'].map((c, k) => (
-              <span key={c} className={`table__th ${k > 0 ? 'is-right' : ''}`}>
-                {c}
-              </span>
-            ))}
-            <span />
-          </div>
-          {emitenci.map((e) => {
-            const link = Boolean(CORP_ISSUERS[e.name]);
-            return (
+      return (
               <button
                 type="button"
                 className={`seriesRow ${link ? '' : 'is-static'}`}
@@ -621,7 +597,7 @@ function Structure({
             </div>
           </div>
           <div className="corpCard corpShell strV13">
-            <div className="corpShell__inner">{tabelaEmitentow}</div>
+            <div className="corpShell__inner">{tabela}</div>
             <div className="corpShell__foot">
               <div className="corpSection__foot corpShell__row strV13__foot">
                 <span className="corpNote">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
