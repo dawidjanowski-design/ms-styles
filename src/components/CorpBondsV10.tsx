@@ -330,7 +330,10 @@ function Structure({
   onOpenSeries,
   lean: leanVariant = false,
   seriesOnly = false,
+  scope,
 }: {
+  /** rachunki i waluty — powtorzone w naglowku pelnej tabeli */
+  scope?: ReactNode;
   currency: Currency;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
@@ -581,6 +584,7 @@ function Structure({
             onOpenIssuer={onOpenIssuer}
             onOpenSeries={onOpenSeries}
             flat
+            scope={scope}
           />
           <div className="corpSection__head">
             <div className="corpSection__text">
@@ -620,6 +624,7 @@ function Structure({
           onOpenIssuer={onOpenIssuer}
           onOpenSeries={onOpenSeries}
           flat
+          scope={scope}
         />
         <div className="panel__head">
           <h2 className="sectionTitle">Struktura portfela</h2>
@@ -1242,6 +1247,12 @@ export function CorpBondsV10({
               )}
               <Structure currency={currency} onOpenIssuer={onOpenIssuer} onOpenSeries={onOpenSeries} lean={variant === '12'}
                 seriesOnly={variant === '13'}
+                scope={
+                  <>
+                    <AccountFilterV10 options={opcjeKont} value={konta} onChange={setKonta} />
+                    <Pills items={CURRENCIES} value={currency} onChange={(v) => onCurrencyChange(v as Currency)} />
+                  </>
+                }
               />
               <Widgets />
               <Flows />

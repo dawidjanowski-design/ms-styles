@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
 import { kwota, procent, serieW, w } from '../data/corpMath';
@@ -28,7 +28,10 @@ export function CorpFullTableV10({
   onOpenIssuer,
   onOpenSeries,
   flat = false,
+  scope,
 }: {
+  /** przelaczniki rachunkow i walut z ekranu (nr 12/13) */
+  scope?: ReactNode;
   /** nr 12/13: domyslnie serie, w trybie Emitenci same wiersze emitentow */
   flat?: boolean;
   open: boolean;
@@ -138,7 +141,7 @@ export function CorpFullTableV10({
         <span className="ftRow__name">
           {flat ? `${s.issuer} · ${s.name}` : cols[0].show(s)}
           <span className="ftRow__sub">
-            {flat ? `${s.ticker}${s.base ? ` · ${s.base}` : ''}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
+            {flat ? `${s.ticker} · ${s.cur}${s.base ? ` · ${s.base}` : ''}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
           </span>
         </span>
         {cols.slice(1).map((c) => (
@@ -186,6 +189,7 @@ export function CorpFullTableV10({
           </span>
         </div>
         <div className="ft__actions">
+          {scope}
           <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={onClose} ref={closeRef}>
             <X size={18} />
