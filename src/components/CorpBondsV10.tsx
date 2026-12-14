@@ -29,6 +29,7 @@ import {
   ustawSerie,
   procent,
   wiersze,
+  w,
   type Wiersz,
 } from '../data/corpMath';
 import { CURRENCIES, type Currency } from '../data/currencies';
@@ -543,9 +544,61 @@ function Structure({
           })}
         </div>
     );
-    /* Nr 13: te same dane co w nr 12, ale w skorupie i z przyciskami nad sekcja
-       — jak pozostale tabele na ekranie. */
-    if (seriesOnly)
+    /* Nr 13: na karcie sami emitenci (serie sa w pelnej tabeli), w skorupie
+       i z przyciskami nad sekcja — jak pozostale tabele na ekranie. */
+    if (seriesOnly) {
+      const wszystkie = serieW(currency);
+      const sumaW = (l: typeof wszystkie) => l.reduce((a, x) => a + w(x, 'value', currency), 0);
+      const kupon = (l: typeof wszystkie) => {
+        const v = sumaW(l);
+        return v ? l.reduce((a, x) => a + x.coupon * w(x, 'value', currency), 0) / v : 0;
+      };
+      const klucz = (d: string) => d.split('.').reverse().join('');
+      const emitenci = [...new Set(wszystkie.map((x) => x.issuer))]
+        .map((name) => {
+          const l = wszystkie.filter((x) => x.issuer === name);
+          return {
+            name,
+            l,
+            value: sumaW(l),
+            wykup: l.map((x) => x.maturity).sort((a, b) => klucz(a).localeCompare(klucz(b)))[0],
+          };
+        })
+        .sort((a, b) => b.value - a.value);
+      const tabelaEmitentow = (
+        <div className="seriesTable">
+          <div className="seriesRow seriesRow--head">
+            {['Emitent', 'Oprocentowanie', 'Najbl. wykup', 'Wartość'].map((c, k) => (
+              <span key={c} className={`table__th ${k > 0 ? 'is-right' : ''}`}>
+                {c}
+              </span>
+            ))}
+            <span />
+          </div>
+          {emitenci.map((e) => {
+            const link = Boolean(CORP_ISSUERS[e.name]);
+            return (
+              <button
+                type="button"
+                className={`seriesRow ${link ? '' : 'is-static'}`}
+                key={e.name}
+                onClick={link ? () => onOpenIssuer(e.name) : undefined}
+              >
+                <span className="seriesRow__titleBlock">
+                  <span className="seriesRow__name">{e.name}</span>
+                  <span className="seriesRow__sub">{odmiana(e.l.length, ['seria', 'serie', 'serii'])}</span>
+                </span>
+                <span className="seriesRow__cell">{procent(kupon(e.l))}</span>
+                <span className="seriesRow__cell">{e.wykup}</span>
+                <span className="seriesRow__value">{kwota(e.value, currency)}</span>
+                <span className="seriesRow__chev" aria-hidden="true">
+                  {link ? '›' : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      );
       return (
         <section className="corpSection">
           <CorpFullTableV10
@@ -568,15 +621,22 @@ function Structure({
             </div>
           </div>
           <div className="corpCard corpShell strV13">
-            <div className="corpShell__inner">{tabela}</div>
+            <div className="corpShell__inner">{tabelaEmitentow}</div>
             <div className="corpShell__foot">
-              <div className="corpSection__foot corpShell__row">
+              <div className="corpSection__foot corpShell__row strV13__foot">
                 <span className="corpNote">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
+                <span className="corpNote">
+                  Śr. oprocentowanie <strong>{procent(kupon(wszystkie))}</strong>
+                </span>
+                <span className="corpNote">
+                  Suma wartości <strong>{kwota(sumaW(wszystkie), currency)}</strong>
+                </span>
               </div>
             </div>
           </div>
         </section>
       );
+    }
     return (
       <section className="panel strV12">
         <CorpFullTableV10

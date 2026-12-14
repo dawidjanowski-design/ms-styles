@@ -3332,3 +3332,5 @@ select.field__control {
 .strV13 .seriesRow:last-child { border-bottom: 0; padding-bottom: 14px; }
 .strV13 .seriesRow--head { padding-top: 16px; padding-bottom: 10px; }
 .ftGroup--flat .ftRow--group { font-weight: inherit; }
+.strV13__foot { justify-content: flex-start; gap: 24px; }
+.strV13__foot strong { font-weight: 500; color: var(--ink); margin-left: 4px; }
