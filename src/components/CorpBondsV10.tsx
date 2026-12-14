@@ -554,6 +554,7 @@ function Structure({
             onClose={() => setFull(false)}
             onOpenIssuer={onOpenIssuer}
             onOpenSeries={onOpenSeries}
+            flat
           />
           <div className="corpSection__head">
             <div className="corpSection__text">
@@ -584,6 +585,7 @@ function Structure({
           onClose={() => setFull(false)}
           onOpenIssuer={onOpenIssuer}
           onOpenSeries={onOpenSeries}
+          flat
         />
         <div className="panel__head">
           <h2 className="sectionTitle">Struktura portfela</h2>

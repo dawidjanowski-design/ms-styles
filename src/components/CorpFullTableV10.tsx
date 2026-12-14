@@ -27,14 +27,17 @@ export function CorpFullTableV10({
   onClose,
   onOpenIssuer,
   onOpenSeries,
+  flat = false,
 }: {
+  /** nr 12/13: domyslnie serie, w trybie Emitenci same wiersze emitentow */
+  flat?: boolean;
   open: boolean;
   currency: Currency;
   onClose: () => void;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
 }) {
-  const [grouping, setGrouping] = useState('Emitenci');
+  const [grouping, setGrouping] = useState(flat ? 'Serie' : 'Emitenci');
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 }>({ col: 'value', dir: -1 });
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -201,7 +204,7 @@ export function CorpFullTableV10({
                     onClick={() => sortuj(c.id)}
                     aria-sort={sort.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                   >
-                    {c.id === 'name' && grouping === 'Emitenci' ? 'Emitent / seria' : c.label}
+                    {c.id === 'name' && grouping === 'Emitenci' ? (flat ? 'Emitent' : 'Emitent / seria') : c.label}
                     <ChevronDown size={12} className={`ftRow__sort ${sort.col === c.id && sort.dir === 1 ? 'is-up' : ''}`} />
                   </button>
                 ))}
@@ -210,11 +213,11 @@ export function CorpFullTableV10({
               {grouping === 'Serie'
                 ? sorted(serie).map((s) => seriesRow(s, false))
                 : issuers.map((g) => (
-                    <div className="ftGroup" key={g.name}>
+                    <div className={`ftGroup ${flat ? 'ftGroup--flat' : ''}`} key={g.name}>
                       {aggRow(
                         g.name,
                         g.name,
-                        `${g.list.length} ${g.list.length === 1 ? 'seria' : 'serie'}`,
+                        `${g.list.length} ${g.list.length === 1 ? 'seria' : g.list.length < 5 ? 'serie' : 'serii'}`,
                         g.list,
                         'group',
                         CORP_ISSUERS[g.name]
@@ -224,7 +227,7 @@ export function CorpFullTableV10({
                             }
                           : undefined
                       )}
-                      {sorted(g.list).map((s) => seriesRow(s, true))}
+                      {!flat && sorted(g.list).map((s) => seriesRow(s, true))}
                     </div>
                   ))}
             </div>
