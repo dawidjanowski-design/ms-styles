@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
-import { kwota, procent, serieW, w } from '../data/corpMath';
+import { jednostka, kwota, procent, serieW, w } from '../data/corpMath';
 import type { Currency } from '../data/currencies';
 import { Pills } from './ui';
 import { ChevronDown, Download, Sliders, X } from '../icons/Feather';
@@ -31,11 +31,15 @@ const SZER: Record<string, string> = {
   next: '108px',
   maturity: '96px',
   nominal: '150px',
+  unit: '150px',
   price: '84px',
   value: '150px',
   interest: '132px',
   share: '72px',
 };
+
+/** kwota z groszami (kwota() zaokragla do pelnych zlotych) */
+const kwotaDokl = (v: number) => v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 export function CorpFullTableV10({
   open,
@@ -109,6 +113,8 @@ export function CorpFullTableV10({
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
       { id: 'nominal', label: 'Wartość nominalna', num: true, get: (s) => w(s, 'nominal', currency), show: (s) => kwota(w(s, 'nominal', currency), currency) },
+      /* Nominal jednej obligacji: wartosc nominalna / liczba sztuk. */
+      { id: 'unit', label: 'Nominał jednostkowy', num: true, get: (s) => w(s, 'nominal', currency) / s.count, show: (s) => `${kwotaDokl(w(s, 'nominal', currency) / s.count)} ${jednostka(currency)}` },
       /* Kurs w % nominalu: wartosc biezaca / wartosc nominalna. */
       { id: 'price', label: 'Kurs', num: true, get: (s) => w(s, 'value', currency) / w(s, 'nominal', currency), show: (s) => procent((w(s, 'value', currency) / w(s, 'nominal', currency)) * 100) },
       { id: 'value', label: 'Wartość bieżąca', num: true, get: (s) => w(s, 'value', currency), show: (s) => kwota(w(s, 'value', currency), currency) },
@@ -160,6 +166,7 @@ export function CorpFullTableV10({
     next: najblizsza(list, (s) => s.nextCoupon),
     maturity: najblizsza(list, (s) => s.maturity),
     nominal: kwota(sumOf(list, 'nominal'), currency),
+    unit: '—',
     price: sumOf(list, 'nominal') ? procent((sumOf(list, 'value') / sumOf(list, 'nominal')) * 100) : '—',
     value: kwota(sumOf(list, 'value'), currency),
     interest: kwota(sumOf(list, 'interest12m'), currency),
