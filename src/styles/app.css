@@ -2625,7 +2625,7 @@ select.field__control {
 .ft__shell { min-width: 1200px; }
 .ftTable { display: flex; flex-direction: column; }
 .ftRow {
-  display: grid; grid-template-columns: var(--ft-cols, minmax(220px, 1fr) 64px 120px 96px 108px 96px 150px 150px 84px 150px 132px 72px);
+  display: grid; grid-template-columns: var(--ft-cols, minmax(220px, 1fr) 64px 200px 96px 108px 96px 150px 150px 84px 150px 132px 72px);
   align-items: center; gap: 16px; padding: 12px 20px; font-size: 13px; color: var(--ink);
   border-bottom: 1px solid var(--divider);
 }

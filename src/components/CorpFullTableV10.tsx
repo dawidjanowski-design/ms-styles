@@ -26,7 +26,7 @@ const dataKey = (d: string) => d.split('.').reverse().join('');
 const SZER: Record<string, string> = {
   name: 'minmax(220px, 1fr)',
   count: '64px',
-  coupon: '120px',
+  coupon: '200px',
   rate: '96px',
   next: '108px',
   maturity: '96px',
@@ -108,7 +108,7 @@ export function CorpFullTableV10({
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
       { id: 'count', label: 'Liczba', num: true, get: (s) => s.count, show: (s) => String(s.count) },
-      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon) },
+      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => `${flat && s.base ? `${s.base} · ` : ''}${procent(s.coupon)}` },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
@@ -121,7 +121,7 @@ export function CorpFullTableV10({
       { id: 'interest', label: 'Odsetki 12M', num: true, get: (s) => w(s, 'interest12m', currency), show: (s) => kwota(w(s, 'interest12m', currency), currency) },
       { id: 'share', label: 'Udział', num: true, get: (s) => w(s, 'value', currency), show: (s) => (total ? procent((w(s, 'value', currency) / total) * 100) : '—') },
     ],
-    [currency, total]
+    [currency, total, flat]
   );
 
   if (!open) return null;
@@ -202,7 +202,7 @@ export function CorpFullTableV10({
         <span className="ftRow__name">
           {flat ? `${s.issuer} · ${s.name}` : cols[0].show(s)}
           <span className="ftRow__sub">
-            {flat ? `${s.ticker} · ${s.cur}${s.base ? ` · ${s.base}` : ''}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
+            {flat ? `${s.ticker} · ${s.cur}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
           </span>
         </span>
         {widoczne.slice(1).map((c) => (
