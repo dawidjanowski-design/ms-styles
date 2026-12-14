@@ -184,7 +184,7 @@ export function CorpFullTableV10({
           </span>
         </div>
         <div className="ft__actions">
-          <Pills items={['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
+          <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={onClose} ref={closeRef}>
             <X size={18} />
           </button>
