@@ -345,8 +345,8 @@ function Structure({
   const [metric, setMetric] = useState<'value' | 'nominal'>('value');
   /* Nr 13: przelacznik nad tabela — nominalnie (kupon, nominal) albo
      biezaco (rentownosc, wartosc biezaca). Zmienia tylko dwie kolumny. */
-  const [wycena, setWycena] = useState('Nominalne');
-  const biezace = seriesOnly && wycena === 'Bieżące';
+  const [wycena, setWycena] = useState('Nominał');
+  const biezace = seriesOnly && wycena === 'Wartość';
   const nominalne = seriesOnly && !biezace;
   const [menu, setMenu] = useState(false);
   /* „Pełna tabela” — wszystkie kolumny serii na calym ekranie. */
@@ -576,7 +576,7 @@ function Structure({
               <h2 className="sectionTitle">Struktura portfela</h2>
             </div>
             <div className="corpSection__actions">
-              <Pills items={['Nominalne', 'Bieżące']} value={wycena} onChange={setWycena} />
+              <Pills items={['Nominał', 'Wartość']} value={wycena} onChange={setWycena} />
               <button type="button" className="btn" onClick={() => setFull(true)}>
                 <Maximize2 size={14} />
                 Pełna tabela
