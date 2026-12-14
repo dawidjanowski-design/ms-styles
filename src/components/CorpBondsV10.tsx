@@ -321,6 +321,9 @@ function Summary({ currency }: { currency: Currency }) {
 
 type Sort = { col: string; dir: 1 | -1 };
 
+/** nr 13: tyle wierszy struktury widac przed „Załaduj więcej” */
+const ZWIN = 5;
+
 function Structure({
   currency,
   onOpenIssuer,
@@ -348,6 +351,8 @@ function Structure({
   const [wycena, setWycena] = useState('Nominał');
   const biezace = seriesOnly && wycena === 'Wartość';
   const nominalne = seriesOnly && !biezace;
+  /* Nr 13: powyzej pieciu wierszy tabela zwinieta, reszta pod „Załaduj więcej”. */
+  const [rozwin, setRozwin] = useState(false);
   const [menu, setMenu] = useState(false);
   /* „Pełna tabela” — wszystkie kolumny serii na calym ekranie. */
   const [full, setFull] = useState(false);
@@ -516,7 +521,7 @@ function Structure({
             ))}
             <span />
           </div>
-          {lista.map((r) => {
+          {(seriesOnly && !rozwin ? lista.slice(0, ZWIN) : lista).map((r) => {
             const d = dane.get(r.id);
             const link = Boolean(CORP_SERIES_DETAIL[r.id]);
             return (
@@ -549,6 +554,12 @@ function Structure({
               </button>
             );
           })}
+          {seriesOnly && !rozwin && lista.length > ZWIN && (
+            <button type="button" className="strMore" onClick={() => setRozwin(true)}>
+              Załaduj więcej ({lista.length - ZWIN})
+              <ChevronDown size={14} />
+            </button>
+          )}
         </div>
     );
     /* Nr 13: w wierszu sam emitent (nazwa serii jest w pelnej tabeli), pod nim
