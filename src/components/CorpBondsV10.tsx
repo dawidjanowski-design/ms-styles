@@ -554,28 +554,6 @@ function Structure({
         return v ? l.reduce((a, x) => a + x.coupon * w(x, 'value', currency), 0) / v : 0;
       };
       return (
-              <button
-                type="button"
-                className={`seriesRow ${link ? '' : 'is-static'}`}
-                key={e.name}
-                onClick={link ? () => onOpenIssuer(e.name) : undefined}
-              >
-                <span className="seriesRow__titleBlock">
-                  <span className="seriesRow__name">{e.name}</span>
-                  <span className="seriesRow__sub">{odmiana(e.l.length, ['seria', 'serie', 'serii'])}</span>
-                </span>
-                <span className="seriesRow__cell">{procent(kupon(e.l))}</span>
-                <span className="seriesRow__cell">{e.wykup}</span>
-                <span className="seriesRow__value">{kwota(e.value, currency)}</span>
-                <span className="seriesRow__chev" aria-hidden="true">
-                  {link ? '›' : ''}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      );
-      return (
         <section className="corpSection">
           <CorpFullTableV10
             open={full}
