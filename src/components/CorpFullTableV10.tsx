@@ -98,7 +98,7 @@ export function CorpFullTableV10({
   const cols: Col[] = useMemo(
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
-      { id: 'count', label: 'Sztuk', num: true, get: (s) => s.count, show: (s) => String(s.count) },
+      { id: 'count', label: 'Liczba', num: true, get: (s) => s.count, show: (s) => String(s.count) },
       { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon) },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
