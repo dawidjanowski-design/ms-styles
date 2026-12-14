@@ -554,10 +554,10 @@ function Structure({
               </button>
             );
           })}
-          {seriesOnly && !rozwin && lista.length > ZWIN && (
-            <button type="button" className="strMore" onClick={() => setRozwin(true)}>
-              Załaduj więcej ({lista.length - ZWIN})
-              <ChevronDown size={14} />
+          {seriesOnly && lista.length > ZWIN && (
+            <button type="button" className="strMore" aria-expanded={rozwin} onClick={() => setRozwin((v) => !v)}>
+              {rozwin ? 'Zwiń' : `Załaduj więcej (${lista.length - ZWIN})`}
+              {rozwin ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
           )}
         </div>
