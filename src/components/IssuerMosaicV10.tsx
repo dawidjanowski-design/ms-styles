@@ -10,29 +10,20 @@ import { CORP_ISSUERS } from '../data/corpV10';
 type Tile = { id: string; title: string; value: number; color: number; real?: number };
 type Box = Tile & { x: number; y: number; w: number; h: number };
 
-/* Mozaika w rownych wierszach: emitenci malejaco, dzieleni na kolejne wiersze
-   o zblizonej sumie wartosci; w wierszu szerokosc kafelka = udzial w wierszu.
-   Wszystkie kafelki maja te sama wysokosc — wynik w procentach kontenera. */
-export const liczbaWierszy = (n: number) => Math.min(n, n <= 2 ? 1 : n <= 6 ? 2 : 3);
+/* Mozaika w rownych wierszach: emitenci malejaco, najwyzej PO_WIERSZ kafelkow
+   w wierszu (zeby nazwy najmniejszych sie miescily), wiersze wypelniane po
+   rowno, nadwyzka u gory. W wierszu szerokosc kafelka = udzial w wierszu,
+   wysokosc wszystkich ta sama. Wynik w procentach kontenera. */
+const PO_WIERSZ = 5;
+export const liczbaWierszy = (n: number) => Math.max(1, Math.ceil(n / PO_WIERSZ));
 
 function uklad(tiles: Tile[], out: Box[]) {
   const R = liczbaWierszy(tiles.length);
-  const suma = tiles.reduce((a, t) => a + t.value, 0);
   let i = 0;
-  let narastajaco = 0;
   for (let r = 0; r < R; r++) {
-    const cel = (suma * (r + 1)) / R;
-    const start = i;
-    /* co najmniej jeden kafelek w wierszu i po jednym na kazdy kolejny */
-    while (i < tiles.length - (R - r - 1)) {
-      const t = tiles[i];
-      if (i > start && r < R - 1 && narastajaco + t.value / 2 > cel) break;
-      narastajaco += t.value;
-      i++;
-      if (r < R - 1 && narastajaco >= cel) break;
-    }
-    if (r === R - 1) i = tiles.length;
-    const wiersz = tiles.slice(start, i);
+    const ile = Math.floor(tiles.length / R) + (r < tiles.length % R ? 1 : 0);
+    const wiersz = tiles.slice(i, i + ile);
+    i += ile;
     const s = wiersz.reduce((a, t) => a + t.value, 0);
     let x = 0;
     wiersz.forEach((t) => {
