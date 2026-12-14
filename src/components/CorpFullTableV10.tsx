@@ -4,7 +4,7 @@ import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
 import { kwota, procent, serieW, w } from '../data/corpMath';
 import type { Currency } from '../data/currencies';
 import { Pills } from './ui';
-import { ChevronDown, Download, X } from '../icons/Feather';
+import { ChevronDown, Download, Sliders, X } from '../icons/Feather';
 
 /* Nr 10: „Pełna tabela” struktury obligacji na calym ekranie. Na karcie
    zostaje skrot (emitent albo seria, szesc kolumn); tutaj kazda seria ma
@@ -20,6 +20,21 @@ type Col = {
 };
 
 const dataKey = (d: string) => d.split('.').reverse().join('');
+
+/* Stale szerokosci kolumn — naglowek, wiersze i „Razem” w jednej siatce;
+   przy wylaczonych kolumnach siatka sklada sie z pozostalych. */
+const SZER: Record<string, string> = {
+  name: 'minmax(220px, 1fr)',
+  count: '64px',
+  coupon: '120px',
+  rate: '96px',
+  next: '108px',
+  maturity: '96px',
+  nominal: '150px',
+  value: '150px',
+  interest: '132px',
+  share: '72px',
+};
 
 export function CorpFullTableV10({
   open,
@@ -44,6 +59,16 @@ export function CorpFullTableV10({
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 }>({ col: 'value', dir: -1 });
   const closeRef = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
+  /* Nr 12/13: kolumny wlaczane i wylaczane z menu ustawien. */
+  const [ukryte, setUkryte] = useState<string[]>([]);
+  const [kolMenu, setKolMenu] = useState(false);
+  const kolRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!kolMenu) return;
+    const out = (e: MouseEvent) => !kolRef.current?.contains(e.target as Node) && setKolMenu(false);
+    document.addEventListener('mousedown', out);
+    return () => document.removeEventListener('mousedown', out);
+  }, [kolMenu]);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -87,6 +112,8 @@ export function CorpFullTableV10({
   );
 
   if (!open) return null;
+  const widoczne = cols.filter((c) => !ukryte.includes(c.id));
+  const siatka = widoczne.map((c) => SZER[c.id]).join(' ');
 
   const col = cols.find((c) => c.id === sort.col) ?? cols[0];
   const sorted = (list: Serie[]) =>
@@ -152,7 +179,7 @@ export function CorpFullTableV10({
             {flat ? `${s.ticker} · ${s.cur}${s.base ? ` · ${s.base}` : ''}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
           </span>
         </span>
-        {cols.slice(1).map((c) => (
+        {widoczne.slice(1).map((c) => (
           <span className="ftRow__cell is-num" key={c.id}>
             {c.show(s)}
           </span>
@@ -176,7 +203,7 @@ export function CorpFullTableV10({
           {title}
           <span className="ftRow__sub">{sub}</span>
         </span>
-        {[a.count, a.coupon, a.rate, a.next, a.maturity, a.nominal, a.value, a.interest, a.share].map((v, i) => (
+        {widoczne.slice(1).map((c) => a[c.id as keyof typeof a]).map((v, i) => (
           <span className="ftRow__cell is-num" key={i}>
             {v}
           </span>
@@ -188,13 +215,13 @@ export function CorpFullTableV10({
   /* Eksport widocznej tabeli: CSV, XLS albo XML. XLS i XML to arkusz
      SpreadsheetML — oba otwieraja sie w Excelu. */
   const eksport = (format: 'CSV' | 'XLS' | 'XML') => {
-    const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...cols.slice(1).map((c) => c.label)];
+    const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...widoczne.slice(1).map((c) => c.label)];
     const dane =
       grouping === 'Serie'
-        ? sorted(serie).map((x) => [`${x.issuer} · ${x.name}`, x.ticker, x.cur, ...cols.slice(1).map((c) => c.show(x))])
+        ? sorted(serie).map((x) => [`${x.issuer} · ${x.name}`, x.ticker, x.cur, ...widoczne.slice(1).map((c) => c.show(x))])
         : issuers.map((g) => {
             const a = agg(g.list);
-            return [g.name, '', '', a.count, a.coupon, a.rate, a.next, a.maturity, a.nominal, a.value, a.interest, a.share];
+            return [g.name, '', '', ...widoczne.slice(1).map((c) => a[c.id as keyof typeof a])];
           });
     const tabela = [naglowek, ...dane];
     let tresc: string;
@@ -223,7 +250,13 @@ export function CorpFullTableV10({
   };
 
   return createPortal(
-    <div className="ft" role="dialog" aria-modal="true" aria-labelledby="ftTitle">
+    <div
+      className="ft"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ftTitle"
+      style={{ ['--ft-cols' as string]: siatka }}
+    >
       <header className="ft__head">
         <div className="ft__titleBlock">
           <h2 className="ft__title" id="ftTitle">
@@ -238,6 +271,44 @@ export function CorpFullTableV10({
           {scope && <span className="ft__sep" aria-hidden="true" />}
           <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
           {flat && (
+            <>
+            <div className="acctFilter ftExport" ref={kolRef}>
+              <button
+                type="button"
+                className="btn ftCols__btn"
+                aria-label="Kolumny"
+                title="Kolumny"
+                aria-haspopup="true"
+                aria-expanded={kolMenu}
+                onClick={() => setKolMenu((v) => !v)}
+              >
+                <Sliders size={14} />
+              </button>
+              {kolMenu && (
+                <div className="acctFilter__menu ftExport__menu ftCols__menu" role="group" aria-label="Widoczne kolumny">
+                  {cols.slice(1).map((c) => {
+                    const on = !ukryte.includes(c.id);
+                    return (
+                      <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))}
+                        />
+                        <span className="acctFilter__box" aria-hidden="true">
+                          <svg width="12" height="12" viewBox="0 0 12 12">
+                            <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                        <span className="acctFilter__text">
+                          <span className="acctFilter__name">{c.label}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             <div className="acctFilter ftExport" ref={menuRef}>
               <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
                 <Download size={14} />
@@ -254,6 +325,7 @@ export function CorpFullTableV10({
                 </div>
               )}
             </div>
+            </>
           )}
           <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={onClose} ref={closeRef}>
             <X size={18} />
@@ -266,7 +338,7 @@ export function CorpFullTableV10({
           <div className="corpShell__inner">
             <div className="ftTable">
               <div className="ftRow ftRow--head">
-                {cols.map((c) => (
+                {widoczne.map((c) => (
                   <button
                     type="button"
                     key={c.id}
