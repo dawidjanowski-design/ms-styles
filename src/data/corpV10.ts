@@ -73,8 +73,8 @@ export const CORP_SERIES: Serie[] = [
     base: 'WIBOR 3M + 4,20', nextCoupon: '31.12.2026',
     accounts: [{ account: 'Maklerski ·6858', count: 320, value: 320000 }],
   },
-  { id: 'nrd0528', ticker: 'NRD0528', name: 'seria B', issuer: 'Nordvik Development', cur: 'PLN', count: 2, rate: 7.3, coupon: 7.35, base: 'WIBOR 3M + 3,45', maturity: '22.05.2028', value: 280000, nominal: 280000, interest12m: 5900, result12m: 9600 },
-  { id: 'cvh1226', ticker: 'CVH1226', name: 'seria P2026B', issuer: 'Cavatina Holding', cur: 'EUR', count: 44, rate: 6.8, coupon: 6.7, base: 'EURIBOR 3M + 4,70', maturity: '18.12.2026', value: 200000, nominal: 198400, interest12m: 2600, result12m: 5200, curValue: 43330, curNominal: 43000, curInterest12m: 563, curResult12m: 1126 },
+  { id: 'nrd0528', ticker: 'NRD0528', name: 'seria B', issuer: 'Nordvik Development', cur: 'PLN', count: 2, rate: 7.3, coupon: 7.35, base: 'WIBOR 3M + 3,45', maturity: '22.05.2028', nextCoupon: '22.11.2026', value: 280000, nominal: 280000, interest12m: 5900, result12m: 9600 },
+  { id: 'cvh1226', ticker: 'CVH1226', name: 'seria P2026B', issuer: 'Cavatina Holding', cur: 'EUR', count: 44, rate: 6.8, coupon: 6.7, base: 'EURIBOR 3M + 4,70', maturity: '18.12.2026', nextCoupon: '18.12.2026', value: 200000, nominal: 198400, interest12m: 2600, result12m: 5200, curValue: 43330, curNominal: 43000, curInterest12m: 563, curResult12m: 1126 },
   /* Kupon 7,10% = WIBOR 3M 3,90% + marza 3,20 p.p. (karta serii, wireframe 1121:4573). */
   {
     id: 'vid0928', ticker: 'VID0928', name: 'seria B2', issuer: 'Victoria Dom', cur: 'PLN', count: 195, rate: 7.1, coupon: 7.1, maturity: '30.09.2028', value: 194922, nominal: 192000, interest12m: 4200, result12m: 7400,
@@ -84,10 +84,10 @@ export const CORP_SERIES: Serie[] = [
       { account: 'IKE ·7431', count: 140, value: 140000 },
     ],
   },
-  { id: 'prg0527', ticker: 'PRG0527', name: 'seria E2', issuer: 'PragmaGO', cur: 'PLN', count: 165, rate: 7.7, coupon: 7.75, base: 'WIBOR 3M + 3,85', maturity: '14.05.2027', value: 165000, nominal: 168000, interest12m: 3200, result12m: 5100 },
-  { id: 'dek0228', ticker: 'DEK0228', name: 'seria C', issuer: 'Dekpol', cur: 'PLN', count: 100, rate: 7.4, coupon: 7.45, base: 'WIBOR 3M + 3,55', maturity: '28.02.2028', value: 100000, nominal: 100000, interest12m: 1800, result12m: 3400 },
-  { id: 'dek0929', ticker: 'DEK0929', name: 'seria D', issuer: 'Dekpol', cur: 'PLN', count: 80, rate: 7.5, coupon: 7.55, base: 'WIBOR 3M + 3,65', maturity: '14.09.2029', value: 80000, nominal: 79000, interest12m: 1540, result12m: 3040 },
-  { id: 'plm0129', ticker: 'PLM0129', name: 'seria A', issuer: 'Polmax Energia', cur: 'PLN', count: 44, rate: 6.9, coupon: 6.95, base: 'WIBOR 3M + 3,05', maturity: '17.01.2029', value: 53000, nominal: 48400, interest12m: 1200, result12m: 2800 },
+  { id: 'prg0527', ticker: 'PRG0527', name: 'seria E2', issuer: 'PragmaGO', cur: 'PLN', count: 165, rate: 7.7, coupon: 7.75, base: 'WIBOR 3M + 3,85', maturity: '14.05.2027', nextCoupon: '14.02.2027', value: 165000, nominal: 168000, interest12m: 3200, result12m: 5100 },
+  { id: 'dek0228', ticker: 'DEK0228', name: 'seria C', issuer: 'Dekpol', cur: 'PLN', count: 100, rate: 7.4, coupon: 7.45, base: 'WIBOR 3M + 3,55', maturity: '28.02.2028', nextCoupon: '28.11.2026', value: 100000, nominal: 100000, interest12m: 1800, result12m: 3400 },
+  { id: 'dek0929', ticker: 'DEK0929', name: 'seria D', issuer: 'Dekpol', cur: 'PLN', count: 80, rate: 7.5, coupon: 7.55, base: 'WIBOR 3M + 3,65', maturity: '14.09.2029', nextCoupon: '14.12.2026', value: 80000, nominal: 79000, interest12m: 1540, result12m: 3040 },
+  { id: 'plm0129', ticker: 'PLM0129', name: 'seria A', issuer: 'Polmax Energia', cur: 'PLN', count: 44, rate: 6.9, coupon: 6.95, base: 'WIBOR 3M + 3,05', maturity: '17.01.2029', nextCoupon: '17.01.2027', value: 53000, nominal: 48400, interest12m: 1200, result12m: 2800 },
 ];
 
 /* Odsetki z pozycji juz zamknietych nie siedza w zadnej serii, a wchodza do
