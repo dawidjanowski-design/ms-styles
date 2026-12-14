@@ -3357,10 +3357,6 @@ select.field__control {
 .ftRow__th[draggable='true'] { cursor: grab; }
 .ftRow__th.is-dragging { opacity: 0.4; }
 .ftRow__th.is-dropTarget::before { content: ''; position: absolute; left: -9px; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--ink); }
-/* Pelna tabela od krawedzi do krawedzi: bez bocznych marginesow, karta bez
-   zaokraglen, szeroka tabela przewija sie w poziomie. */
-.ft__body { padding: 0; overflow: auto; }
-.ft__body .ft__shell { min-width: max-content; width: 100%; padding: 0; border-radius: 0; box-shadow: none; }
-.ft__body .ft__shell .corpShell__inner { border-radius: 0; }
-.ft__body .ftRow--head { top: 0; border-radius: 0; }
-.ft__body .ftRow { padding-left: 40px; padding-right: 40px; }
+/* Pelna tabela: przy wielu kolumnach tabela nie sciska sie, tylko przewija
+   w poziomie wewnatrz ekranu. */
+.ft__body .ft__shell { min-width: max-content; }
