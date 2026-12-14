@@ -521,9 +521,10 @@ function Structure({
                 onClick={link ? () => onOpenSeries(r.id) : undefined}
               >
                 <span className="seriesRow__titleBlock">
-                  <span className="seriesRow__name">{r.title}</span>
+                  {/* Emitent i seria na gorze, kod gieldowy pod spodem. */}
+                  <span className="seriesRow__name">{d ? `${d.issuer} · ${d.name}` : r.title}</span>
                   <span className="seriesRow__sub">
-                    {r.sub} · {r.count} szt.
+                    {d ? d.ticker : r.sub} · {r.count} szt.
                   </span>
                 </span>
                 <span className="seriesRow__cell">
