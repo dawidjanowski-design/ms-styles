@@ -17,6 +17,8 @@ type Col = {
   num?: boolean;
   get: (s: Serie) => string | number;
   show: (s: Serie) => string;
+  /** druga, szara linia pod wartoscia */
+  sub?: (s: Serie) => string;
 };
 
 const dataKey = (d: string) => d.split('.').reverse().join('');
@@ -26,8 +28,7 @@ const dataKey = (d: string) => d.split('.').reverse().join('');
 const SZER: Record<string, string> = {
   name: 'minmax(220px, 1fr)',
   count: '64px',
-  base: '170px',
-  coupon: '120px',
+  coupon: '150px',
   rate: '96px',
   next: '108px',
   maturity: '96px',
@@ -109,8 +110,8 @@ export function CorpFullTableV10({
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
       { id: 'count', label: 'Liczba', num: true, get: (s) => s.count, show: (s) => String(s.count) },
-      { id: 'base', label: 'Rodzaj oprocentowania', num: true, get: (s) => s.base ?? '', show: (s) => s.base ?? 'Stałe' },
-      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon) },
+      /* Pod procentem rodzaj oprocentowania (np. WIBOR 3M + 4,10), szarym jak kod pod seria. */
+      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon), sub: (s) => s.base ?? 'Stałe' },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
@@ -169,7 +170,6 @@ export function CorpFullTableV10({
     maturity: najblizsza(list, (s) => s.maturity),
     nominal: kwota(sumOf(list, 'nominal'), currency),
     unit: '—',
-    base: '',
     price: sumOf(list, 'nominal') ? procent((sumOf(list, 'value') / sumOf(list, 'nominal')) * 100) : '—',
     value: kwota(sumOf(list, 'value'), currency),
     interest: kwota(sumOf(list, 'interest12m'), currency),
@@ -209,8 +209,9 @@ export function CorpFullTableV10({
           </span>
         </span>
         {widoczne.slice(1).map((c) => (
-          <span className={`ftRow__cell ${c.num ? 'is-num' : ''}`} key={c.id}>
+          <span className={`ftRow__cell ${c.num ? 'is-num' : ''} ${c.sub ? 'ftRow__cell--stack' : ''}`} key={c.id}>
             {c.show(s)}
+            {c.sub && <span className="ftRow__sub">{c.sub(s)}</span>}
           </span>
         ))}
       </div>
@@ -244,13 +245,13 @@ export function CorpFullTableV10({
   /* Eksport widocznej tabeli: CSV, XLS albo XML. XLS i XML to arkusz
      SpreadsheetML — oba otwieraja sie w Excelu. */
   const eksport = (format: 'CSV' | 'XLS' | 'XML') => {
-    const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...widoczne.slice(1).map((c) => c.label)];
+    const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...widoczne.slice(1).flatMap((c) => (c.sub ? [c.label, 'Rodzaj oprocentowania'] : [c.label]))];
     const dane =
       grouping === 'Serie'
-        ? sorted(serie).map((x) => [`${x.issuer} · ${x.name}`, x.ticker, x.cur, ...widoczne.slice(1).map((c) => c.show(x))])
+        ? sorted(serie).map((x) => [`${x.issuer} · ${x.name}`, x.ticker, x.cur, ...widoczne.slice(1).flatMap((c) => (c.sub ? [c.show(x), c.sub(x)] : [c.show(x)]))])
         : issuers.map((g) => {
             const a = agg(g.list);
-            return [g.name, '', '', ...widoczne.slice(1).map((c) => a[c.id as keyof typeof a])];
+            return [g.name, '', '', ...widoczne.slice(1).flatMap((c) => (c.sub ? [a[c.id as keyof typeof a], ''] : [a[c.id as keyof typeof a]]))];
           });
     const tabela = [naglowek, ...dane];
     let tresc: string;
