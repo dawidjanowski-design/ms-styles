@@ -2625,7 +2625,7 @@ select.field__control {
 .ft__shell { min-width: 1200px; }
 .ftTable { display: flex; flex-direction: column; }
 .ftRow {
-  display: grid; grid-template-columns: minmax(220px, 2.2fr) 0.7fr 1fr 0.9fr 1fr 0.9fr 1.3fr 1.3fr 1.1fr 0.7fr;
+  display: grid; grid-template-columns: minmax(220px, 1fr) 64px 120px 96px 108px 96px 150px 150px 132px 72px;
   align-items: center; gap: 16px; padding: 12px 20px; font-size: 13px; color: var(--ink);
   border-bottom: 1px solid var(--divider);
 }
@@ -3343,3 +3343,9 @@ select.field__control {
 .corpShell__inner .strMore:last-child { border-radius: 0 0 var(--card-radius) var(--card-radius); }
 .strMore:hover { color: var(--ink); }
 .strMore .icon { width: 12px; height: 12px; }
+
+/* Pelna tabela: strzalka sortowania poza tekstem naglowka, zeby jego prawa
+   krawedz rowna sie z liczbami w kolumnie. */
+.ftRow__th { position: relative; }
+.ftRow__th.is-num .ftRow__sort { position: absolute; right: -15px; top: 50%; margin-top: -6px; }
+.ftRow__th.is-num.is-up .ftRow__sort, .ftRow__th.is-num .ftRow__sort.is-up { margin-top: -6px; }

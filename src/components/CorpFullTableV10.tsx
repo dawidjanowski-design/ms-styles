@@ -136,8 +136,10 @@ export function CorpFullTableV10({
         onKeyDown={link ? (e) => e.key === 'Enter' && go() : undefined}
       >
         <span className="ftRow__name">
-          {cols[0].show(s)}
-          <span className="ftRow__sub">{nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}</span>
+          {flat ? `${s.issuer} · ${s.name}` : cols[0].show(s)}
+          <span className="ftRow__sub">
+            {flat ? `${s.ticker}${s.base ? ` · ${s.base}` : ''}` : nested ? s.base ?? '' : `${s.issuer}${s.base ? ` · ${s.base}` : ''}`}
+          </span>
         </span>
         {cols.slice(1).map((c) => (
           <span className="ftRow__cell is-num" key={c.id}>
