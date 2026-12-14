@@ -4,7 +4,7 @@ import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
 import { kwota, procent, serieW, w } from '../data/corpMath';
 import type { Currency } from '../data/currencies';
 import { Pills } from './ui';
-import { ChevronDown, X } from '../icons/Feather';
+import { ChevronDown, Download, X } from '../icons/Feather';
 
 /* Nr 10: „Pełna tabela” struktury obligacji na calym ekranie. Na karcie
    zostaje skrot (emitent albo seria, szesc kolumn); tutaj kazda seria ma
@@ -177,6 +177,31 @@ export function CorpFullTableV10({
     );
   };
 
+  /* Eksport widocznej tabeli do XML (arkusz SpreadsheetML — otwiera sie w Excelu). */
+  const eksport = () => {
+    const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const wiersz = (cells: string[]) =>
+      `<Row>${cells.map((c) => `<Cell><Data ss:Type="String">${esc(c)}</Data></Cell>`).join('')}</Row>`;
+    const naglowek = [grouping === 'Emitenci' ? 'Emitent' : 'Seria', 'Kod', 'Waluta', ...cols.slice(1).map((c) => c.label)];
+    const dane =
+      grouping === 'Serie'
+        ? sorted(serie).map((x) => [`${x.issuer} · ${x.name}`, x.ticker, x.cur, ...cols.slice(1).map((c) => c.show(x))])
+        : issuers.map((g) => {
+            const a = agg(g.list);
+            return [g.name, '', '', a.count, a.coupon, a.rate, a.next, a.maturity, a.nominal, a.value, a.interest, a.share];
+          });
+    const xml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+      `<Worksheet ss:Name="Struktura portfela"><Table>${[naglowek, ...dane].map(wiersz).join('')}</Table></Worksheet></Workbook>`;
+    const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `struktura-portfela-${grouping.toLowerCase()}.xml`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return createPortal(
     <div className="ft" role="dialog" aria-modal="true" aria-labelledby="ftTitle">
       <header className="ft__head">
@@ -191,6 +216,12 @@ export function CorpFullTableV10({
         <div className="ft__actions">
           {scope}
           <Pills items={flat ? ['Serie', 'Emitenci'] : ['Emitenci', 'Serie']} value={grouping} onChange={setGrouping} />
+          {flat && (
+            <button type="button" className="btn" onClick={eksport}>
+              <Download size={14} />
+              Eksport XML
+            </button>
+          )}
           <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={onClose} ref={closeRef}>
             <X size={18} />
           </button>
