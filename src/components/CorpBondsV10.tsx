@@ -509,7 +509,7 @@ function Structure({
     const tabela = (
         <div className="seriesTable">
           <div className="seriesRow seriesRow--head">
-            {['Seria', biezace ? 'Rentowność' : 'Oprocentowanie', 'Wykup', biezace ? 'Wartość bieżąca' : 'Wartość'].map((c, k) => (
+            {['Seria', biezace ? 'Rentowność' : 'Oprocentowanie', 'Wykup', biezace ? 'Wartość bieżąca' : nominalne ? 'Wartość nominalna' : 'Wartość'].map((c, k) => (
               <span key={c} className={`table__th ${k > 0 ? 'is-right' : ''}`}>
                 {c}
               </span>
