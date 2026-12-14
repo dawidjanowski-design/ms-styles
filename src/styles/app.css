@@ -3360,7 +3360,7 @@ select.field__control {
 /* Pelna tabela od krawedzi do krawedzi: bez bocznych marginesow, karta bez
    zaokraglen, szeroka tabela przewija sie w poziomie. */
 .ft__body { padding: 0; overflow: auto; }
-.ft__body .ft__shell { min-width: max-content; width: 100%; border-radius: 0; box-shadow: none; }
+.ft__body .ft__shell { min-width: max-content; width: 100%; padding: 0; border-radius: 0; box-shadow: none; }
 .ft__body .ft__shell .corpShell__inner { border-radius: 0; }
 .ft__body .ftRow--head { top: 0; border-radius: 0; }
 .ft__body .ftRow { padding-left: 40px; padding-right: 40px; }
