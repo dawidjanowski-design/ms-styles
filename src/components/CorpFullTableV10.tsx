@@ -26,8 +26,8 @@ const dataKey = (d: string) => d.split('.').reverse().join('');
 const SZER: Record<string, string> = {
   name: 'minmax(220px, 1fr)',
   count: '64px',
-  coupon: '120px',
   base: '170px',
+  coupon: '120px',
   rate: '96px',
   next: '108px',
   maturity: '96px',
@@ -109,8 +109,8 @@ export function CorpFullTableV10({
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
       { id: 'count', label: 'Liczba', num: true, get: (s) => s.count, show: (s) => String(s.count) },
+      { id: 'base', label: 'Rodzaj oprocentowania', num: true, get: (s) => s.base ?? '', show: (s) => s.base ?? 'Stałe' },
       { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon) },
-      { id: 'base', label: 'Rodzaj oprocentowania', get: (s) => s.base ?? '', show: (s) => s.base ?? 'Stałe' },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
