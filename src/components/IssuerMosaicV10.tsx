@@ -18,9 +18,9 @@ const H = 1;
 /* Szerokosc mozaiki w px (karta na pelna szerokosc) — z niej i z wysokosci
    proporcje ukladu, zeby kafelki wychodzily bliskie kwadratom. */
 const SZEROKOSC = 1224;
-/* Wysokosc rosnie z liczba emitentow: jeden — niski pasek, do 10 — 360 px,
-   dalej +20 px na kazdego, zeby najmniejsze kafelki mialy miejsce na nazwe. */
-export const wysokosc = (n: number) => (n <= 1 ? 104 : n <= 3 ? 220 : n <= 10 ? 360 : 360 + (n - 10) * 20);
+/* Wysokosc rosnie z liczba emitentow: jeden — niski pasek, do 10 — 220 px,
+   dalej +12 px na kazdego, zeby najmniejsze kafelki mialy miejsce na nazwe. */
+export const wysokosc = (n: number) => (n <= 1 ? 72 : n <= 3 ? 140 : n <= 10 ? 220 : 220 + (n - 10) * 12);
 
 function najgorszy(pas: number[], bok: number) {
   const s = pas.reduce((a, v) => a + v, 0);
