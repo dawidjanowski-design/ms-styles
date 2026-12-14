@@ -535,7 +535,7 @@ function Structure({
                   {/* Emitent i seria na gorze, kod gieldowy pod spodem. */}
                   <span className="seriesRow__name">{d ? (seriesOnly ? d.issuer : `${d.issuer} · ${d.name}`) : r.title}</span>
                   <span className="seriesRow__sub">
-                    {d ? d.ticker : r.sub} · {r.count} szt.
+                    {d ? d.ticker : r.sub} · {r.count} szt.{d ? ` · ${d.cur}` : ''}
                   </span>
                 </span>
                 <span className="seriesRow__cell">
