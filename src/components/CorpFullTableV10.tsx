@@ -26,7 +26,8 @@ const dataKey = (d: string) => d.split('.').reverse().join('');
 const SZER: Record<string, string> = {
   name: 'minmax(220px, 1fr)',
   count: '64px',
-  coupon: '200px',
+  coupon: '120px',
+  base: '170px',
   rate: '96px',
   next: '108px',
   maturity: '96px',
@@ -108,7 +109,8 @@ export function CorpFullTableV10({
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
       { id: 'count', label: 'Liczba', num: true, get: (s) => s.count, show: (s) => String(s.count) },
-      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => `${flat && s.base ? `${s.base} · ` : ''}${procent(s.coupon)}` },
+      { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon) },
+      { id: 'base', label: 'Rodzaj oprocentowania', get: (s) => s.base ?? '', show: (s) => s.base ?? 'Stałe' },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
@@ -167,6 +169,7 @@ export function CorpFullTableV10({
     maturity: najblizsza(list, (s) => s.maturity),
     nominal: kwota(sumOf(list, 'nominal'), currency),
     unit: '—',
+    base: '',
     price: sumOf(list, 'nominal') ? procent((sumOf(list, 'value') / sumOf(list, 'nominal')) * 100) : '—',
     value: kwota(sumOf(list, 'value'), currency),
     interest: kwota(sumOf(list, 'interest12m'), currency),
@@ -206,7 +209,7 @@ export function CorpFullTableV10({
           </span>
         </span>
         {widoczne.slice(1).map((c) => (
-          <span className="ftRow__cell is-num" key={c.id}>
+          <span className={`ftRow__cell ${c.num ? 'is-num' : ''}`} key={c.id}>
             {c.show(s)}
           </span>
         ))}
@@ -229,8 +232,8 @@ export function CorpFullTableV10({
           {title}
           <span className="ftRow__sub">{sub}</span>
         </span>
-        {widoczne.slice(1).map((c) => a[c.id as keyof typeof a]).map((v, i) => (
-          <span className="ftRow__cell is-num" key={i}>
+        {widoczne.slice(1).map((c) => [c, a[c.id as keyof typeof a]] as const).map(([c, v]) => (
+          <span className={`ftRow__cell ${c.num ? 'is-num' : ''}`} key={c.id}>
             {v}
           </span>
         ))}
