@@ -3332,5 +3332,7 @@ select.field__control {
 .strV13 .seriesRow:last-child { border-bottom: 0; padding-bottom: 14px; }
 .strV13 .seriesRow--head { padding-top: 16px; padding-bottom: 10px; }
 .ftGroup--flat .ftRow--group { font-weight: inherit; }
-.strV13__foot { justify-content: flex-start; gap: 24px; }
+.strV13__foot { display: grid; grid-template-columns: minmax(0, 1fr) 240px 110px 160px 14px; gap: 16px; align-items: center; padding-left: 20px; padding-right: 20px; }
+.strV13__sum { text-align: right; white-space: nowrap; }
+.strV13__sum--value { grid-column: 3 / 5; }
 .strV13__foot strong { font-weight: 500; color: var(--ink); margin-left: 4px; }

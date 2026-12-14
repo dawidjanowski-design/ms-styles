@@ -577,12 +577,12 @@ function Structure({
           <div className="corpCard corpShell strV13">
             <div className="corpShell__inner">{tabela}</div>
             <div className="corpShell__foot">
-              <div className="corpSection__foot corpShell__row strV13__foot">
+              <div className="corpShell__row strV13__foot">
                 <span className="corpNote">{odmiana(lista.length, ['seria', 'serie', 'serii'])}</span>
-                <span className="corpNote">
+                <span className="corpNote strV13__sum">
                   Śr. oprocentowanie <strong>{procent(kupon(wszystkie))}</strong>
                 </span>
-                <span className="corpNote">
+                <span className="corpNote strV13__sum strV13__sum--value">
                   Suma wartości <strong>{kwota(sumaW(wszystkie), currency)}</strong>
                 </span>
               </div>
