@@ -36,7 +36,7 @@ const SZER: Record<string, string> = {
   unit: '150px',
   price: '84px',
   value: '150px',
-  interest: '132px',
+  interest: '160px',
   share: '72px',
 };
 
@@ -106,6 +106,8 @@ export function CorpFullTableV10({
   const serie = serieW(currency);
   const total = serie.reduce((a, s) => a + w(s, 'value', currency), 0);
 
+  const kupon = (s: Serie) => (w(s, 'nominal', currency) * s.coupon) / 400;
+
   const cols: Col[] = useMemo(
     () => [
       { id: 'name', label: 'Seria', get: (s) => s.ticker, show: (s) => `${s.ticker} · ${s.name}` },
@@ -114,6 +116,8 @@ export function CorpFullTableV10({
       { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon), sub: (s) => s.base ?? 'Stałe' },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
+      /* Kwota najblizszej wyplaty: kupon kwartalny od wartosci nominalnej (oprocentowanie / 4). */
+      { id: 'interest', label: 'Wartość najbl. odsetek', num: true, get: (s) => kupon(s), show: (s) => kwotaDokl(kupon(s)) + ` ${jednostka(currency)}` },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
       { id: 'nominal', label: 'Wartość nominalna', num: true, get: (s) => w(s, 'nominal', currency), show: (s) => kwota(w(s, 'nominal', currency), currency) },
       /* Nominal jednej obligacji: wartosc nominalna / liczba sztuk. */
@@ -121,7 +125,6 @@ export function CorpFullTableV10({
       /* Kurs w % nominalu: wartosc biezaca / wartosc nominalna. */
       { id: 'price', label: 'Kurs', num: true, get: (s) => w(s, 'value', currency) / w(s, 'nominal', currency), show: (s) => procent((w(s, 'value', currency) / w(s, 'nominal', currency)) * 100) },
       { id: 'value', label: 'Wartość bieżąca', num: true, get: (s) => w(s, 'value', currency), show: (s) => kwota(w(s, 'value', currency), currency) },
-      { id: 'interest', label: 'Odsetki 12M', num: true, get: (s) => w(s, 'interest12m', currency), show: (s) => kwota(w(s, 'interest12m', currency), currency) },
       { id: 'share', label: 'Udział', num: true, get: (s) => w(s, 'value', currency), show: (s) => (total ? procent((w(s, 'value', currency) / total) * 100) : '—') },
     ],
     [currency, total, flat]
@@ -172,7 +175,7 @@ export function CorpFullTableV10({
     unit: '—',
     price: sumOf(list, 'nominal') ? procent((sumOf(list, 'value') / sumOf(list, 'nominal')) * 100) : '—',
     value: kwota(sumOf(list, 'value'), currency),
-    interest: kwota(sumOf(list, 'interest12m'), currency),
+    interest: `${kwotaDokl(list.reduce((a, s) => a + kupon(s), 0))} ${jednostka(currency)}`,
     share: total ? procent((sumOf(list, 'value') / total) * 100) : '—',
   });
 
