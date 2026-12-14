@@ -63,6 +63,10 @@ export function CorpFullTableV10({
   /* Nr 12/13: kolumny wlaczane i wylaczane z menu ustawien. */
   const [ukryte, setUkryte] = useState<string[]>([]);
   const [kolMenu, setKolMenu] = useState(false);
+  /* Kolejnosc kolumn — naglowki przeciaga sie mysza (pierwsza stoi w miejscu). */
+  const [kolejnosc, setKolejnosc] = useState<string[]>([]);
+  const [ciagniety, setCiagniety] = useState<string | null>(null);
+  const [nad, setNad] = useState<string | null>(null);
   const kolRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!kolMenu) return;
@@ -115,7 +119,18 @@ export function CorpFullTableV10({
   );
 
   if (!open) return null;
-  const widoczne = cols.filter((c) => !ukryte.includes(c.id));
+  const poz = (id: string) => {
+    const i = kolejnosc.indexOf(id);
+    return i < 0 ? cols.findIndex((c) => c.id === id) : i;
+  };
+  const uporzadkowane = [cols[0], ...cols.slice(1).sort((a, b) => poz(a.id) - poz(b.id))];
+  const widoczne = uporzadkowane.filter((c) => !ukryte.includes(c.id));
+  const upusc = (cel: string) => {
+    if (!ciagniety || ciagniety === cel) return;
+    const ids = uporzadkowane.slice(1).map((c) => c.id).filter((x) => x !== ciagniety);
+    ids.splice(ids.indexOf(cel), 0, ciagniety);
+    setKolejnosc(ids);
+  };
   const siatka = widoczne.map((c) => SZER[c.id]).join(' ');
 
   const col = cols.find((c) => c.id === sort.col) ?? cols[0];
@@ -290,7 +305,7 @@ export function CorpFullTableV10({
               </button>
               {kolMenu && (
                 <div className="acctFilter__menu ftExport__menu ftCols__menu" role="group" aria-label="Widoczne kolumny">
-                  {cols.slice(1).map((c) => {
+                  {uporzadkowane.slice(1).map((c) => {
                     const on = !ukryte.includes(c.id);
                     return (
                       <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
@@ -346,8 +361,31 @@ export function CorpFullTableV10({
                   <button
                     type="button"
                     key={c.id}
-                    className={`ftRow__th ${c.num ? 'is-num' : ''} ${sort.col === c.id ? 'is-active' : ''}`}
+                    className={`ftRow__th ${c.num ? 'is-num' : ''} ${sort.col === c.id ? 'is-active' : ''} ${
+                      ciagniety === c.id ? 'is-dragging' : ''
+                    } ${nad === c.id && ciagniety && ciagniety !== c.id ? 'is-dropTarget' : ''}`}
                     onClick={() => sortuj(c.id)}
+                    draggable={flat && c.id !== 'name'}
+                    onDragStart={(e) => {
+                      setCiagniety(c.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    onDragOver={(e) => {
+                      if (!ciagniety || c.id === 'name') return;
+                      e.preventDefault();
+                      setNad(c.id);
+                    }}
+                    onDragLeave={() => setNad((n) => (n === c.id ? null : n))}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      upusc(c.id);
+                      setCiagniety(null);
+                      setNad(null);
+                    }}
+                    onDragEnd={() => {
+                      setCiagniety(null);
+                      setNad(null);
+                    }}
                     aria-sort={sort.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                   >
                     {c.id === 'name' && grouping === 'Emitenci' ? (flat ? 'Emitent' : 'Emitent / seria') : c.label}
