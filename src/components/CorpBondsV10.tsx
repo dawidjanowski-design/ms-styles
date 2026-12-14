@@ -343,6 +343,11 @@ function Structure({
   const [sort, setSort] = useState<Sort>({ col: 'share', dir: -1 });
   /* Kolumna wartosci ma dwie metryki — biezaca i nominalna. */
   const [metric, setMetric] = useState<'value' | 'nominal'>('value');
+  /* Nr 13: przelacznik nad tabela — nominalnie (kupon, nominal) albo
+     biezaco (rentownosc, wartosc biezaca). Zmienia tylko dwie kolumny. */
+  const [wycena, setWycena] = useState('Nominalne');
+  const biezace = seriesOnly && wycena === 'Bieżące';
+  const nominalne = seriesOnly && !biezace;
   const [menu, setMenu] = useState(false);
   /* „Pełna tabela” — wszystkie kolumny serii na calym ekranie. */
   const [full, setFull] = useState(false);
@@ -504,7 +509,7 @@ function Structure({
     const tabela = (
         <div className="seriesTable">
           <div className="seriesRow seriesRow--head">
-            {['Seria', 'Oprocentowanie', 'Wykup', 'Wartość'].map((c, k) => (
+            {['Seria', biezace ? 'Rentowność' : 'Oprocentowanie', 'Wykup', biezace ? 'Wartość bieżąca' : 'Wartość'].map((c, k) => (
               <span key={c} className={`table__th ${k > 0 ? 'is-right' : ''}`}>
                 {c}
               </span>
@@ -529,12 +534,14 @@ function Structure({
                   </span>
                 </span>
                 <span className="seriesRow__cell">
-                  {d?.base ? `${d.base} · ` : ''}
-                  {d ? procent(d.coupon) : ''}
+                  {biezace ? (d ? procent(d.rate) : '') : <>{d?.base ? `${d.base} · ` : ''}{d ? procent(d.coupon) : ''}</>}
                 </span>
                 <span className="seriesRow__cell">{r.maturity}</span>
                 <span className="seriesRow__value">
-                  {r.curValue ? `≈ ${kwota(r.value, currency)}` : kwota(r.value, currency)}
+                  {(() => {
+                    const v = nominalne && d ? w(d, 'nominal', currency) : r.value;
+                    return r.curValue ? `≈ ${kwota(v, currency)}` : kwota(v, currency);
+                  })()}
                 </span>
                 <span className="seriesRow__chev" aria-hidden="true">
                   {link ? '›' : ''}
@@ -548,10 +555,11 @@ function Structure({
        kod i sztuki; w skorupie i z przyciskami nad sekcja. */
     if (seriesOnly) {
       const wszystkie = serieW(currency);
-      const sumaW = (l: typeof wszystkie) => l.reduce((a, x) => a + w(x, 'value', currency), 0);
+      const sumaW = (l: typeof wszystkie, pole: 'value' | 'nominal' = 'value') =>
+        l.reduce((a, x) => a + w(x, pole, currency), 0);
       const kupon = (l: typeof wszystkie) => {
         const v = sumaW(l);
-        return v ? l.reduce((a, x) => a + x.coupon * w(x, 'value', currency), 0) / v : 0;
+        return v ? l.reduce((a, x) => a + (biezace ? x.rate : x.coupon) * w(x, 'value', currency), 0) / v : 0;
       };
       return (
         <section className="corpSection">
@@ -568,6 +576,7 @@ function Structure({
               <h2 className="sectionTitle">Struktura portfela</h2>
             </div>
             <div className="corpSection__actions">
+              <Pills items={['Nominalne', 'Bieżące']} value={wycena} onChange={setWycena} />
               <button type="button" className="btn" onClick={() => setFull(true)}>
                 <Maximize2 size={14} />
                 Pełna tabela
@@ -583,7 +592,7 @@ function Structure({
                   Średnio <strong>{procent(kupon(wszystkie))}</strong>
                 </span>
                 <span className="corpNote strV13__sum strV13__sum--value">
-                  Suma <strong>{kwota(sumaW(wszystkie), currency)}</strong>
+                  Suma <strong>{kwota(sumaW(wszystkie, biezace ? 'value' : 'nominal'), currency)}</strong>
                 </span>
               </div>
             </div>
