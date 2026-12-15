@@ -3597,3 +3597,9 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .ofTabs + .corpSection, .ofTabs + .otSection { margin-top: 0; }
 /* pas sesji bez przerw: w naglowku od gory do dolu wiersza (z jego linia) */
 .otTh.is-sess::before { top: -2px; bottom: -3px; }
+/* Oferta: zakladki jako drugi pasek pod naglowkiem — biale tlo jak naglowek,
+   wyrownane do jego krawedzi, linia na dole oddziela od tresci. */
+.subNav { background: var(--header-bg); padding: 0 var(--header-px); box-shadow: inset 0 1px 0 var(--divider), 0 1px 0 var(--divider); }
+.subNav .ofTabs { margin: 0; box-shadow: none; gap: 8px; }
+.subNav .ofTabs__tab { padding: 14px 12px; }
+.subNav .ofTabs__tab:first-child { margin-left: -12px; }

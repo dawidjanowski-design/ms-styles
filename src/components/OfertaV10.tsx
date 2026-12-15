@@ -52,30 +52,28 @@ export function OfertaV10({
   }
 
   return (
+    <>
+      {/* Zakladki oferty jako drugi pasek pod nawigacja — biale tlo jak naglowek. */}
+      <div className="subNav">
+            <nav className="subNav__tabs ofTabs" role="tablist" aria-label="Rodzaj oferty">
+              {OFERTA_TABS.map((t) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  key={t.id}
+                  className={`ofTabs__tab ${tab === t.id ? 'is-on' : ''}`}
+                  onClick={() => setTab(t.id)}
+                >
+                  {t.label}
+                  <span className="ofTabs__count">{t.count}</span>
+                </button>
+              ))}
+            </nav>
+      </div>
     <div className="screenOuter">
       <div className="screen">
         <div className="content content--airy">
-          <div className="corpHead">
-            <div className="corpHead__text">
-              <h1 className="corpHead__title">Oferta</h1>
-            </div>
-          </div>
-
-          <nav className="ofTabs" role="tablist" aria-label="Rodzaj oferty">
-            {OFERTA_TABS.map((t) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                key={t.id}
-                className={`ofTabs__tab ${tab === t.id ? 'is-on' : ''}`}
-                onClick={() => setTab(t.id)}
-              >
-                {t.label}
-                <span className="ofTabs__count">{t.count}</span>
-              </button>
-            ))}
-          </nav>
 
           {tab === 'prywatne' && (
             <section className="corpSection">
@@ -197,6 +195,7 @@ export function OfertaV10({
         />
       )}
     </div>
+    </>
   );
 }
 
