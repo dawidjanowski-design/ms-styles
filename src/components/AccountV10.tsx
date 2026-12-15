@@ -48,8 +48,11 @@ export function AccountV10({
   onOpenIssuer,
   onOpenSeries,
   onCash,
+  onOferta,
 }: {
   id: string;
+  /** „Zobacz ofertę” na swiezo otwartym rachunku */
+  onOferta?: () => void;
   /** ekran wplaty / wyplaty z tym rachunkiem wybranym na starcie */
   onCash?: (mode: 'wplata' | 'wyplata') => void;
   onBack: () => void;
@@ -73,6 +76,7 @@ export function AccountV10({
 
   if (!a) return null;
 
+  const emerytalny = a.type === 'ike' || a.type === 'ikze';
   const emitenci = a.groups.find((g) => g.asset === 'corp')?.positions.length ?? 0;
   const fundusze = a.groups
     .filter((g) => g.asset === 'fiz' || g.asset === 'fio')
@@ -118,12 +122,21 @@ export function AccountV10({
                 <button type="button" className="btn btn--primary" onClick={() => onCash?.('wplata')}>
                   Wpłać
                 </button>
-                <button type="button" className="btn" onClick={() => onCash?.('wyplata')}>
-                  Wypłać
-                </button>
-                <button type="button" className="btn btn--ghost">
-                  Przenieś
-                </button>
+                {emerytalny ? (
+                  /* Z IKE/IKZE nie ma zwyklej wyplaty — tylko transfer do innej instytucji. */
+                  <button type="button" className="btn">
+                    Wypłata transferowa
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className="btn" onClick={() => onCash?.('wyplata')}>
+                      Wypłać
+                    </button>
+                    <button type="button" className="btn btn--ghost">
+                      Przenieś
+                    </button>
+                  </>
+                )}
               </div>
             </div>
             <div className="acctCashGrid">
@@ -133,6 +146,54 @@ export function AccountV10({
             </div>
           </section>
 
+          {emerytalny && (
+            <p className="ofNote acctRetNote">
+              <strong>Z {a.name} nie wypłacisz środków tak jak z rachunku maklerskiego.</strong> Zwykła wypłata przed
+              {a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej dla całego rachunku. Dlatego zamiast
+              „Wypłać” jest tu „Wypłata transferowa” — przeniesienie środków do innej instytucji prowadzącej {a.name}, które
+              ulgi nie przerywa. Pełną wypłatę złożysz u opiekuna.
+            </p>
+          )}
+
+          {a.limit && (
+            <section className="corpSection">
+              <div className="acctCard acctLimit">
+                <div className="acctLimit__top">
+                  <span className="acctLimit__text">
+                    <span className="acctLimit__title">{a.limit.title}</span>
+                    <span className="acctLimit__sub">{a.limit.sub}</span>
+                  </span>
+                  <span className="acctLimit__text is-right">
+                    <span className="acctLimit__value">{a.limit.value}</span>
+                    <span className="acctLimit__sub">{a.limit.left}</span>
+                  </span>
+                </div>
+                <span className="acctLimit__bar" role="progressbar" aria-valuenow={Math.round(a.limit.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: `${Math.min(100, a.limit.progress * 100)}%` }} />
+                </span>
+              </div>
+            </section>
+          )}
+
+          {a.opened && (
+            <section className="corpSection">
+              <div className="acctCard acctOpened">
+                <h2 className="acctOpened__title">{a.opened.title}</h2>
+                <p className="acctOpened__text">{a.opened.text}</p>
+                <div className="acctOpened__actions">
+                  {/* grafitowy „Wpłać” jest juz przy gotowce — tu zwykly przycisk */}
+                  <button type="button" className="btn" onClick={() => onCash?.('wplata')}>
+                    Wpłać
+                  </button>
+                  <button type="button" className="btn" onClick={onOferta}>
+                    Zobacz ofertę
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {a.groups.length > 0 && (
           <section className="corpSection">
             <div className="corpSection__head">
               <h2 className="sectionTitle">Aktywa na rachunku</h2>
@@ -186,7 +247,9 @@ export function AccountV10({
               </div>
             </div>
           </section>
+          )}
 
+          {a.transactions.length > 0 && (
           <section className="corpSection">
             <div className="corpSection__head">
               <h2 className="sectionTitle">Transakcje</h2>
@@ -247,6 +310,7 @@ export function AccountV10({
               </div>
             </div>
           </section>
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { CashFlowV10, type CashMode } from './components/CashFlowV10';
 import { OfertaV10 } from './components/OfertaV10';
+import { IkzeV10 } from './components/IkzeV10';
+import { ikze } from './data/accountV10';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
@@ -192,9 +194,21 @@ export default function App() {
         />
       )}
       {/* Nr 10: karta rachunku z wireframe'u 1130:27. */}
-      {screen.name === 'account' && styleId === '10' && (
+      {/* IKZE, ktorego klient nie ma (P06) — po otwarciu zwykla karta rachunku (P06b). */}
+      {screen.name === 'account' && styleId === '10' && screen.id === 'ikze' && !ikze.otwarte() && (
+        <IkzeV10
+          onBack={() => setScreen({ name: 'portfel' })}
+          onOpen={() => {
+            ikze.otworz();
+            setScreen({ name: 'account', id: 'ikze' });
+          }}
+        />
+      )}
+      {screen.name === 'account' && styleId === '10' && (screen.id !== 'ikze' || ikze.otwarte()) && (
         <AccountV10
+          key={screen.id}
           id={screen.id}
+          onOferta={() => setScreen({ name: 'oferta' })}
           onCash={(mode) => setScreen({ name: 'cash', mode, account: screen.id })}
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}

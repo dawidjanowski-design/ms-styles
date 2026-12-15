@@ -46,6 +46,12 @@ export type AccountTx = {
 export type V10AccountDetail = {
   id: string;
   name: string;
+  /** maklerski — Wpłać/Wypłać/Przenieś; ike/ikze — Wpłać i wypłata transferowa, limit wpłat */
+  type?: 'maklerski' | 'ike' | 'ikze';
+  /** roczny limit wplat (rachunki emerytalne) */
+  limit?: { title: string; sub: string; value: string; left: string; progress: number };
+  /** swiezo otwarty rachunek — karta zamiast aktywow i transakcji */
+  opened?: { title: string; text: string };
   kind: string;
   number: string;
   amount: string;
@@ -153,6 +159,107 @@ export const V10_ACCOUNT_DETAIL: Record<string, V10AccountDetail> = {
       { date: '02.04.2026', type: 'Zakup obligacji', instrument: 'Victoria Dom, seria B2', amount: '−280 200,00 PLN', status: 'Rozliczone', kind: 'operacja' },
     ],
   },
+  /* IKE — wireframe P05 (1135:201). Sumy jak na karcie IKE w Portfelu nr 10:
+     obligacje 340 000, FIO 120 000, wolna gotowka 46 237 — razem 506 237 PLN. */
+  ike: {
+    id: 'ike',
+    name: 'IKE',
+    type: 'ike',
+    kind: 'Rachunek emerytalny',
+    number: '00-00-007431',
+    amount: '506 237',
+    decimals: ',00 PLN',
+    limit: {
+      title: 'Limit wpłat w 2026',
+      sub: 'Roczny limit dla IKE. Po przekroczeniu dalsze wpłaty nie są możliwe.',
+      value: '30 000,00 PLN z 40 000,00 PLN',
+      left: 'pozostało 10 000,00 PLN',
+      progress: 0.75,
+    },
+    cash: [
+      {
+        label: 'Wolna gotówka',
+        amount: '46 237',
+        decimals: ',00 PLN',
+        currencies: [
+          { cur: 'PLN', amount: '46 237,00' },
+          { cur: 'EUR', amount: '—' },
+          { cur: 'USD', amount: '—' },
+        ],
+        note: 'Dostępne na zlecenia GPW · 46 237,00 PLN',
+      },
+    ],
+    groups: [
+      {
+        asset: 'corp',
+        name: 'Obligacje korporacyjne',
+        total: '340 000,00 PLN',
+        positions: [
+          { name: 'Nordvik Development', sub: '1 seria · B', value: '200 000,00 PLN' },
+          { name: 'Victoria Dom', sub: '1 seria · B2', value: '140 000,00 PLN', link: { kind: 'series', id: 'vid0928' } },
+        ],
+      },
+      {
+        asset: 'fio',
+        name: 'Fundusze Inwestycyjne Otwarte',
+        total: '120 000,00 PLN',
+        positions: [{ name: 'Skarbiec Value (Skarbiec FIO)', sub: '800 jednostek', value: '120 000,00 PLN' }],
+      },
+    ],
+    transactions: [
+      { date: '30.09.2026', type: 'Wypłata odsetek', instrument: 'Nordvik Development, seria B', amount: '+2 710,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
+      { date: '01.07.2026', type: 'Nabycie jednostek', instrument: 'Skarbiec Value (Skarbiec FIO)', amount: '−30 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
+      { date: '31.03.2026', type: 'Zakończenie inwestycji', instrument: 'VEHIS, seria E', amount: '+4 200,00 PLN', inflow: true, status: 'Zakończona', kind: 'operacja', closes: true },
+    ],
+  },
+  /* IKZE po otwarciu — wireframe P06b (1137:654): pierwsza wplata 10 000 PLN
+     poszla na zapis, obligacje dojda do aktywow po rozliczeniu. */
+  ikze: {
+    id: 'ikze',
+    name: 'IKZE',
+    type: 'ikze',
+    kind: 'Rachunek emerytalny',
+    number: '00-00-007433',
+    amount: '10 000',
+    decimals: ',00 PLN',
+    limit: {
+      title: 'Limit wpłat w 2026',
+      sub: 'Roczny limit dla IKZE. Wpłaty odliczysz od podstawy opodatkowania w rocznym PIT.',
+      value: '10 000,00 PLN z 12 200,00 PLN',
+      left: 'pozostało 2 200,00 PLN',
+      progress: 10000 / 12200,
+    },
+    opened: {
+      title: 'Rachunek otwarty 17.11.2026',
+      text: 'Pierwsze zlecenie jest w rozliczeniu — obligacje pojawią się w aktywach 19.11.2026. Do limitu na ten rok zostało Ci 2 200,00 PLN.',
+    },
+    cash: [
+      {
+        label: 'Wolna gotówka',
+        amount: '0',
+        decimals: ',00 PLN',
+        currencies: [
+          { cur: 'PLN', amount: '0,00' },
+          { cur: 'EUR', amount: '—' },
+          { cur: 'USD', amount: '—' },
+        ],
+        note: 'Limit wpłat 2026 · pozostało 2 200,00 PLN',
+      },
+    ],
+    groups: [],
+    transactions: [],
+  },
 };
 
 export const V10_TX_TABS = ['Wszystkie', 'Operacje', 'Przepływy', 'Zamknięte pozycje'] as const;
+
+/* IKZE w prototypie: Dawid go nie ma (wireframe P06), po „Otwórz rachunek IKZE”
+   ekran przechodzi w stan po otwarciu (P06b). Stan trzymany do przeladowania
+   strony, zeby Portfel tez pokazal nowy rachunek. */
+let ikzeOtwarte = false;
+export const ikze = {
+  otwarte: () => ikzeOtwarte,
+  otworz: () => {
+    ikzeOtwarte = true;
+  },
+};

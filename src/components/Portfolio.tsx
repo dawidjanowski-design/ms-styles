@@ -1,4 +1,4 @@
-import { V10_ACCOUNT_DETAIL } from '../data/accountV10';
+import { V10_ACCOUNT_DETAIL, ikze } from '../data/accountV10';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ASSETS,
@@ -587,9 +587,9 @@ function V10AccountCard({
    ktorego jeszcze nie ma, ma stac tam, gdzie by ten rachunek stanal.
    „Dodaj" i „Otworz" zostaja rozne: kolejny rachunek maklerski mozna miec,
    IKZE albo sie ma, albo nie. */
-function V10AddTile({ title, sub }: { title: string; sub: string }) {
+function V10AddTile({ title, sub, onClick }: { title: string; sub: string; onClick?: () => void }) {
   return (
-    <button type="button" className="v10Add">
+    <button type="button" className="v10Add" onClick={onClick}>
       <span className="v10Add__plus">
         <Plus size={18} />
       </span>
@@ -598,6 +598,20 @@ function V10AddTile({ title, sub }: { title: string; sub: string }) {
     </button>
   );
 }
+
+/* Karta IKZE po otwarciu (wireframe P06b): pierwsza wplata w rozliczeniu. */
+const IKZE_KARTA = {
+  id: 'ikze',
+  name: 'IKZE',
+  number: '00-00-007433',
+  amount: '10 000',
+  decimals: ',00 PLN',
+  limit: { label: 'Limit wpłat 2026', value: '10 000,00 PLN z 12 200,00 PLN', left: 'pozostało 2 200,00 PLN', progress: 10000 / 12200 },
+  positions: [
+    { asset: 'corp', label: 'Obligacje korporacyjne · w rozliczeniu', value: '10 000,00 PLN' },
+    { asset: 'cash', label: 'Wolna gotówka', value: '0,00 PLN' },
+  ],
+};
 
 function AccountsV10({
   styleId,
@@ -615,10 +629,19 @@ function AccountsV10({
   linkAll?: boolean;
   onOpenPosition?: (asset: string) => void;
 }) {
+  /* IKZE otwarte w prototypie (ekran P06) dochodzi do rachunkow emerytalnych
+     w miejsce kafelka „Otwórz rachunek IKZE”. */
+  const zIkze = ikze.otwarte()
+    ? groups.map((g) =>
+        g.id === 'emerytalne' && !g.accounts.some((a) => a.id === 'ikze')
+          ? { ...g, add: undefined, accounts: [...g.accounts, IKZE_KARTA] }
+          : g
+      )
+    : groups;
   /* Nr 12: bez sekcji — wszystkie rachunki w jednej siatce po dwa w rzedzie. */
   const lista = oneAdd
-    ? [{ ...groups[0], id: 'all', title: '', sub: '', add: undefined, accounts: groups.flatMap((g) => g.accounts) }]
-    : groups;
+    ? [{ ...zIkze[0], id: 'all', title: '', sub: '', add: undefined, accounts: zIkze.flatMap((g) => g.accounts) }]
+    : zIkze;
   return (
     <div className="v10Groups">
       {lista.map((g) => (
@@ -649,13 +672,20 @@ function AccountsV10({
                 }
               />
             ))}
-            {g.add && !oneAdd && <V10AddTile title={g.add.title} sub={g.add.sub} />}
+            {g.add && !oneAdd && (
+              <V10AddTile
+                title={g.add.title}
+                sub={g.add.sub}
+                onClick={g.id === 'emerytalne' ? () => onOpenAccount('ikze') : undefined}
+              />
+            )}
           </div>
         </section>
       ))}
       {oneAdd && (
         <AddAccountTile
-          has={new Set(groups.flatMap((g) => g.accounts.map((a) => a.id)))}
+          has={new Set(lista.flatMap((g) => g.accounts.map((a) => a.id)))}
+          onPick={(label) => label === 'IKZE' && onOpenAccount('ikze')}
         />
       )}
     </div>
@@ -664,7 +694,7 @@ function AccountsV10({
 
 /* Nr 12: jedna karta na cala szerokosc pod wszystkimi grupami; klik otwiera
    liste typow rachunku. OKI i IKE mozna miec tylko po jednym. */
-function AddAccountTile({ has }: { has: Set<string> }) {
+function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -708,7 +738,10 @@ function AddAccountTile({ has }: { has: Set<string> }) {
               key={o.label}
               className="addAll__item"
               disabled={o.off}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                onPick?.(o.label);
+              }}
             >
               {o.label}
               {o.off && <span className="addAll__note">już masz</span>}
