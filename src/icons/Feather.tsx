@@ -197,3 +197,10 @@ export const Sliders = (p: Props) => (
     <line x1="17" y1="16" x2="23" y2="16" />
   </Svg>
 );
+
+export const ArrowDown = (p: Props) => (
+  <Svg {...p}>
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <polyline points="19 12 12 19 5 12" />
+  </Svg>
+);

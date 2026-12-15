@@ -13,17 +13,17 @@ import { Check, ChevronRight } from '../icons/Feather';
 
 export type CashMode = 'wplata' | 'wyplata';
 
-type Konto = { id: string; name: string; number: string; free: number; limitLeft?: string };
+export type Konto = { id: string; name: string; number: string; free: number; limitLeft?: string };
 
 /* Rachunek bankowy klienta zgloszony w umowie — jedyny cel wyplaty. */
 const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 
-const zl = (v: number) => {
+export const zl = (v: number) => {
   const r = Math.round(Math.abs(v) * 100);
   const int = String(Math.floor(r / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return `${v < 0 ? '−' : ''}${int},${String(r % 100).padStart(2, '0')}`;
 };
-const parseZl = (t: string) => {
+export const parseZl = (t: string) => {
   const v = parseFloat(t.replace(/\s/g, '').replace(',', '.'));
   return Number.isFinite(v) ? v : 0;
 };
@@ -35,7 +35,7 @@ const numerWplat = (nr: string) => {
 
 /* Rachunki, na ktore mozna wplacic / z ktorych mozna wyplacic — bez Asset
    Management (tam gotowka jest czescia strategii). */
-function konta(groups: V10AccountGroup[]): Konto[] {
+export function konta(groups: V10AccountGroup[]): Konto[] {
   return groups
     .filter((g) => g.id !== 'am')
     .flatMap((g) =>
@@ -109,7 +109,7 @@ export function CashFlowV10({
 
 /* ------------------------------ wybor rachunku ------------------------------ */
 
-function Rachunki({
+export function Rachunki({
   lista,
   k,
   wybierz,

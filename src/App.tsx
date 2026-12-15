@@ -1,4 +1,5 @@
 import { CashFlowV10, type CashMode } from './components/CashFlowV10';
+import { OfertaV10 } from './components/OfertaV10';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
@@ -44,7 +45,8 @@ type Screen =
   | { name: 'issuer'; id: string }
   | { name: 'series'; id: string }
   | { name: 'account'; id: string }
-  | { name: 'cash'; mode: CashMode; account?: string };
+  | { name: 'cash'; mode: CashMode; account?: string }
+  | { name: 'oferta' };
 
 const KEY = 'ms-style';
 
@@ -116,13 +118,15 @@ export default function App() {
   return (
     <>
       <AppHeader
-        active={screen.name === 'pulpit' ? 'Pulpit' : 'Portfel'}
+        active={screen.name === 'pulpit' ? 'Pulpit' : screen.name === 'oferta' ? 'Oferta' : 'Portfel'}
         styleId={styleId}
         client={client}
         onClientChange={pickClient}
         onNavigate={(item) => {
           if (item === 'Pulpit') setScreen({ name: 'pulpit' });
           if (item === 'Portfel') setScreen({ name: 'portfel' });
+          /* Nr 12/13: ekran oferty (wireframe'y 647:27). */
+          if (item === 'Oferta' && (picked === '12' || picked === '13')) setScreen({ name: 'oferta' });
         }}
       />
 
@@ -143,6 +147,14 @@ export default function App() {
           onCash={styleId === '10' ? (mode) => setScreen({ name: 'cash', mode }) : undefined}
           client={client}
           variant={picked === '13' ? '12' : picked}
+        />
+      )}
+      {screen.name === 'oferta' && (
+        <OfertaV10
+          key={client}
+          client={client}
+          onOpenPortfolio={() => setScreen({ name: 'portfel' })}
+          onCash={() => setScreen({ name: 'cash', mode: 'wplata' })}
         />
       )}
       {/* Nr 10–13: wplata i wyplata gotowki (wireframe'y 1150:28–1150:505). */}
