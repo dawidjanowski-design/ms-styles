@@ -3434,6 +3434,6 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .cfActions { display: flex; gap: 8px; margin-top: 24px; }
 .cfActions .btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
 .cfDone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 20px 28px; text-align: center; border-bottom: 1px solid var(--divider); }
-.cfDone__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--rate-pos-bg); color: var(--rate-pos); }
+.cfDone__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #e0eae1; color: #046816; }
 .cfDone__title { margin: 8px 0 0; font-size: 20px; font-weight: 500; color: var(--ink); }
 .cfDone__sub { margin: 0; font-size: 14px; color: var(--muted); }
