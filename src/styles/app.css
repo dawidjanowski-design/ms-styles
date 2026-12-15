@@ -3611,3 +3611,7 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otDrawer__extra .otRange input { flex: 1; width: auto; }
 .otDrawer__extra .otRange { display: flex; }
 .otDrawer__foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 24px -26px 0; padding: 16px 26px 26px; background: var(--card-bg); border-top: 1px solid var(--divider); }
+.otBar { align-items: flex-end; margin-bottom: 16px; }
+.otBar__title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.otBar__sub { font-size: 13px; color: var(--muted); }
+.otBar__below { margin: -4px 0 16px; }

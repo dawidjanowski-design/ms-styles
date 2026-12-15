@@ -80,6 +80,7 @@ export function OfertaV10({
               <div className="corpSection__head ofHead">
                 <h2 className="sectionTitle">Oferty prywatne</h2>
                 <p className="ofHead__sub">Propozycje nabycia kierowane imiennie do Ciebie. Nie są publikowane i nie można ich przekazywać dalej.</p>
+                <p className="ofHead__sub">Zaktualizowano 20.11.2026, 09:00</p>
               </div>
               <p className="ofNote ofNote--warn">
                 Propozycja nabycia trafia maksymalnie do 149 osób, dlatego miejsc jest mniej, a czas na odpowiedź krótszy niż przy emisji publicznej.
@@ -98,6 +99,7 @@ export function OfertaV10({
               <div className="corpSection__head ofHead">
                 <h2 className="sectionTitle">Oferty publiczne</h2>
                 <p className="ofHead__sub">Emisje dostępne dla wszystkich klientów, na które możesz zapisać się samodzielnie.</p>
+                <p className="ofHead__sub">Zaktualizowano 20.11.2026, 09:00</p>
               </div>
               <div className="ofGrid ofGrid--3">
                 {OFERTY_PUBLICZNE.map((e) => (

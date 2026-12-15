@@ -41,23 +41,29 @@ function Select({ label }: { label: string }) {
 /* ------------------------------- tabela ogolna ------------------------------- */
 
 function Tabela<T>({
+  tytul,
+  aktualizacja,
   lewa,
+  prawa,
   licznik,
   cols,
   rows,
   rowKey,
   stopka,
-  meta,
   plik,
 }: {
-  /** lewa strona paska nad tabela: przelacznik typu, wyszukiwarka, filtry */
-  lewa: ReactNode;
+  tytul: string;
+  /** „Zaktualizowano …” pod tytulem */
+  aktualizacja: string;
+  /** przelacznik typu pod tytulem (obligacje) */
+  lewa?: ReactNode;
+  /** wyszukiwarka i filtry — po prawej, obok eksportu i kolumn */
+  prawa: ReactNode;
   licznik: string;
   cols: Col<T>[];
   rows: T[];
   rowKey: (r: T) => string;
   stopka: string;
-  meta?: string;
   plik: string;
 }) {
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 } | null>(null);
@@ -112,9 +118,12 @@ function Tabela<T>({
   return (
     <section className="corpSection otSection">
       <div className="otBar">
-        <div className="otBar__left">{lewa}</div>
+        <div className="otBar__title">
+          <h2 className="sectionTitle">{tytul}</h2>
+          <span className="otBar__sub">Zaktualizowano {aktualizacja}</span>
+        </div>
         <div className="otBar__right" ref={ref}>
-          {meta && <span className="otMeta">{meta}</span>}
+          {prawa}
           <div className="acctFilter">
             <button type="button" className="btn ftCols__btn" aria-label="Eksport" title="Eksport" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
               <Download size={14} />
@@ -156,6 +165,7 @@ function Tabela<T>({
           </div>
         </div>
       </div>
+      {lewa && <div className="otBar__below">{lewa}</div>}
 
       <div className="corpCard corpShell">
         <div className="corpShell__inner otScroll">
@@ -294,13 +304,14 @@ export function OfertaFundusze() {
   ];
   return (
     <Tabela
-      lewa={
+      tytul="Fundusze otwarte"
+      aktualizacja="18.11.2026 · wyceny jednostek"
+      prawa={
         <>
           <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub TFI" />
           <Filtry pola={['TFI', 'Kategoria', 'Poziom ryzyka', 'Waluta', 'Geografia', 'SRI']} wyniki={rows.length} />
         </>
       }
-      meta="wycena z 18.11.2026"
       cols={cols}
       rows={rows}
       rowKey={(r) => r.name}
@@ -355,9 +366,11 @@ export function OfertaObligacje() {
   ];
   return (
     <Tabela
-      lewa={
+      tytul="Obligacje notowane"
+      aktualizacja="19.11.2026, 15:42"
+      lewa={<Pills items={TYPY} value={typ} onChange={setTyp} />}
+      prawa={
         <>
-          <Pills items={TYPY} value={typ} onChange={setTyp} />
           <Szukaj value={q} onChange={setQ} placeholder="Szukaj papieru lub ISIN" />
           <Filtry
             pola={['Typ obligacji', 'Emitent', 'Waluta']}
@@ -386,7 +399,6 @@ export function OfertaObligacje() {
           />
         </>
       }
-      meta="dane z 19.11.2026, 15:42"
       cols={cols}
       rows={rows}
       rowKey={(r) => r.ticker}
@@ -419,13 +431,14 @@ export function OfertaCertyfikaty() {
   ];
   return (
     <Tabela
-      lewa={
+      tytul="Certyfikaty FIZ notowane"
+      aktualizacja="dziś, 10:38 · dane z GPW Catalyst"
+      prawa={
         <>
           <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub ISIN" />
           <Filtry pola={['Fundusz / TFI', 'Waluta']} wyniki={rows.length} />
         </>
       }
-      meta="GPW Catalyst · odświeżono 10:38"
       cols={cols}
       rows={rows}
       rowKey={(r) => r.ticker}
