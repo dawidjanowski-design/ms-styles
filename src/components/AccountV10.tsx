@@ -83,6 +83,8 @@ export function AccountV10({
   const a = V10_ACCOUNT_DETAIL[id];
   const [tab, setTab] = useState<string>('Operacje');
   const [query, setQuery] = useState('');
+  /* OKI: przelacznik automatycznego transferu (P04 wlaczony / wylaczony) */
+  const [transferOn, setTransferOn] = useState(() => V10_ACCOUNT_DETAIL[id]?.transfer?.on ?? false);
 
   const rows = useMemo(() => {
     if (!a) return [];
@@ -166,6 +168,58 @@ export function AccountV10({
               ))}
             </div>
           </section>
+
+          {a.transfer && (
+            <section className="corpSection">
+              <div className="corpSection__head">
+                <h2 className="sectionTitle">Automatyczny transfer nadwyżki</h2>
+              </div>
+              <div className="acctCard okiTr">
+                <div className="okiTr__top">
+                  <span className="okiTr__text">
+                    <span className="okiTr__title">
+                      {transferOn ? 'Funkcja włączona' : 'Funkcja wyłączona'}
+                      <span className={`okiTr__badge ${transferOn ? 'is-on' : ''}`}>{transferOn ? 'działa' : 'nie działa'}</span>
+                    </span>
+                    <span className="okiTr__sub">
+                      {transferOn
+                        ? 'Nadwyżkę gotówki ponad ustalony próg przenosimy z OKI na rachunek Główny. Środki, których nie wykorzystasz na zapisy, wracają tam, skąd możesz nimi swobodnie dysponować.'
+                        : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przenieś”.'}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={transferOn}
+                    aria-label="Automatyczny transfer nadwyżki"
+                    className={`okiSwitch ${transferOn ? 'is-on' : ''}`}
+                    onClick={() => setTransferOn((v) => !v)}
+                  >
+                    <span />
+                  </button>
+                </div>
+                <dl className={`ikzeFacts okiTr__facts ${transferOn ? '' : 'is-off'}`}>
+                  {a.transfer.facts.map((f) => (
+                    <div key={f.label}>
+                      <dt>{f.label}</dt>
+                      <dd>{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="okiTr__foot">
+                  <span className="okiTr__last">{transferOn ? `Ostatni transfer · ${a.transfer.last}` : `Ostatni transfer · ${a.transfer.last} (przed wyłączeniem)`}</span>
+                  <span className="okiTr__actions">
+                    <button type="button" className="btn">
+                      Zmień ustawienia transferu
+                    </button>
+                    <button type="button" className="btn btn--ghost">
+                      Szczegóły transferu
+                    </button>
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
 
           {emerytalny && (
             <p className="ofNote acctRetNote">
@@ -262,7 +316,7 @@ export function AccountV10({
               <div className="corpShell__foot">
                 <div className="corpSection__foot corpShell__row">
                   <span className="corpNote">
-                    {emitenci} emitentów · {fundusze} funduszy
+                    {[emitenci ? `${emitenci} emitentów` : '', fundusze ? `${fundusze} funduszy` : ''].filter(Boolean).join(' · ')}
                   </span>
                 </div>
               </div>
