@@ -43,7 +43,9 @@ export function OfertaV10({
     [groups]
   );
 
-  useEffect(() => window.scrollTo({ top: 0 }), [zapis]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [zapis]);
 
   if (zapis) {
     return <ZapisV10 emisja={zapis} lista={konta(groups)} onBack={() => setZapis(null)} onPortfolio={onOpenPortfolio} />;
