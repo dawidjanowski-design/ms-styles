@@ -20,12 +20,33 @@ function Select({ label }: { label: string }) {
   );
 }
 
+/* Trzy kafelki gotowki jak na Portfelu: wolna, zablokowana, w drodze. Brakujace
+   zostaja na miejscu z zerem i przygaszone, zeby uklad nie skakal miedzy rachunkami. */
+const KAFELKI: { label: string; note: string }[] = [
+  { label: 'Wolna gotówka', note: 'Brak wolnej gotówki' },
+  { label: 'Gotówka zablokowana', note: 'Brak blokad na rachunku' },
+  { label: 'Środki w drodze', note: 'Brak środków w drodze' },
+];
+const zero = (label: string, note: string): AccountCashBox => ({
+  label,
+  amount: '0',
+  decimals: ',00 PLN',
+  currencies: [
+    { cur: 'PLN', amount: '—' },
+    { cur: 'EUR', amount: '—' },
+    { cur: 'USD', amount: '—' },
+  ],
+  note,
+});
+const trzyKafelki = (cash: AccountCashBox[]) => KAFELKI.map((k) => cash.find((c) => c.label === k.label) ?? zero(k.label, k.note));
+
 function CashBox({ box }: { box: AccountCashBox }) {
+  const pusty = box.amount.replace(/\s/g, '') === '0';
   return (
-    <div className="acctBox">
+    <div className={`acctBox ${pusty ? 'acctBox--empty' : ''}`}>
       <div className="acctBox__head">
         <span className="acctBox__label">{box.label}</span>
-        <ChevronRight size={16} className="icon--muted" />
+        {!pusty && <ChevronRight size={16} className="icon--muted" />}
       </div>
       <Amount int={box.amount} dec={box.decimals} className="acctBox__amount" />
       <div className="acctBox__curs">
@@ -140,7 +161,7 @@ export function AccountV10({
               </div>
             </div>
             <div className="acctCashGrid">
-              {a.cash.map((b) => (
+              {trzyKafelki(a.cash).map((b) => (
                 <CashBox box={b} key={b.label} />
               ))}
             </div>

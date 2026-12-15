@@ -3655,3 +3655,5 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .acctCard { background: var(--card-bg); border-radius: var(--card-radius); box-shadow: var(--shadow-card); }
 .acctOpened__title, .ikzeIntro__title { line-height: 1.3; }
 .acctOpened p, .ikzeIntro p { margin-top: 0; margin-bottom: 0; }
+.acctCashGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acctBox--empty { opacity: 0.45; }
