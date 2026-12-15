@@ -3360,12 +3360,15 @@ select.field__control {
 body.is-colDrag, body.is-colDrag * { cursor: grabbing !important; user-select: none; }
 .ftRow [data-col] { position: relative; will-change: transform; }
 .ftRow .is-dragCol::before {
-  content: ''; position: absolute; left: -8px; right: -8px; top: -13px; bottom: -13px;
+  content: ''; position: absolute; left: -8px; right: -8px; top: -60px; bottom: -60px;
   background: color-mix(in srgb, var(--ink) 6%, transparent); pointer-events: none;
 }
 .ftRow--head .is-dragCol { color: var(--ink); }
-.ftRow--head .is-dragCol::before { top: -14px; bottom: -10px; border-radius: 8px 8px 0 0; }
+.ftRow--head .is-dragCol::before { top: -14px; border-radius: 8px 8px 0 0; }
 .ftRow--total .is-dragCol::before { bottom: -14px; border-radius: 0 0 8px 8px; }
+/* pas przycinany do wysokosci wiersza, wiec wychodzi ciagly przez cala tabele */
+body.is-colDrag .ftRow { overflow: hidden; }
+body.is-colDrag .ftRow--head { overflow: visible; }
 /* Pelna tabela: przy wielu kolumnach tabela nie sciska sie, tylko przewija
    w poziomie wewnatrz ekranu. */
 .ft__body .ft__shell { min-width: max-content; }
