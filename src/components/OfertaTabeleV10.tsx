@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
 import { Pills } from './ui';
-import { ChevronDown, Download, Search, Sliders, X } from '../icons/Feather';
+import { ChevronDown, Download, Maximize2, Search, Sliders, X } from '../icons/Feather';
 
 type Col<T> = {
   id: string;
@@ -69,6 +69,19 @@ function Tabela<T>({
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 } | null>(null);
   const [ukryte, setUkryte] = useState<string[]>([]);
   const [menu, setMenu] = useState<'kol' | 'eksport' | null>(null);
+  /* „Pełna tabela” — ta sama tabela na calym ekranie, jak w strukturze portfela */
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.drawerRoot') && setFull(false);
+    window.addEventListener('keydown', k);
+    const o = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', k);
+      document.body.style.overflow = o;
+    };
+  }, [full]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!menu) return;
@@ -115,6 +128,59 @@ function Tabela<T>({
     setMenu(null);
   };
 
+  const karta = (
+  <div className="corpCard corpShell">
+    <div className="corpShell__inner otScroll">
+      <div className="otTable" style={{ ['--ot-cols' as string]: siatka }}>
+        {maGrupy && (
+          <div className="otRow otRow--groups" aria-hidden="true">
+            {grupy.map((g, i) => (
+              <span key={i} className={g.name ? 'otGroup' : ''} style={{ gridColumn: `span ${g.span}` }}>
+                {g.name}
+              </span>
+            ))}
+            <span />
+          </div>
+        )}
+        <div className="otRow otRow--head">
+          {widoczne.map((c) => (
+            <button
+              type="button"
+              key={c.id}
+              className={`otTh ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
+              onClick={() => setSort((s) => (s?.col === c.id ? { col: c.id, dir: s.dir === 1 ? -1 : 1 } : { col: c.id, dir: c.num ? -1 : 1 }))}
+              aria-sort={sort?.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
+            >
+              {c.label}
+              <ChevronDown size={12} className={`ftRow__sort ${sort?.col === c.id && sort.dir === 1 ? 'is-up' : ''}`} />
+            </button>
+          ))}
+          <span />
+        </div>
+        {sorted.length === 0 && <p className="corpNote otEmpty">Brak papierów spełniających filtry.</p>}
+        {sorted.map((r) => (
+          <div className="otRow" key={rowKey(r)}>
+            {widoczne.map((c) => (
+              <span key={c.id} className={`otCell ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''}`}>
+                {c.show(r)}
+              </span>
+            ))}
+            <span className="otBuy">
+              <button type="button" className="otBuy__btn">Kup</button>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div className="corpShell__foot">
+      <div className="corpShell__row otFoot">
+        <span className="corpNote">{stopka}</span>
+        <span className="corpNote">{licznik}</span>
+      </div>
+    </div>
+  </div>
+  );
+
   const prawy = (
       <div className="otBar__right" ref={ref}>
         {prawa}
@@ -160,6 +226,12 @@ function Tabela<T>({
             </div>
           )}
         </div>
+        {!full && (
+          <button type="button" className="btn" onClick={() => setFull(true)}>
+            <Maximize2 size={14} />
+            Pełna tabela
+          </button>
+        )}
       </div>
   );
 
@@ -180,56 +252,30 @@ function Tabela<T>({
         </div>
       )}
 
-      <div className="corpCard corpShell">
-        <div className="corpShell__inner otScroll">
-          <div className="otTable" style={{ ['--ot-cols' as string]: siatka }}>
-            {maGrupy && (
-              <div className="otRow otRow--groups" aria-hidden="true">
-                {grupy.map((g, i) => (
-                  <span key={i} className={g.name ? 'otGroup' : ''} style={{ gridColumn: `span ${g.span}` }}>
-                    {g.name}
-                  </span>
-                ))}
-                <span />
+      {!full && karta}
+      {full &&
+        createPortal(
+          <div className="ft otFull" role="dialog" aria-modal="true" aria-labelledby="otFullTitle">
+            <header className="ft__head">
+              <div className="ft__titleBlock">
+                <h2 className="ft__title" id="otFullTitle">
+                  {tytul}
+                </h2>
+                <span className="ft__sub">Zaktualizowano {aktualizacja}</span>
               </div>
-            )}
-            <div className="otRow otRow--head">
-              {widoczne.map((c) => (
-                <button
-                  type="button"
-                  key={c.id}
-                  className={`otTh ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
-                  onClick={() => setSort((s) => (s?.col === c.id ? { col: c.id, dir: s.dir === 1 ? -1 : 1 } : { col: c.id, dir: c.num ? -1 : 1 }))}
-                  aria-sort={sort?.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
-                >
-                  {c.label}
-                  <ChevronDown size={12} className={`ftRow__sort ${sort?.col === c.id && sort.dir === 1 ? 'is-up' : ''}`} />
+              <div className="ft__actions">
+                {lewa}
+                {lewa && <span className="ft__sep" aria-hidden="true" />}
+                {prawy}
+                <button type="button" className="ft__close" aria-label="Zamknij pełną tabelę" onClick={() => setFull(false)}>
+                  <X size={18} />
                 </button>
-              ))}
-              <span />
-            </div>
-            {sorted.length === 0 && <p className="corpNote otEmpty">Brak papierów spełniających filtry.</p>}
-            {sorted.map((r) => (
-              <div className="otRow" key={rowKey(r)}>
-                {widoczne.map((c) => (
-                  <span key={c.id} className={`otCell ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''}`}>
-                    {c.show(r)}
-                  </span>
-                ))}
-                <span className="otBuy">
-                  <button type="button" className="otBuy__btn">Kup</button>
-                </span>
               </div>
-            ))}
-          </div>
-        </div>
-        <div className="corpShell__foot">
-          <div className="corpShell__row otFoot">
-            <span className="corpNote">{stopka}</span>
-            <span className="corpNote">{licznik}</span>
-          </div>
-        </div>
-      </div>
+            </header>
+            <div className="ft__body">{karta}</div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

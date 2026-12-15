@@ -3618,3 +3618,6 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otBar__title { margin-bottom: 16px; }
 .otBar { align-items: center; }
 .otBar .otBar__title { margin-bottom: 0; }
+/* Oferta: filtry otwarte z pelnej tabeli leza nad nia */
+body:has(.otFull) .drawerRoot { z-index: 320; }
+.otFull .ft__actions .otSearch { flex: 0 1 240px; background: var(--card-bg); box-shadow: var(--shadow-pill); height: calc(var(--pill-h) + 2 * var(--pill-track-pad)); }
