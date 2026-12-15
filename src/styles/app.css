@@ -3617,3 +3617,4 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otBar__below { margin: -4px 0 16px; }
 .otBar__title { margin-bottom: 16px; }
 .otBar { align-items: center; }
+.otBar .otBar__title { margin-bottom: 0; }

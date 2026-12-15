@@ -115,60 +115,70 @@ function Tabela<T>({
     setMenu(null);
   };
 
-  return (
-    <section className="corpSection otSection">
-      <div className="otBar__title">
-        <h2 className="sectionTitle">{tytul}</h2>
-        <span className="otBar__sub">Zaktualizowano {aktualizacja}</span>
-      </div>
-      <div className="otBar">
-        <div className="otBar__left">{lewa}</div>
-        <div className="otBar__right" ref={ref}>
-          {prawa}
-          <span className="ft__sep" aria-hidden="true" />
-          <div className="acctFilter">
-            <button type="button" className="btn ftCols__btn" aria-label="Kolumny" title="Kolumny" aria-expanded={menu === 'kol'} onClick={() => setMenu(menu === 'kol' ? null : 'kol')}>
-              <Sliders size={14} />
-            </button>
-            {menu === 'kol' && (
-              <div className="acctFilter__menu ftExport__menu ftCols__menu" role="group" aria-label="Widoczne kolumny">
-                {cols.slice(1).map((c) => {
-                  const on = !ukryte.includes(c.id);
-                  return (
-                    <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
-                      <input type="checkbox" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} />
-                      <span className="acctFilter__box" aria-hidden="true">
-                        <svg width="12" height="12" viewBox="0 0 12 12">
-                          <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                      <span className="acctFilter__text">
-                        <span className="acctFilter__name">{c.group ? `${c.label} (${c.group.toLowerCase()})` : c.label}</span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          <div className="acctFilter">
-            <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
-              <Download size={14} />
-              Eksport
-              <ChevronDown size={14} />
-            </button>
-            {menu === 'eksport' && (
-              <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
-                {(['CSV', 'XLS'] as const).map((f) => (
-                  <button type="button" role="menuitem" key={f} className="dropV10__item" onClick={() => eksport(f)}>
-                    {f}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+  const prawy = (
+      <div className="otBar__right" ref={ref}>
+        {prawa}
+        <span className="ft__sep" aria-hidden="true" />
+        <div className="acctFilter">
+          <button type="button" className="btn ftCols__btn" aria-label="Kolumny" title="Kolumny" aria-expanded={menu === 'kol'} onClick={() => setMenu(menu === 'kol' ? null : 'kol')}>
+            <Sliders size={14} />
+          </button>
+          {menu === 'kol' && (
+            <div className="acctFilter__menu ftExport__menu ftCols__menu" role="group" aria-label="Widoczne kolumny">
+              {cols.slice(1).map((c) => {
+                const on = !ukryte.includes(c.id);
+                return (
+                  <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
+                    <input type="checkbox" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} />
+                    <span className="acctFilter__box" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 12 12">
+                        <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span className="acctFilter__text">
+                      <span className="acctFilter__name">{c.group ? `${c.label} (${c.group.toLowerCase()})` : c.label}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="acctFilter">
+          <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
+            <Download size={14} />
+            Eksport
+            <ChevronDown size={14} />
+          </button>
+          {menu === 'eksport' && (
+            <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
+              {(['CSV', 'XLS'] as const).map((f) => (
+                <button type="button" role="menuitem" key={f} className="dropV10__item" onClick={() => eksport(f)}>
+                  {f}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+  );
+
+  return (
+    <section className="corpSection otSection">
+      {/* bez przelacznika typu tytul i kontrolki stoja w jednym rzedzie */}
+      <div className={`otBar ${lewa ? 'otBar--stack' : ''}`}>
+        <div className="otBar__title">
+          <h2 className="sectionTitle">{tytul}</h2>
+          <span className="otBar__sub">Zaktualizowano {aktualizacja}</span>
+        </div>
+        {!lewa && prawy}
+      </div>
+      {lewa && (
+        <div className="otBar">
+          <div className="otBar__left">{lewa}</div>
+          {prawy}
+        </div>
+      )}
 
       <div className="corpCard corpShell">
         <div className="corpShell__inner otScroll">
