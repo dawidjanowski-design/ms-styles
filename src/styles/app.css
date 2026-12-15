@@ -3508,7 +3508,8 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 /* Oferta — tabele (OfertaTabeleV10) */
 .otSub { margin: -12px 0 20px; }
 .otFilters { margin-bottom: 16px; flex-wrap: wrap; }
-.otFilters .otSearch { flex: 1 1 260px; margin-left: 0; }
+.otFilters .otSearch { flex: 0 1 320px; margin-left: 0; }
+.otFilters .selectBtn { flex: none; }
 .otFlip { transform: rotate(180deg); }
 .otMore { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin: -4px 0 20px; }
 .otMore__field { display: flex; flex-direction: column; gap: 6px; }
@@ -3530,9 +3531,9 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otTh:hover .ftRow__sort, .otTh.is-active .ftRow__sort { opacity: 1; }
 /* pas grupy kolumn przez cala wysokosc tabeli */
 .otTh.is-grp, .otCell.is-grp { position: relative; }
-.otTh.is-grp::before, .otCell.is-grp::before { content: ''; position: absolute; inset: -14px -8px; background: var(--shell-bg); opacity: 0.55; z-index: 0; pointer-events: none; }
+.otTh.is-grp::before, .otCell.is-grp::before { content: ''; position: absolute; inset: -20px -8px; background: var(--shell-bg); opacity: 0.55; z-index: -1; pointer-events: none; }
 .otTh.is-grp::before { inset: 0 -8px -1px; }
-.otTh.is-grp > *, .otCell.is-grp { z-index: 1; }
+.otTh.is-grp, .otCell.is-grp { z-index: 0; }
 .otRow { overflow: hidden; }
 .otRow--groups, .otRow--head { overflow: visible; }
 .otCell { position: relative; white-space: nowrap; font-variant-numeric: tabular-nums; }
