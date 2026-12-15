@@ -5,7 +5,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AM_KROKI,
   AM_STRATEGIE,
   INFORMACJA_DLA_INWESTORA,
   OFERTA_TABS,
@@ -119,17 +118,6 @@ export function OfertaV10({
                   Portfele zarządzane przez naszych zarządzających. Strategii nie kupujesz online — otwierasz ją na podstawie umowy o zarządzanie, po rozmowie z doradcą.
                 </p>
               </div>
-              <ol className="ofSteps">
-                {AM_KROKI.map((k, i) => (
-                  <li className="ofStep" key={k.title}>
-                    <span className="ofStep__no">{i + 1}</span>
-                    <span className="ofStep__text">
-                      <span className="ofStep__title">{k.title}</span>
-                      <span className="ofStep__sub">{k.sub}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
               <div className="ofGrid ofGrid--2">
                 {AM_STRATEGIE.map((s) => {
                   const mam = mojeStrategie.includes(s.name.toLowerCase());
@@ -186,7 +174,7 @@ export function OfertaV10({
                   );
                 })}
               </div>
-              <p className="ofNote">
+              <p className="corpNote ofRisk">
                 Wyniki historyczne nie gwarantują przyszłych. Opłata od wyniku naliczana jest rocznie, zgodnie z umową o zarządzanie. Minimalna wartość portfela dotyczy wartości początkowej.
               </p>
             </section>

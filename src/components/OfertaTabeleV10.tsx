@@ -40,7 +40,7 @@ function Select({ label }: { label: string }) {
 /* ------------------------------- tabela ogolna ------------------------------- */
 
 function Tabela<T>({
-  tytul,
+  lewa,
   licznik,
   cols,
   rows,
@@ -49,7 +49,8 @@ function Tabela<T>({
   meta,
   plik,
 }: {
-  tytul: string;
+  /** lewa strona paska nad tabela: przelacznik typu, wyszukiwarka, filtry */
+  lewa: ReactNode;
   licznik: string;
   cols: Col<T>[];
   rows: T[];
@@ -108,16 +109,14 @@ function Tabela<T>({
   };
 
   return (
-    <section className="corpSection">
-      <div className="corpSection__head">
-        <h2 className="sectionTitle">{tytul}</h2>
-        <div className="corpSection__actions" ref={ref}>
+    <section className="corpSection otSection">
+      <div className="otBar">
+        <div className="otBar__left">{lewa}</div>
+        <div className="otBar__right" ref={ref}>
           {meta && <span className="otMeta">{meta}</span>}
           <div className="acctFilter">
-            <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
+            <button type="button" className="btn ftCols__btn" aria-label="Eksport" title="Eksport" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
               <Download size={14} />
-              Eksport
-              <ChevronDown size={14} />
             </button>
             {menu === 'eksport' && (
               <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
@@ -175,7 +174,7 @@ function Tabela<T>({
                 <button
                   type="button"
                   key={c.id}
-                  className={`otTh ${c.num ? 'is-num' : ''} ${c.group ? 'is-grp' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
+                  className={`otTh ${c.num ? 'is-num' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
                   onClick={() => setSort((s) => (s?.col === c.id ? { col: c.id, dir: s.dir === 1 ? -1 : 1 } : { col: c.id, dir: c.num ? -1 : 1 }))}
                   aria-sort={sort?.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                 >
@@ -189,14 +188,12 @@ function Tabela<T>({
             {sorted.map((r) => (
               <div className="otRow" key={rowKey(r)}>
                 {widoczne.map((c) => (
-                  <span key={c.id} className={`otCell ${c.num ? 'is-num' : ''} ${c.group ? 'is-grp' : ''}`}>
+                  <span key={c.id} className={`otCell ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''}`}>
                     {c.show(r)}
                   </span>
                 ))}
                 <span className="otBuy">
-                  <button type="button" className="btn otBuy__btn">
-                    Kup
-                  </button>
+                  <button type="button" className="otBuy__btn">Kup</button>
                 </span>
               </div>
             ))}
@@ -214,6 +211,48 @@ function Tabela<T>({
 }
 
 /* -------------------------------- zakladki -------------------------------- */
+
+/* Wszystkie filtry w jednym oknie pod przyciskiem — zamiast rzedu dropdownow. */
+function Filtry({ pola, extra, aktywne }: { pola: string[]; extra?: ReactNode; aktywne?: number }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('mousedown', out);
+    return () => document.removeEventListener('mousedown', out);
+  }, [open]);
+  return (
+    <div className="acctFilter" ref={ref}>
+      <button type="button" className={`btn otFilterBtn ${aktywne ? 'is-on' : ''}`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Sliders size={14} />
+        Filtry
+        {aktywne ? <span className="otFilterBtn__n">{aktywne}</span> : null}
+      </button>
+      {open && (
+        <div className="acctFilter__menu otFilters__pop" role="dialog" aria-label="Filtry">
+          <div className="otFilters__grid">
+            {pola.map((p) => (
+              <span className="otMore__field" key={p}>
+                <span className="cfField__label">{p}</span>
+                <Select label="Wszystkie" />
+              </span>
+            ))}
+          </div>
+          {extra}
+          <div className="otFilters__foot">
+            <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>
+              Wyczyść
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => setOpen(false)}>
+              Pokaż wyniki
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Szukaj({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
@@ -237,27 +276,21 @@ export function OfertaFundusze() {
     { id: 'min', label: 'Min. wpłata', num: true, width: '110px', get: (r) => r.min, text: (r) => `${liczba(r.min, 0)} PLN`, show: (r) => `${liczba(r.min, 0)} PLN` },
   ];
   return (
-    <>
-      <div className="acctFilters acctFilters--bare otFilters">
-        <Szukaj value={q} onChange={setQ} placeholder="Szukaj po nazwie, TFI lub ISIN" />
-        <Select label="TFI" />
-        <Select label="Kategoria" />
-        <Select label="Poziom ryzyka" />
-        <Select label="Waluta" />
-        <Select label="Geografia" />
-      </div>
-      <p className="ofNote">Fundusze otwarte nie są notowane — kupujesz po najbliższej wycenie jednostki.</p>
-      <Tabela
-        tytul="Fundusze otwarte"
-        meta="Sortuj klikając nagłówek"
-        cols={cols}
-        rows={rows}
-        rowKey={(r) => r.name}
-        stopka="Wyniki historyczne nie są gwarancją przyszłych."
-        licznik={`Wyświetlono ${rows.length} z 1 084 funduszy`}
-        plik="oferta-fundusze"
-      />
-    </>
+    <Tabela
+      lewa={
+        <>
+          <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub TFI" />
+          <Filtry pola={['TFI', 'Kategoria', 'Poziom ryzyka', 'Waluta', 'Geografia', 'SRI']} />
+        </>
+      }
+      meta="wycena z 18.11.2026"
+      cols={cols}
+      rows={rows}
+      rowKey={(r) => r.name}
+      stopka="Fundusze otwarte nie są notowane — kupujesz po najbliższej wycenie jednostki. Wyniki historyczne nie są gwarancją przyszłych."
+      licznik={`${rows.length} z 1 084 funduszy`}
+      plik="oferta-fundusze"
+    />
   );
 }
 
@@ -271,12 +304,12 @@ function Nazwa({ a, b, right, tone }: { a: string; b?: string; right?: boolean; 
 }
 
 const sesja = <T extends { open: number | null; close: number | null; min: number | null; max: number | null; avg: number | null; vol: number | null }>(): Col<T>[] => [
-  { id: 'open', label: 'Otwarcie', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.open ?? -1, text: (r) => liczba(r.open), show: (r) => liczba(r.open) },
-  { id: 'close', label: 'Zamknięcie', num: true, group: 'Poprzednia sesja', width: '96px', get: (r) => r.close ?? -1, text: (r) => liczba(r.close), show: (r) => liczba(r.close) },
-  { id: 'min', label: 'Min', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.min ?? -1, text: (r) => liczba(r.min), show: (r) => liczba(r.min) },
-  { id: 'max', label: 'Max', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.max ?? -1, text: (r) => liczba(r.max), show: (r) => liczba(r.max) },
-  { id: 'avg', label: 'Średni', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.avg ?? -1, text: (r) => liczba(r.avg), show: (r) => liczba(r.avg) },
-  { id: 'vol', label: 'Wolumen', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.vol ?? -1, text: (r) => liczba(r.vol, 0), show: (r) => liczba(r.vol, 0) },
+  { id: 'open', label: 'Otwarcie', num: true, group: 'Poprzednia sesja', width: '72px', get: (r) => r.open ?? -1, text: (r) => liczba(r.open), show: (r) => liczba(r.open) },
+  { id: 'close', label: 'Zamknięcie', num: true, group: 'Poprzednia sesja', width: '84px', get: (r) => r.close ?? -1, text: (r) => liczba(r.close), show: (r) => liczba(r.close) },
+  { id: 'min', label: 'Min', num: true, group: 'Poprzednia sesja', width: '64px', get: (r) => r.min ?? -1, text: (r) => liczba(r.min), show: (r) => liczba(r.min) },
+  { id: 'max', label: 'Max', num: true, group: 'Poprzednia sesja', width: '64px', get: (r) => r.max ?? -1, text: (r) => liczba(r.max), show: (r) => liczba(r.max) },
+  { id: 'avg', label: 'Średni', num: true, group: 'Poprzednia sesja', width: '64px', get: (r) => r.avg ?? -1, text: (r) => liczba(r.avg), show: (r) => liczba(r.avg) },
+  { id: 'vol', label: 'Wolumen', num: true, group: 'Poprzednia sesja', width: '72px', get: (r) => r.vol ?? -1, text: (r) => liczba(r.vol, 0), show: (r) => liczba(r.vol, 0) },
 ];
 
 const TYPY: Notowana['type'][] = ['Korporacyjne', 'Skarbowe', 'Komunalne', 'Listy zastawne'];
@@ -284,68 +317,65 @@ const TYPY: Notowana['type'][] = ['Korporacyjne', 'Skarbowe', 'Komunalne', 'List
 export function OfertaObligacje() {
   const [typ, setTyp] = useState<string>('Korporacyjne');
   const [q, setQ] = useState('');
-  const [wiecej, setWiecej] = useState(false);
-  const [bezOfert, setBezOfert] = useState(false);
+  const [obrot, setObrot] = useState(false);
   const rows = NOTOWANE.filter(
-    (r) =>
-      r.type === typ &&
-      `${r.issuer} ${r.ticker}`.toLowerCase().includes(q.trim().toLowerCase()) &&
-      (!bezOfert || r.vol !== null)
+    (r) => r.type === typ && `${r.issuer} ${r.ticker}`.toLowerCase().includes(q.trim().toLowerCase()) && (!obrot || r.vol !== null)
   );
+  /* emitent i papier w jednej kolumnie (kod na gorze, emitent i seria pod nim) — tabela miesci sie bez przewijania */
   const cols: Col<Notowana>[] = [
-    { id: 'issuer', label: 'Emitent', width: 'minmax(150px, 1fr)', get: (r) => r.issuer, show: (r) => r.issuer },
-    { id: 'paper', label: 'Papier', width: '230px', get: (r) => r.ticker, text: (r) => r.ticker, show: (r) => <Nazwa a={r.ticker} b={`${r.market}${r.series ? ` · seria ${r.series}` : ''}`} /> },
-    { id: 'ref', label: 'Kurs odniesienia', num: true, width: '120px', get: (r) => r.ref, text: (r) => liczba(r.ref), show: (r) => <strong className="otStrong">{liczba(r.ref)}</strong> },
+    {
+      id: 'paper',
+      label: 'Papier',
+      width: 'minmax(200px, 1fr)',
+      get: (r) => r.ticker,
+      text: (r) => `${r.ticker} · ${r.issuer}`,
+      show: (r) => <Nazwa a={r.ticker} b={`${r.issuer}${r.series ? ` · seria ${r.series}` : ''}`} />,
+    },
+    { id: 'ref', label: 'Kurs odn.', num: true, width: '84px', get: (r) => r.ref, text: (r) => liczba(r.ref), show: (r) => <strong className="otStrong">{liczba(r.ref)}</strong> },
     ...sesja<Notowana>(),
-    { id: 'coupon', label: 'Oprocentowanie', num: true, width: '116px', get: (r) => r.coupon ?? -1, text: (r) => (r.coupon === null ? '–' : `${liczba(r.coupon)}%`), show: (r) => (r.coupon === null ? '–' : <strong className="otStrong">{liczba(r.coupon)}%</strong>) },
-    { id: 'maturity', label: 'Wykup', num: true, width: '96px', get: (r) => dataKey(r.maturity), text: (r) => r.maturity, show: (r) => r.maturity },
+    { id: 'coupon', label: 'Oprocentowanie', num: true, width: '108px', get: (r) => r.coupon ?? -1, text: (r) => (r.coupon === null ? '–' : `${liczba(r.coupon)}%`), show: (r) => (r.coupon === null ? '–' : <strong className="otStrong">{liczba(r.coupon)}%</strong>) },
+    { id: 'maturity', label: 'Wykup', num: true, width: '88px', get: (r) => dataKey(r.maturity), text: (r) => r.maturity, show: (r) => r.maturity },
   ];
   return (
-    <>
-      <div className="otSub">
-        <Pills items={TYPY} value={typ} onChange={setTyp} />
-      </div>
-      <div className="acctFilters acctFilters--bare otFilters">
-        <Szukaj value={q} onChange={setQ} placeholder="Szukaj papieru lub ISIN" />
-        <Select label="Typ obligacji" />
-        <Select label="Emitent" />
-        <Select label="Waluta" />
-        <button type="button" className="btn btn--ghost" aria-expanded={wiecej} onClick={() => setWiecej((v) => !v)}>
-          {wiecej ? 'Mniej filtrów' : 'Więcej filtrów'}
-          <ChevronDown size={14} className={wiecej ? 'otFlip' : ''} />
-        </button>
-      </div>
-      {wiecej && (
-        <div className="otMore">
-          <span className="otMore__field">
-            <span className="cfField__label">Data wykupu</span>
-            <span className="otRange">
-              <input placeholder="od" /> <input placeholder="do" />
-            </span>
-          </span>
-          <span className="otMore__field">
-            <span className="cfField__label">Oprocentowanie (%)</span>
-            <span className="otRange">
-              <input placeholder="od" /> <input placeholder="do" />
-            </span>
-          </span>
-          <label className="otCheck">
-            <input type="checkbox" checked={bezOfert} onChange={(e) => setBezOfert(e.target.checked)} />
-            Tylko papiery z obrotem na ostatniej sesji
-          </label>
-        </div>
-      )}
-      <Tabela
-        tytul="Obligacje notowane"
-        meta="dane z 19.11.2026, 15:42"
-        cols={cols}
-        rows={rows}
-        rowKey={(r) => r.ticker}
-        stopka="Kursy w % wartości nominalnej."
-        licznik={`Wyświetlono ${rows.length} z 412 serii`}
-        plik="oferta-obligacje"
-      />
-    </>
+    <Tabela
+      lewa={
+        <>
+          <Pills items={TYPY} value={typ} onChange={setTyp} />
+          <Szukaj value={q} onChange={setQ} placeholder="Szukaj papieru lub ISIN" />
+          <Filtry
+            pola={['Typ obligacji', 'Emitent', 'Waluta']}
+            aktywne={obrot ? 1 : 0}
+            extra={
+              <div className="otFilters__extra">
+                <span className="otMore__field">
+                  <span className="cfField__label">Data wykupu</span>
+                  <span className="otRange">
+                    <input placeholder="od" /> <input placeholder="do" />
+                  </span>
+                </span>
+                <span className="otMore__field">
+                  <span className="cfField__label">Oprocentowanie (%)</span>
+                  <span className="otRange">
+                    <input placeholder="od" /> <input placeholder="do" />
+                  </span>
+                </span>
+                <label className="otCheck">
+                  <input type="checkbox" checked={obrot} onChange={(e) => setObrot(e.target.checked)} />
+                  Tylko z obrotem na ostatniej sesji
+                </label>
+              </div>
+            }
+          />
+        </>
+      }
+      meta="dane z 19.11.2026, 15:42"
+      cols={cols}
+      rows={rows}
+      rowKey={(r) => r.ticker}
+      stopka="Kursy w % wartości nominalnej."
+      licznik={`${rows.length} z 412 serii`}
+      plik="oferta-obligacje"
+    />
   );
 }
 
@@ -355,38 +385,35 @@ export function OfertaCertyfikaty() {
   type C = (typeof CERTYFIKATY)[number];
   const premia = (r: C) => ((r.ref - r.wanci) / r.wanci) * 100;
   const cols: Col<C>[] = [
-    { id: 'fund', label: 'Fundusz', width: 'minmax(220px, 1fr)', get: (r) => r.fund, show: (r) => r.fund },
-    { id: 'paper', label: 'Papier', width: '120px', get: (r) => r.ticker, text: (r) => r.ticker, show: (r) => <Nazwa a={r.ticker} b="WSE RM CLOB" /> },
-    { id: 'ref', label: 'Kurs odniesienia', num: true, width: '120px', get: (r) => r.ref, text: (r) => liczba(r.ref), show: (r) => <strong className="otStrong">{liczba(r.ref)}</strong> },
+    { id: 'fund', label: 'Fundusz', width: 'minmax(220px, 1fr)', get: (r) => r.fund, text: (r) => `${r.fund} · ${r.ticker}`, show: (r) => <Nazwa a={r.fund} b={r.ticker} /> },
+    { id: 'ref', label: 'Kurs odn.', num: true, width: '84px', get: (r) => r.ref, text: (r) => liczba(r.ref), show: (r) => <strong className="otStrong">{liczba(r.ref)}</strong> },
     ...sesja<C>(),
-    { id: 'wanci', label: 'WANCI', num: true, width: '120px', get: (r) => r.wanci, text: (r) => liczba(r.wanci), show: (r) => <Nazwa a={liczba(r.wanci)} b={`wycena ${r.wanciDate}`} right /> },
+    { id: 'wanci', label: 'WANCI', num: true, width: '100px', get: (r) => r.wanci, text: (r) => liczba(r.wanci), show: (r) => <Nazwa a={liczba(r.wanci)} b={r.wanciDate} right /> },
     {
       id: 'premia',
       label: 'Premia / dyskonto',
       num: true,
-      width: '130px',
+      width: '124px',
       get: premia,
       text: (r) => znak(premia(r)),
-      show: (r) => <Nazwa a={znak(premia(r))} b={premia(r) >= 0 ? 'premia do WANCI' : 'dyskonto do WANCI'} right tone={premia(r) >= 0 ? 'pos' : 'neg'} />,
+      show: (r) => <Nazwa a={znak(premia(r))} b={premia(r) >= 0 ? 'premia' : 'dyskonto'} right tone={premia(r) >= 0 ? 'pos' : 'neg'} />,
     },
   ];
   return (
-    <>
-      <p className="ofNote">Dane pochodzą z GPW Catalyst i ładują się wolniej niż nasze emisje. Odświeżono 10:38.</p>
-      <div className="acctFilters acctFilters--bare otFilters">
-        <Szukaj value={q} onChange={setQ} placeholder="Szukaj po nazwie, TFI lub ISIN" />
-        <Select label="Fundusz / TFI" />
-        <Select label="Waluta" />
-      </div>
-      <Tabela
-        tytul="Certyfikaty FIZ notowane"
-        cols={cols}
-        rows={rows}
-        rowKey={(r) => r.ticker}
-        stopka="WANCI jest wyceniany okresowo zgodnie ze statutem funduszu, nie codziennie. Przy niskich obrotach premia i dyskonto mogą być nieaktualne."
-        licznik={`Wyświetlono ${rows.length} z 38 certyfikatów`}
-        plik="oferta-certyfikaty-fiz"
-      />
-    </>
+    <Tabela
+      lewa={
+        <>
+          <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub ISIN" />
+          <Filtry pola={['Fundusz / TFI', 'Waluta']} />
+        </>
+      }
+      meta="GPW Catalyst · odświeżono 10:38"
+      cols={cols}
+      rows={rows}
+      rowKey={(r) => r.ticker}
+      stopka="WANCI wyceniany okresowo zgodnie ze statutem funduszu — przy niskich obrotach premia i dyskonto mogą być nieaktualne."
+      licznik={`${rows.length} z 38 certyfikatów`}
+      plik="oferta-certyfikaty-fiz"
+    />
   );
 }
