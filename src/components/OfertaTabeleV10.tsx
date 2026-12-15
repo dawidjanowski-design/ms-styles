@@ -294,7 +294,7 @@ export function OfertaObligacje() {
   );
   const cols: Col<Notowana>[] = [
     { id: 'issuer', label: 'Emitent', width: 'minmax(150px, 1fr)', get: (r) => r.issuer, show: (r) => r.issuer },
-    { id: 'paper', label: 'Papier', width: '170px', get: (r) => r.ticker, text: (r) => r.ticker, show: (r) => <Nazwa a={r.ticker} b={`${r.market}${r.series ? ` · seria ${r.series}` : ''}`} /> },
+    { id: 'paper', label: 'Papier', width: '230px', get: (r) => r.ticker, text: (r) => r.ticker, show: (r) => <Nazwa a={r.ticker} b={`${r.market}${r.series ? ` · seria ${r.series}` : ''}`} /> },
     { id: 'ref', label: 'Kurs odniesienia', num: true, width: '120px', get: (r) => r.ref, text: (r) => liczba(r.ref), show: (r) => <strong className="otStrong">{liczba(r.ref)}</strong> },
     ...sesja<Notowana>(),
     { id: 'coupon', label: 'Oprocentowanie', num: true, width: '116px', get: (r) => r.coupon ?? -1, text: (r) => (r.coupon === null ? '–' : `${liczba(r.coupon)}%`), show: (r) => (r.coupon === null ? '–' : <strong className="otStrong">{liczba(r.coupon)}%</strong>) },

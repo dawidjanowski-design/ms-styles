@@ -3550,3 +3550,7 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otRow:not(.otRow--head):not(.otRow--groups):hover { background: var(--row-hover); }
 .otEmpty { padding: 28px 20px; text-align: center; }
 .otFoot { display: flex; justify-content: space-between; gap: 24px; }
+.otCell { min-width: 0; }
+.otCell:not(.is-num) { overflow: hidden; }
+.otName { min-width: 0; }
+.otName__a, .otName__b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
