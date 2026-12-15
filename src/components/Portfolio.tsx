@@ -335,7 +335,10 @@ function CashOverview({
   actions = false,
   keepEmpty = false,
   onOpenCash,
+  onAction,
 }: {
+  /** nr 10–13: przyciski gotowki otwieraja ekran wplaty / wyplaty */
+  onAction?: (label: string) => void;
   cards: CashCard[];
   onOpenTransit?: () => void;
   /** nr 10: kazda karta otwiera swoja szuflade */
@@ -361,6 +364,7 @@ function CashOverview({
                 key={a.label}
                 type="button"
                 className={`btn ${a.ghost ? 'btn--ghost' : ''} ${a.primary ? 'btn--primary' : ''}`}
+                onClick={onAction ? () => onAction(a.label) : undefined}
               >
                 {a.label}
               </button>
@@ -1277,12 +1281,15 @@ export function PortfolioScreen({
   onOpenAccount,
   client = 'dj',
   variant,
+  onCash,
 }: {
   styleId: StyleId;
   currency: Currency;
   onCurrencyChange: (c: Currency) => void;
   onOpenAsset: (id: string) => void;
   onOpenAccount: (id: string) => void;
+  /** nr 10–13: ekran wplaty / wyplaty gotowki */
+  onCash?: (mode: 'wplata' | 'wyplata') => void;
   /** nr 10: scenariusz z przelacznika klientow */
   client?: ClientId;
   /** nr 11 — kopia nr 10 z innym ukladem rachunkow */
@@ -1380,6 +1387,11 @@ export function PortfolioScreen({
             cards={data.cashCards}
             onOpenTransit={transitHandler}
             onOpenCash={styleId === '10' ? (l) => setCashKind(l as CashKind) : undefined}
+            onAction={
+              onCash
+                ? (l) => (l === 'Wpłać' ? onCash('wplata') : l === 'Wypłać' ? onCash('wyplata') : undefined)
+                : undefined
+            }
             zeroAsNumber={styleId === '5'}
             actions={
               styleId === '10'

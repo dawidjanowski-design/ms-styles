@@ -1,3 +1,4 @@
+import { CashFlowV10, type CashMode } from './components/CashFlowV10';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
@@ -42,7 +43,8 @@ type Screen =
   | { name: 'asset'; id: string }
   | { name: 'issuer'; id: string }
   | { name: 'series'; id: string }
-  | { name: 'account'; id: string };
+  | { name: 'account'; id: string }
+  | { name: 'cash'; mode: CashMode; account?: string };
 
 const KEY = 'ms-style';
 
@@ -138,8 +140,20 @@ export default function App() {
           onCurrencyChange={setCurrency}
           onOpenAsset={(id) => setScreen({ name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
+          onCash={styleId === '10' ? (mode) => setScreen({ name: 'cash', mode }) : undefined}
           client={client}
           variant={picked === '13' ? '12' : picked}
+        />
+      )}
+      {/* Nr 10–13: wplata i wyplata gotowki (wireframe'y 1150:28–1150:505). */}
+      {screen.name === 'cash' && (
+        <CashFlowV10
+          key={`${screen.mode}-${screen.account ?? ''}-${client}`}
+          mode={screen.mode}
+          account={screen.account}
+          client={client}
+          onBack={() => setScreen({ name: 'portfel' })}
+          onMode={(mode) => setScreen({ name: 'cash', mode, account: screen.account })}
         />
       )}
       {/* Nr 10 ma wlasny ekran obligacji korporacyjnych — uklad sekcji jest
@@ -169,6 +183,7 @@ export default function App() {
       {screen.name === 'account' && styleId === '10' && (
         <AccountV10
           id={screen.id}
+          onCash={(mode) => setScreen({ name: 'cash', mode, account: screen.id })}
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenIssuer={(id) => setScreen({ name: 'issuer', id })}
           onOpenSeries={(id) => setScreen({ name: 'series', id })}

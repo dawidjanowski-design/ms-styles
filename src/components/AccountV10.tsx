@@ -47,8 +47,11 @@ export function AccountV10({
   onBack,
   onOpenIssuer,
   onOpenSeries,
+  onCash,
 }: {
   id: string;
+  /** ekran wplaty / wyplaty z tym rachunkiem wybranym na starcie */
+  onCash?: (mode: 'wplata' | 'wyplata') => void;
   onBack: () => void;
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
@@ -112,10 +115,10 @@ export function AccountV10({
               <h2 className="sectionTitle">Gotówka na rachunku</h2>
               <div className="corpSection__actions">
                 {/* Glowna akcja gotowki — grafitowa, jak „Wpłać” na Portfelu. */}
-                <button type="button" className="btn btn--primary">
+                <button type="button" className="btn btn--primary" onClick={() => onCash?.('wplata')}>
                   Wpłać
                 </button>
-                <button type="button" className="btn">
+                <button type="button" className="btn" onClick={() => onCash?.('wyplata')}>
                   Wypłać
                 </button>
                 <button type="button" className="btn btn--ghost">

@@ -450,6 +450,7 @@ export const V10_ASSETS_NOTE =
  *  miedzy rachunkami zostaje na karcie rachunku. */
 export const V10_CASH_ACTIONS: { label: string; ghost: boolean; primary?: boolean }[] = [
   { label: 'Wpłać', ghost: false, primary: true },
+  { label: 'Wypłać', ghost: false },
   { label: 'Przelej', ghost: false },
 ];
 
