@@ -3439,7 +3439,7 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .cfDone__sub { margin: 0; font-size: 14px; color: var(--muted); }
 
 /* ---------- Nr 12/13: Oferta (OfertaV10) ---------- */
-.ofTabs { display: flex; gap: 4px; margin: -28px 0 28px; box-shadow: inset 0 -1px 0 var(--divider); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.ofTabs { display: flex; gap: 4px; margin: -28px 0 -16px; box-shadow: inset 0 -1px 0 var(--divider); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .ofTabs::-webkit-scrollbar { display: none; }
 .ofTabs__tab {
   position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; border: 0; background: none;
