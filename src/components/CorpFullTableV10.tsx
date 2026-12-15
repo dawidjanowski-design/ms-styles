@@ -37,6 +37,15 @@ const SZER: Record<string, string> = {
   price: '84px',
   value: '150px',
   interest: '160px',
+  cost: '150px',
+  intAll: '200px',
+  intNow: '200px',
+  profit: '150px',
+  real: '150px',
+  realP: '120px',
+  unreal: '150px',
+  unrealP: '140px',
+  ret: '150px',
   share: '72px',
 };
 
@@ -107,6 +116,21 @@ export function CorpFullTableV10({
   const total = serie.reduce((a, s) => a + w(s, 'value', currency), 0);
 
   const kupon = (s: Serie) => (w(s, 'nominal', currency) * s.coupon) / 400;
+  /* Wynik pozycji. Kwoty w danych sa w PLN — przeliczam je kursem serii
+     (wartosc nominalna w wybranej walucie / w PLN).
+     zrealizowany = wyplacone odsetki (wszystkie), niezrealizowany = wartosc
+     biezaca - koszt nabycia, zysk = oba, procenty i stopa zwrotu wzgledem kosztu. */
+  const kurs = (s: Serie) => (s.nominal ? w(s, 'nominal', currency) / s.nominal : 1);
+  const koszt = (s: Serie) => (s.cost ?? s.nominal) * kurs(s);
+  const odsAll = (s: Serie) => (s.interestAll ?? 0) * kurs(s);
+  const odsNow = (s: Serie) => (s.interestNow ?? 0) * kurs(s);
+  const zreal = (s: Serie) => odsAll(s);
+  const niezreal = (s: Serie) => w(s, 'value', currency) - koszt(s);
+  const zysk = (s: Serie) => zreal(s) + niezreal(s);
+  const zl = (v: number) => kwota(v, currency);
+  const zlZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${kwota(Math.abs(v), currency)}`;
+  const pZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${procent(Math.abs(v))}`;
+  const doKosztu = (v: number, k: number) => (k ? (v / k) * 100 : 0);
 
   const cols: Col[] = useMemo(
     () => [
@@ -125,6 +149,15 @@ export function CorpFullTableV10({
       /* Kurs w % nominalu: wartosc biezaca / wartosc nominalna. */
       { id: 'price', label: 'Kurs', num: true, get: (s) => w(s, 'value', currency) / w(s, 'nominal', currency), show: (s) => procent((w(s, 'value', currency) / w(s, 'nominal', currency)) * 100) },
       { id: 'value', label: 'Wartość bieżąca', num: true, get: (s) => w(s, 'value', currency), show: (s) => kwota(w(s, 'value', currency), currency) },
+      { id: 'cost', label: 'Koszt nabycia', num: true, get: koszt, show: (s) => zl(koszt(s)) },
+      { id: 'intAll', label: 'Wypłacone odsetki — wszystkie', num: true, get: odsAll, show: (s) => zl(odsAll(s)) },
+      { id: 'intNow', label: 'Wypłacone odsetki — aktualne', num: true, get: odsNow, show: (s) => zl(odsNow(s)) },
+      { id: 'profit', label: 'Zysk z pozycji', num: true, get: zysk, show: (s) => zlZnak(zysk(s)) },
+      { id: 'real', label: 'Zrealizowany', num: true, get: zreal, show: (s) => zlZnak(zreal(s)) },
+      { id: 'realP', label: 'Zrealizowany %', num: true, get: (s) => doKosztu(zreal(s), koszt(s)), show: (s) => pZnak(doKosztu(zreal(s), koszt(s))) },
+      { id: 'unreal', label: 'Niezrealizowany', num: true, get: niezreal, show: (s) => zlZnak(niezreal(s)) },
+      { id: 'unrealP', label: 'Niezrealizowany %', num: true, get: (s) => doKosztu(niezreal(s), koszt(s)), show: (s) => pZnak(doKosztu(niezreal(s), koszt(s))) },
+      { id: 'ret', label: 'Stopa zwrotu pozycji', num: true, get: (s) => doKosztu(zysk(s), koszt(s)), show: (s) => pZnak(doKosztu(zysk(s), koszt(s))) },
       { id: 'share', label: 'Udział', num: true, get: (s) => w(s, 'value', currency), show: (s) => (total ? procent((w(s, 'value', currency) / total) * 100) : '—') },
     ],
     [currency, total, flat]
@@ -177,6 +210,21 @@ export function CorpFullTableV10({
     value: kwota(sumOf(list, 'value'), currency),
     interest: `${kwotaDokl(list.reduce((a, s) => a + kupon(s), 0))} ${jednostka(currency)}`,
     share: total ? procent((sumOf(list, 'value') / total) * 100) : '—',
+    ...(() => {
+      const S = (f: (s: Serie) => number) => list.reduce((a, s) => a + f(s), 0);
+      const k = S(koszt);
+      return {
+        cost: zl(k),
+        intAll: zl(S(odsAll)),
+        intNow: zl(S(odsNow)),
+        profit: zlZnak(S(zysk)),
+        real: zlZnak(S(zreal)),
+        realP: pZnak(doKosztu(S(zreal), k)),
+        unreal: zlZnak(S(niezreal)),
+        unrealP: pZnak(doKosztu(S(niezreal), k)),
+        ret: pZnak(doKosztu(S(zysk), k)),
+      };
+    })(),
   });
 
   const issuers = [...new Set(serie.map((s) => s.issuer))]
