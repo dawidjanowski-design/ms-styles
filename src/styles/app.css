@@ -3580,3 +3580,18 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .ofKpi__value { font-size: 22px; line-height: 28px; }
 .ofKpis { padding-bottom: 16px; }
 .ofHead { margin-bottom: 4px; }
+/* Oferta: grupa „Poprzednia sesja” jako wyrazny pas przez cala wysokosc tabeli
+   (naglowek grupy u gory pasa, zaokraglony) */
+.otRow--groups .otGroup {
+  padding: 8px 0; border: 0; border-radius: 10px 10px 0 0; margin: 0 -8px;
+  background: #eceef2; color: var(--ink); font-weight: 500;
+}
+.otTh.is-sess, .otCell.is-sess { position: relative; z-index: 0; }
+.otTh.is-sess::before, .otCell.is-sess::before {
+  content: ''; position: absolute; left: -8px; right: -8px; top: -40px; bottom: -40px;
+  background: #f3f4f7; z-index: -1; pointer-events: none;
+}
+.otTh.is-sess::before { background: #eceef2; top: 0; bottom: 0; }
+.otCell.is-sess { color: var(--ink); }
+.otRow--head .otTh.is-sess { height: 36px; }
+.ofTabs + .corpSection, .ofTabs + .otSection { margin-top: 0; }

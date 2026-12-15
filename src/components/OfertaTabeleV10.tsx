@@ -174,7 +174,7 @@ function Tabela<T>({
                 <button
                   type="button"
                   key={c.id}
-                  className={`otTh ${c.num ? 'is-num' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
+                  className={`otTh ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''} ${sort?.col === c.id ? 'is-active' : ''}`}
                   onClick={() => setSort((s) => (s?.col === c.id ? { col: c.id, dir: s.dir === 1 ? -1 : 1 } : { col: c.id, dir: c.num ? -1 : 1 }))}
                   aria-sort={sort?.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                 >
