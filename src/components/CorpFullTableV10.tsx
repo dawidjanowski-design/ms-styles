@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
 import { jednostka, kwota, procent, serieW, w } from '../data/corpMath';
@@ -81,7 +81,87 @@ export function CorpFullTableV10({
   /* Kolejnosc kolumn — naglowki przeciaga sie mysza (pierwsza stoi w miejscu). */
   const [kolejnosc, setKolejnosc] = useState<string[]>([]);
   const [ciagniety, setCiagniety] = useState<string | null>(null);
-  const [nad, setNad] = useState<string | null>(null);
+  const tabelaRef = useRef<HTMLDivElement>(null);
+  /* aktualna kolejnosc kolumn (bez pierwszej) — dla obslugi wskaznika */
+  const porzadekRef = useRef<string[]>([]);
+  /* pozycje komorek sprzed zmiany kolejnosci — do animacji zamiany (FLIP) */
+  const pozycjeRef = useRef<Map<string, number> | null>(null);
+  const bezKlikuRef = useRef(false);
+  const zmierz = () => {
+    const m = new Map<string, number>();
+    (tabelaRef.current?.querySelectorAll('.ftRow') ?? []).forEach((row: Element, r: number) =>
+      (row.querySelectorAll('[data-col]') as NodeListOf<HTMLElement>).forEach((el) => m.set(`${r}:${el.dataset.col}`, el.getBoundingClientRect().left))
+    );
+    return m;
+  };
+  useLayoutEffect(() => {
+    const stare = pozycjeRef.current;
+    pozycjeRef.current = null;
+    if (!stare || !tabelaRef.current) return;
+    tabelaRef.current.querySelectorAll('.ftRow').forEach((row: Element, r: number) =>
+      (row.querySelectorAll('[data-col]') as NodeListOf<HTMLElement>).forEach((el) => {
+        const przed = stare.get(`${r}:${el.dataset.col}`);
+        if (przed === undefined) return;
+        const dx = przed - el.getBoundingClientRect().left;
+        if (!dx) return;
+        el.style.transition = 'none';
+        el.style.transform = `translateX(${dx}px)`;
+        void el.offsetWidth;
+        el.style.transition = 'transform 220ms var(--ease)';
+        el.style.transform = '';
+      })
+    );
+  }, [kolejnosc]);
+  /* Przeciaganie naglowka: kolumna podswietlona na calej wysokosci, a sasiednie
+     zamieniaja sie miejscami na zywo, gdy wskaznik minie srodek sasiada. */
+  const chwyc = (e: RPointerEvent, id: string) => {
+    if (!flat || id === 'name' || e.button !== 0) return;
+    const x0 = e.clientX;
+    let ruszony = false;
+    const ruch = (ev: PointerEvent) => {
+      if (!ruszony) {
+        if (Math.abs(ev.clientX - x0) < 4) return;
+        ruszony = true;
+        setCiagniety(id);
+        document.body.classList.add('is-colDrag');
+      }
+      const ths = [...((tabelaRef.current?.querySelectorAll('.ftRow--head [data-col]') ?? []) as NodeListOf<HTMLElement>)].filter(
+        (el) => el.dataset.col !== 'name'
+      );
+      const ids = porzadekRef.current;
+      const skad = ids.indexOf(id);
+      for (const el of ths) {
+        const cel = el.dataset.col!;
+        if (cel === id) continue;
+        const r = el.getBoundingClientRect();
+        const srodek = r.left + r.width / 2;
+        const dokad = ids.indexOf(cel);
+        if (dokad < 0) continue;
+        const wPrawo = dokad > skad && ev.clientX > srodek && ev.clientX < r.right + 8;
+        const wLewo = dokad < skad && ev.clientX < srodek && ev.clientX > r.left - 8;
+        if (wPrawo || wLewo) {
+          const nowe = ids.filter((x) => x !== id);
+          nowe.splice(dokad, 0, id);
+          porzadekRef.current = nowe;
+          pozycjeRef.current = zmierz();
+          setKolejnosc(nowe);
+          break;
+        }
+      }
+    };
+    const koniec = () => {
+      window.removeEventListener('pointermove', ruch);
+      window.removeEventListener('pointerup', koniec);
+      document.body.classList.remove('is-colDrag');
+      if (ruszony) {
+        bezKlikuRef.current = true;
+        setTimeout(() => (bezKlikuRef.current = false), 0);
+      }
+      setCiagniety(null);
+    };
+    window.addEventListener('pointermove', ruch);
+    window.addEventListener('pointerup', koniec);
+  };
   const kolRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!kolMenu) return;
@@ -170,12 +250,7 @@ export function CorpFullTableV10({
   };
   const uporzadkowane = [cols[0], ...cols.slice(1).sort((a, b) => poz(a.id) - poz(b.id))];
   const widoczne = uporzadkowane.filter((c) => !ukryte.includes(c.id));
-  const upusc = (cel: string) => {
-    if (!ciagniety || ciagniety === cel) return;
-    const ids = uporzadkowane.slice(1).map((c) => c.id).filter((x) => x !== ciagniety);
-    ids.splice(ids.indexOf(cel), 0, ciagniety);
-    setKolejnosc(ids);
-  };
+  porzadekRef.current = uporzadkowane.slice(1).map((c) => c.id);
   const siatka = widoczne.map((c) => SZER[c.id]).join(' ');
 
   const col = cols.find((c) => c.id === sort.col) ?? cols[0];
@@ -260,7 +335,11 @@ export function CorpFullTableV10({
           </span>
         </span>
         {widoczne.slice(1).map((c) => (
-          <span className={`ftRow__cell ${c.num ? 'is-num' : ''} ${c.sub ? 'ftRow__cell--stack' : ''}`} key={c.id}>
+          <span
+            className={`ftRow__cell ${c.num ? 'is-num' : ''} ${c.sub ? 'ftRow__cell--stack' : ''} ${ciagniety === c.id ? 'is-dragCol' : ''}`}
+            key={c.id}
+            data-col={c.id}
+          >
             {c.show(s)}
             {c.sub && <span className="ftRow__sub">{c.sub(s)}</span>}
           </span>
@@ -285,7 +364,7 @@ export function CorpFullTableV10({
           <span className="ftRow__sub">{sub}</span>
         </span>
         {widoczne.slice(1).map((c) => [c, a[c.id as keyof typeof a]] as const).map(([c, v]) => (
-          <span className={`ftRow__cell ${c.num ? 'is-num' : ''}`} key={c.id}>
+          <span className={`ftRow__cell ${c.num ? 'is-num' : ''} ${ciagniety === c.id ? 'is-dragCol' : ''}`} key={c.id} data-col={c.id}>
             {v}
           </span>
         ))}
@@ -332,6 +411,7 @@ export function CorpFullTableV10({
 
   return createPortal(
     <div
+      ref={tabelaRef}
       className="ft"
       role="dialog"
       aria-modal="true"
@@ -423,31 +503,12 @@ export function CorpFullTableV10({
                   <button
                     type="button"
                     key={c.id}
+                    data-col={c.id}
                     className={`ftRow__th ${c.num ? 'is-num' : ''} ${sort.col === c.id ? 'is-active' : ''} ${
-                      ciagniety === c.id ? 'is-dragging' : ''
-                    } ${nad === c.id && ciagniety && ciagniety !== c.id ? 'is-dropTarget' : ''}`}
-                    onClick={() => sortuj(c.id)}
-                    draggable={flat && c.id !== 'name'}
-                    onDragStart={(e) => {
-                      setCiagniety(c.id);
-                      e.dataTransfer.effectAllowed = 'move';
-                    }}
-                    onDragOver={(e) => {
-                      if (!ciagniety || c.id === 'name') return;
-                      e.preventDefault();
-                      setNad(c.id);
-                    }}
-                    onDragLeave={() => setNad((n) => (n === c.id ? null : n))}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      upusc(c.id);
-                      setCiagniety(null);
-                      setNad(null);
-                    }}
-                    onDragEnd={() => {
-                      setCiagniety(null);
-                      setNad(null);
-                    }}
+                      ciagniety === c.id ? 'is-dragCol' : ''
+                    } ${flat && c.id !== 'name' ? 'is-movable' : ''}`}
+                    onClick={() => !bezKlikuRef.current && sortuj(c.id)}
+                    onPointerDown={(e) => chwyc(e, c.id)}
                     aria-sort={sort.col === c.id ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
                   >
                     {c.id === 'name' && grouping === 'Emitenci' ? (flat ? 'Emitent' : 'Emitent / seria') : c.label}

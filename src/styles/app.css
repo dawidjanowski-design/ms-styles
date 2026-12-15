@@ -3354,9 +3354,18 @@ select.field__control {
 
 .ftCols__btn { padding-left: 0; padding-right: 0; aspect-ratio: 1; justify-content: center; }
 .ftCols__menu { width: 220px; }
-.ftRow__th[draggable='true'] { cursor: grab; }
-.ftRow__th.is-dragging { opacity: 0.4; }
-.ftRow__th.is-dropTarget::before { content: ''; position: absolute; left: -9px; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--ink); }
+/* Przeciaganie kolumn: chwytany naglowek, podswietlenie calej kolumny
+   (pas przez wszystkie wiersze), komorki przesuwaja sie animacja. */
+.ftRow__th.is-movable { cursor: grab; touch-action: none; user-select: none; }
+body.is-colDrag, body.is-colDrag * { cursor: grabbing !important; user-select: none; }
+.ftRow [data-col] { position: relative; will-change: transform; }
+.ftRow .is-dragCol::before {
+  content: ''; position: absolute; left: -8px; right: -8px; top: -13px; bottom: -13px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); pointer-events: none;
+}
+.ftRow--head .is-dragCol { color: var(--ink); }
+.ftRow--head .is-dragCol::before { top: -14px; bottom: -10px; border-radius: 8px 8px 0 0; }
+.ftRow--total .is-dragCol::before { bottom: -14px; border-radius: 0 0 8px 8px; }
 /* Pelna tabela: przy wielu kolumnach tabela nie sciska sie, tylko przewija
    w poziomie wewnatrz ekranu. */
 .ft__body .ft__shell { min-width: max-content; }
