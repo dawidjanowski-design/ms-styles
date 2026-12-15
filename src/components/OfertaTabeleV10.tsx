@@ -117,11 +117,12 @@ function Tabela<T>({
 
   return (
     <section className="corpSection otSection">
+      <div className="otBar__title">
+        <h2 className="sectionTitle">{tytul}</h2>
+        <span className="otBar__sub">Zaktualizowano {aktualizacja}</span>
+      </div>
       <div className="otBar">
-        <div className="otBar__title">
-          <h2 className="sectionTitle">{tytul}</h2>
-          <span className="otBar__sub">Zaktualizowano {aktualizacja}</span>
-        </div>
+        <div className="otBar__left">{lewa}</div>
         <div className="otBar__right" ref={ref}>
           {prawa}
           <div className="acctFilter">
@@ -165,7 +166,6 @@ function Tabela<T>({
           </div>
         </div>
       </div>
-      {lewa && <div className="otBar__below">{lewa}</div>}
 
       <div className="corpCard corpShell">
         <div className="corpShell__inner otScroll">

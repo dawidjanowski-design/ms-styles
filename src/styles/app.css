@@ -3615,3 +3615,5 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otBar__title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .otBar__sub { font-size: 13px; color: var(--muted); }
 .otBar__below { margin: -4px 0 16px; }
+.otBar__title { margin-bottom: 16px; }
+.otBar { align-items: center; }
