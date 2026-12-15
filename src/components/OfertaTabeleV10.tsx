@@ -125,20 +125,7 @@ function Tabela<T>({
         <div className="otBar__left">{lewa}</div>
         <div className="otBar__right" ref={ref}>
           {prawa}
-          <div className="acctFilter">
-            <button type="button" className="btn ftCols__btn" aria-label="Eksport" title="Eksport" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
-              <Download size={14} />
-            </button>
-            {menu === 'eksport' && (
-              <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
-                {(['CSV', 'XLS'] as const).map((f) => (
-                  <button type="button" role="menuitem" key={f} className="dropV10__item" onClick={() => eksport(f)}>
-                    {f}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <span className="ft__sep" aria-hidden="true" />
           <div className="acctFilter">
             <button type="button" className="btn ftCols__btn" aria-label="Kolumny" title="Kolumny" aria-expanded={menu === 'kol'} onClick={() => setMenu(menu === 'kol' ? null : 'kol')}>
               <Sliders size={14} />
@@ -161,6 +148,22 @@ function Tabela<T>({
                     </label>
                   );
                 })}
+              </div>
+            )}
+          </div>
+          <div className="acctFilter">
+            <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menu === 'eksport'} onClick={() => setMenu(menu === 'eksport' ? null : 'eksport')}>
+              <Download size={14} />
+              Eksport
+              <ChevronDown size={14} />
+            </button>
+            {menu === 'eksport' && (
+              <div className="acctFilter__menu dropV10 ftExport__menu" role="menu">
+                {(['CSV', 'XLS'] as const).map((f) => (
+                  <button type="button" role="menuitem" key={f} className="dropV10__item" onClick={() => eksport(f)}>
+                    {f}
+                  </button>
+                ))}
               </div>
             )}
           </div>
