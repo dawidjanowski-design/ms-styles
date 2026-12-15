@@ -1,6 +1,7 @@
 import { CashFlowV10, type CashMode } from './components/CashFlowV10';
 import { OfertaV10 } from './components/OfertaV10';
 import { IkzeV10 } from './components/IkzeV10';
+import { AmStrategiaV10 } from './components/AmStrategiaV10';
 import { ikze } from './data/accountV10';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
@@ -204,7 +205,11 @@ export default function App() {
           }}
         />
       )}
-      {screen.name === 'account' && styleId === '10' && (screen.id !== 'ikze' || ikze.otwarte()) && (
+      {/* Strategia Asset Management (AM02) z oknami dodania i wyplaty srodkow. */}
+      {screen.name === 'account' && styleId === '10' && screen.id === 'am-konserwatywna' && (
+        <AmStrategiaV10 onBack={() => setScreen({ name: 'portfel' })} />
+      )}
+      {screen.name === 'account' && styleId === '10' && screen.id !== 'am-konserwatywna' && (screen.id !== 'ikze' || ikze.otwarte()) && (
         <AccountV10
           key={screen.id}
           id={screen.id}

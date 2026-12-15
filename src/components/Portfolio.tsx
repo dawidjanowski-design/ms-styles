@@ -664,7 +664,7 @@ function AccountsV10({
                 /* Ekran rachunku jest na razie tylko dla Glownego — w prototypie
                    kazda karta (u Dawida) prowadzi wlasnie tam. */
                 onOpen={
-                  V10_ACCOUNT_DETAIL[a.id]
+                  V10_ACCOUNT_DETAIL[a.id] || a.id === 'am-konserwatywna'
                     ? () => onOpenAccount(a.id)
                     : linkAll
                       ? () => onOpenAccount('glowny')
