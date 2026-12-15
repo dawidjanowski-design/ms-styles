@@ -3595,3 +3595,5 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .otCell.is-sess { color: var(--ink); }
 .otRow--head .otTh.is-sess { height: 36px; }
 .ofTabs + .corpSection, .ofTabs + .otSection { margin-top: 0; }
+/* pas sesji bez przerw: w naglowku od gory do dolu wiersza (z jego linia) */
+.otTh.is-sess::before { top: -2px; bottom: -3px; }
