@@ -80,3 +80,61 @@ export const INFORMACJA_DLA_INWESTORA = (emitent: string, seria: string) => [
   'Nie należy podejmować decyzji inwestycyjnej bez zapoznania się z dokumentem ofertowym oraz wszelkimi suplementami i komunikatami aktualizującymi. Materiały informacyjne nie mogą być traktowane jako usługa doradztwa inwestycyjnego, rekomendacja ani oferta w rozumieniu przepisów prawa cywilnego.',
   'Inwestowanie w instrumenty finansowe wiąże się z ryzykiem utraty części lub całości zainwestowanych środków. Wyniki historyczne nie gwarantują przyszłych wyników. Przydział papierów wartościowych następuje po zakończeniu zapisów, a w przypadku nadsubskrypcji zapisy mogą zostać proporcjonalnie zredukowane.',
 ];
+
+/* ------------------------ etap 2: tabele (V2b, V2c, V2d) ------------------------ */
+
+export type Fundusz = { name: string; tfi: string; cat: string; price: number; date: string; r1d: number; r1m: number; r6m: number; min: number };
+
+export const FUNDUSZE: Fundusz[] = [
+  { name: 'Quercus Obligacji Skarbowych', tfi: 'Quercus TFI', cat: 'Dłużne skarbowe', price: 142.18, date: '18.11.2026', r1d: 4.21, r1m: 5.88, r6m: 14.2, min: 500 },
+  { name: 'Franklin U.S. Government Fund', tfi: 'Franklin Templeton TFI', cat: 'Dłużne zagraniczne', price: 68.4, date: '18.11.2026', r1d: 6.08, r1m: 7.12, r6m: 18.44, min: 500 },
+  { name: 'Schroder ISF Euro Credit Conviction', tfi: 'Schroder TFI', cat: 'Dłużne korporacyjne', price: 121.05, date: '18.11.2026', r1d: 5.42, r1m: 6.7, r6m: 16.05, min: 1000 },
+  { name: 'FF — Global Inflation-Linked Bond', tfi: 'Fidelity Investments', cat: 'Dłużne indeksowane', price: 94.72, date: '18.11.2026', r1d: 3.18, r1m: 4.02, r6m: 11.38, min: 1000 },
+  { name: 'Schroder ISF Global Equity', tfi: 'Schroder TFI', cat: 'Akcyjne globalne', price: 318.9, date: '18.11.2026', r1d: 11.44, r1m: 14.86, r6m: 42.1, min: 1000 },
+  { name: 'Quercus Global Growth', tfi: 'Quercus TFI', cat: 'Akcyjne globalne', price: 205.33, date: '18.11.2026', r1d: 9.88, r1m: 12.04, r6m: 36.72, min: 500 },
+  { name: 'Allianz Pimco Global High Yield Bond', tfi: 'Allianz TFI', cat: 'Dłużne high yield', price: 158.6, date: '18.11.2026', r1d: 6.95, r1m: 8.41, r6m: 21.06, min: 1000 },
+  { name: 'FF — Global Dividend Fund', tfi: 'Fidelity Investments', cat: 'Akcyjne dywidendowe', price: 246.15, date: '18.11.2026', r1d: 8.02, r1m: 10.55, r6m: 29.8, min: 1000 },
+];
+
+/* null = brak danych z sesji (kreska w tabeli) */
+export type Notowana = {
+  issuer: string;
+  ticker: string;
+  market: string;
+  series?: string;
+  type: 'Korporacyjne' | 'Skarbowe' | 'Komunalne' | 'Listy zastawne';
+  ref: number;
+  open: number | null;
+  close: number | null;
+  min: number | null;
+  max: number | null;
+  avg: number | null;
+  vol: number | null;
+  coupon: number | null;
+  maturity: string;
+};
+
+export const NOTOWANE: Notowana[] = [
+  { issuer: 'AB', ticker: 'ABE0227', market: 'WSE MTF CLOB Bonds', series: 'AB07 18022', type: 'Korporacyjne', ref: 100, open: null, close: 100, min: null, max: null, avg: null, vol: null, coupon: 6.44, maturity: '18.02.2027' },
+  { issuer: 'AB', ticker: 'ABE0730', market: 'WSE MTF CLOB Bonds', series: 'AB08150730', type: 'Korporacyjne', ref: 100, open: null, close: 100, min: null, max: null, avg: null, vol: null, coupon: null, maturity: '15.07.2030' },
+  { issuer: 'ARCHE', ticker: 'ACH0427', market: 'WSE MTF CLOB Bonds', series: 'L', type: 'Korporacyjne', ref: 100.8, open: null, close: 100.8, min: null, max: null, avg: null, vol: null, coupon: 8.24, maturity: '02.04.2027' },
+  { issuer: 'ARCHE', ticker: 'ACH0628', market: 'WSE MTF CLOB Bonds', series: 'M', type: 'Korporacyjne', ref: 102.5, open: 102.1, close: 102.5, min: 102, max: 102.5, avg: null, vol: 19, coupon: 8.34, maturity: '18.06.2028' },
+  { issuer: 'ARCHE', ticker: 'ACH0729', market: 'WSE MTF CLOB Bonds', series: 'N', type: 'Korporacyjne', ref: 102, open: 102.11, close: 102, min: 102, max: 102.11, avg: null, vol: 30, coupon: 7.71, maturity: '21.07.2029' },
+  { issuer: 'ADATEX', ticker: 'ADX1128', market: 'WSE MTF CLOB Bonds', series: 'B', type: 'Korporacyjne', ref: 101.5, open: null, close: 101.5, min: null, max: null, avg: null, vol: null, coupon: 9.9, maturity: '21.11.2028' },
+  { issuer: 'ADATEX', ticker: 'ADX1227', market: 'WSE MTF CLOB Bonds', series: 'A', type: 'Korporacyjne', ref: 101.2, open: 101.2, close: 101.2, min: 101.2, max: 101.2, avg: null, vol: 31, coupon: 9.44, maturity: '13.12.2027' },
+  { issuer: 'GMINA ALEKSANDRÓW ŁÓDZKI', ticker: 'AL11129', market: 'WSE RM CLOB Bonds', type: 'Komunalne', ref: 100, open: null, close: 100, min: null, max: null, avg: null, vol: null, coupon: null, maturity: '26.11.2029' },
+  { issuer: 'ALLEGRO.EU', ticker: 'ALE0630', market: 'WSE MTF CLOB Bonds', series: 'A', type: 'Korporacyjne', ref: 101.84, open: 101.84, close: 101.84, min: 101.84, max: 101.84, avg: null, vol: 20, coupon: 5.21, maturity: '28.06.2030' },
+  { issuer: 'VICTORIA DOM', ticker: 'VID0628', market: 'WSE MTF CLOB Bonds', series: 'B2', type: 'Korporacyjne', ref: 101.4, open: 101.4, close: 101.4, min: 101.2, max: 101.55, avg: 101.38, vol: 142, coupon: 7.66, maturity: '30.06.2028' },
+];
+
+export type Certyfikat = { fund: string; ticker: string; ref: number; open: number | null; close: number | null; min: number | null; max: number | null; avg: number | null; vol: number | null; wanci: number; wanciDate: string };
+
+export const CERTYFIKATY: Certyfikat[] = [
+  { fund: 'ROCKBRIDGE FIZ BI2', ticker: 'BPHFIZBI2', ref: 175.61, open: null, close: 175.61, min: null, max: null, avg: null, vol: null, wanci: 182.4, wanciDate: '30.09.2026' },
+  { fund: 'ROCKBRIDGE FIZ BI4', ticker: 'BPHFIZBI4', ref: 155.6, open: null, close: 155.6, min: null, max: null, avg: null, vol: null, wanci: 158.1, wanciDate: '30.09.2026' },
+  { fund: 'ROCKBRIDGE FIZ BI5', ticker: 'BPHFIZBI5', ref: 141.1, open: null, close: 141.1, min: null, max: null, avg: null, vol: null, wanci: 140.05, wanciDate: '30.09.2026' },
+  { fund: 'ROCKBRIDGE FIZ MULTI INWEST', ticker: 'BPHFIZMLI', ref: 120.4, open: null, close: 120.4, min: null, max: null, avg: null, vol: null, wanci: 123.88, wanciDate: '30.09.2026' },
+  { fund: 'EQUES AKTYWNEGO INWESTOWANIA', ticker: 'EAIFIZ', ref: 2250, open: null, close: 2250, min: null, max: null, avg: null, vol: null, wanci: 2310.5, wanciDate: '30.09.2026' },
+  { fund: 'EQUES AKUMULACJI MAJĄTKU', ticker: 'EAMFIZ', ref: 1530, open: null, close: 1530, min: null, max: null, avg: null, vol: null, wanci: 1512.3, wanciDate: '30.09.2026' },
+  { fund: 'EQUES AKCJI SEKTORA PRYWATNEGO', ticker: 'EASPFIZ', ref: 3260, open: 3260, close: 3260, min: 3260, max: 3260, avg: null, vol: 2, wanci: 3198.4, wanciDate: '30.09.2026' },
+];

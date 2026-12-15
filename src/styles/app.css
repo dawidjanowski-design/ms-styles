@@ -3505,3 +3505,47 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .ofModal__foot { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--divider); }
 .ofModal__hint { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; color: var(--muted); }
 .ofModal__foot .btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+/* Oferta — tabele (OfertaTabeleV10) */
+.otSub { margin: -12px 0 20px; }
+.otFilters { margin-bottom: 16px; flex-wrap: wrap; }
+.otFilters .otSearch { flex: 1 1 260px; margin-left: 0; }
+.otFlip { transform: rotate(180deg); }
+.otMore { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin: -4px 0 20px; }
+.otMore__field { display: flex; flex-direction: column; gap: 6px; }
+.otRange { display: flex; gap: 6px; }
+.otRange input { width: 96px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--card-bg); box-shadow: inset 0 0 0 1px var(--shell-line); font: inherit; font-size: 13px; }
+.otCheck { display: inline-flex; align-items: center; gap: 8px; height: 32px; font-size: 13px; color: var(--ink); }
+.otMeta { font-size: 13px; color: var(--muted); }
+.otScroll { overflow-x: auto; }
+.otTable { min-width: max-content; }
+.otRow { display: grid; grid-template-columns: var(--ot-cols); align-items: center; column-gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--divider); font-size: 13px; color: var(--ink); }
+.otRow:last-child { border-bottom: 0; }
+.otRow--groups { padding-top: 12px; padding-bottom: 0; border-bottom: 0; }
+.otGroup { padding: 6px 0; border-radius: 8px 8px 0 0; background: var(--shell-bg); font-size: 13px; color: var(--muted); text-align: center; margin: 0 -8px; }
+.otRow--head { padding-top: 0; padding-bottom: 0; }
+.otTh { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); text-align: left; cursor: pointer; white-space: nowrap; }
+.otTh.is-num { justify-content: flex-end; }
+.otTh.is-num .ftRow__sort { position: absolute; right: -15px; top: 50%; margin-top: -6px; }
+.otTh.is-active { color: var(--ink); }
+.otTh:hover .ftRow__sort, .otTh.is-active .ftRow__sort { opacity: 1; }
+/* pas grupy kolumn przez cala wysokosc tabeli */
+.otTh.is-grp, .otCell.is-grp { position: relative; }
+.otTh.is-grp::before, .otCell.is-grp::before { content: ''; position: absolute; inset: -14px -8px; background: var(--shell-bg); opacity: 0.55; z-index: 0; pointer-events: none; }
+.otTh.is-grp::before { inset: 0 -8px -1px; }
+.otTh.is-grp > *, .otCell.is-grp { z-index: 1; }
+.otRow { overflow: hidden; }
+.otRow--groups, .otRow--head { overflow: visible; }
+.otCell { position: relative; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.otCell.is-num { text-align: right; }
+.otName { display: flex; flex-direction: column; gap: 2px; }
+.otName.is-right { align-items: flex-end; }
+.otName__b { font-size: 13px; color: var(--muted); }
+.otStrong { font-weight: 500; }
+.otPos, .otTone--pos { color: #046816; }
+.otTone--neg { color: #c0392b; }
+.otBuy { display: flex; justify-content: flex-end; }
+.otBuy__btn { transition: background 120ms var(--ease), color 120ms var(--ease); }
+.otRow:hover .otBuy__btn { background: var(--primary-bg, #1c1c1f); color: var(--primary-fg); }
+.otRow:not(.otRow--head):not(.otRow--groups):hover { background: var(--row-hover); }
+.otEmpty { padding: 28px 20px; text-align: center; }
+.otFoot { display: flex; justify-content: space-between; gap: 24px; }

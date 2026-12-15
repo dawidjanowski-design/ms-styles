@@ -1,7 +1,7 @@
 /* Nr 12/13: ekran „Oferta” z wireframe'ow 647:27 — etap 1: zakladki, karty
    ofert prywatnych i publicznych, Asset Management, okno „Informacja dla
    inwestora” (O05m) i zapis na emisje w ukladzie wyplaty gotowki.
-   Zakladki z tabelami (fundusze, obligacje notowane, FIZ) — etap 2. */
+   Zakladki z tabelami (fundusze, obligacje notowane, FIZ) w OfertaTabeleV10. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -17,6 +17,7 @@ import {
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
 import { Rachunki, konta, parseZl, zl, type Konto } from './CashFlowV10';
+import { OfertaCertyfikaty, OfertaFundusze, OfertaObligacje } from './OfertaTabeleV10';
 import { ArrowDown, Check, ChevronRight, X } from '../icons/Feather';
 
 const proc = (v: number) => `${v.toFixed(2).replace('.', ',')}%`;
@@ -191,13 +192,9 @@ export function OfertaV10({
             </section>
           )}
 
-          {(tab === 'fundusze' || tab === 'obligacje' || tab === 'fiz') && (
-            <section className="corpSection">
-              <div className="corpCard ofSoon">
-                <p className="corpNote">Ta zakładka będzie w kolejnym etapie.</p>
-              </div>
-            </section>
-          )}
+          {tab === 'fundusze' && <OfertaFundusze />}
+          {tab === 'obligacje' && <OfertaObligacje />}
+          {tab === 'fiz' && <OfertaCertyfikaty />}
         </div>
       </div>
 
