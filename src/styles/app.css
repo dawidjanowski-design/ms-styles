@@ -3603,3 +3603,11 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .subNav .ofTabs { margin: 0; box-shadow: none; gap: 8px; }
 .subNav .ofTabs__tab { padding: 14px 12px; }
 .subNav .ofTabs__tab:first-child { margin-left: -12px; }
+/* Oferta: filtry w prawym panelu */
+.drawer.otDrawer { width: 420px; padding: 26px 26px 0; }
+.otDrawer__body { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; flex: 1; }
+.otDrawer__body .selectBtn { width: 100%; justify-content: space-between; }
+.otDrawer__extra { display: flex; flex-direction: column; gap: 18px; padding-top: 18px; border-top: 1px solid var(--divider); }
+.otDrawer__extra .otRange input { flex: 1; width: auto; }
+.otDrawer__extra .otRange { display: flex; }
+.otDrawer__foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 24px -26px 0; padding: 16px 26px 26px; background: var(--card-bg); border-top: 1px solid var(--divider); }

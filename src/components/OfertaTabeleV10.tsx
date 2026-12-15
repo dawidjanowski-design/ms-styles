@@ -5,9 +5,10 @@
    „Kup” jako zwykly przycisk, ktory ciemnieje po najechaniu na wiersz. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
 import { Pills } from './ui';
-import { ChevronDown, Download, Search, Sliders } from '../icons/Feather';
+import { ChevronDown, Download, Search, Sliders, X } from '../icons/Feather';
 
 type Col<T> = {
   id: string;
@@ -212,45 +213,61 @@ function Tabela<T>({
 
 /* -------------------------------- zakladki -------------------------------- */
 
-/* Wszystkie filtry w jednym oknie pod przyciskiem — zamiast rzedu dropdownow. */
-function Filtry({ pola, extra, aktywne }: { pola: string[]; extra?: ReactNode; aktywne?: number }) {
+/* Filtry w prawym panelu (ten sam co szuflada gotowki na Portfelu) — zamiast
+   rzedu dropdownow albo okienka pod przyciskiem. */
+function Filtry({ pola, extra, aktywne, wyniki }: { pola: string[]; extra?: ReactNode; aktywne?: number; wyniki: number }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    document.addEventListener('mousedown', out);
-    return () => document.removeEventListener('mousedown', out);
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
   }, [open]);
   return (
-    <div className="acctFilter" ref={ref}>
-      <button type="button" className={`btn otFilterBtn ${aktywne ? 'is-on' : ''}`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+    <>
+      <button type="button" className={`btn otFilterBtn ${aktywne ? 'is-on' : ''}`} aria-expanded={open} onClick={() => setOpen(true)}>
         <Sliders size={14} />
         Filtry
         {aktywne ? <span className="otFilterBtn__n">{aktywne}</span> : null}
       </button>
-      {open && (
-        <div className="acctFilter__menu otFilters__pop" role="dialog" aria-label="Filtry">
-          <div className="otFilters__grid">
-            {pola.map((p) => (
-              <span className="otMore__field" key={p}>
-                <span className="cfField__label">{p}</span>
-                <Select label="Wszystkie" />
-              </span>
-            ))}
-          </div>
-          {extra}
-          <div className="otFilters__foot">
-            <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>
-              Wyczyść
-            </button>
-            <button type="button" className="btn btn--primary" onClick={() => setOpen(false)}>
-              Pokaż wyniki
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+      {open &&
+        createPortal(
+          <div className="drawerRoot">
+            <div className="drawerBackdrop" onClick={() => setOpen(false)} />
+            <aside className="drawer otDrawer" role="dialog" aria-modal="true" aria-labelledby="otDrawerTitle">
+              <div className="drawer__head">
+                <div className="drawer__titleBlock">
+                  <h2 className="drawer__title" id="otDrawerTitle">
+                    Filtry
+                  </h2>
+                  <span className="drawer__sub">{aktywne ? `${aktywne} aktywny` : 'Brak aktywnych filtrów'}</span>
+                </div>
+                <button type="button" className="drawer__close" aria-label="Zamknij" onClick={() => setOpen(false)}>
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="otDrawer__body">
+                {pola.map((p) => (
+                  <span className="otMore__field" key={p}>
+                    <span className="cfField__label">{p}</span>
+                    <Select label="Wszystkie" />
+                  </span>
+                ))}
+                {extra}
+              </div>
+              <div className="otDrawer__foot">
+                <button type="button" className="btn btn--ghost" onClick={() => setOpen(false)}>
+                  Wyczyść
+                </button>
+                <button type="button" className="btn btn--primary" onClick={() => setOpen(false)}>
+                  Pokaż wyniki ({wyniki})
+                </button>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
@@ -280,7 +297,7 @@ export function OfertaFundusze() {
       lewa={
         <>
           <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub TFI" />
-          <Filtry pola={['TFI', 'Kategoria', 'Poziom ryzyka', 'Waluta', 'Geografia', 'SRI']} />
+          <Filtry pola={['TFI', 'Kategoria', 'Poziom ryzyka', 'Waluta', 'Geografia', 'SRI']} wyniki={rows.length} />
         </>
       }
       meta="wycena z 18.11.2026"
@@ -345,8 +362,9 @@ export function OfertaObligacje() {
           <Filtry
             pola={['Typ obligacji', 'Emitent', 'Waluta']}
             aktywne={obrot ? 1 : 0}
+            wyniki={rows.length}
             extra={
-              <div className="otFilters__extra">
+              <div className="otDrawer__extra">
                 <span className="otMore__field">
                   <span className="cfField__label">Data wykupu</span>
                   <span className="otRange">
@@ -404,7 +422,7 @@ export function OfertaCertyfikaty() {
       lewa={
         <>
           <Szukaj value={q} onChange={setQ} placeholder="Szukaj funduszu lub ISIN" />
-          <Filtry pola={['Fundusz / TFI', 'Waluta']} />
+          <Filtry pola={['Fundusz / TFI', 'Waluta']} wyniki={rows.length} />
         </>
       }
       meta="GPW Catalyst · odświeżono 10:38"
