@@ -14,11 +14,14 @@ const meta: Meta<P> = {
     icon: { control: 'select', options: Object.keys(ICON) },
   },
   render: ({ label, size, variant, icon, disabled }) => (
-    <button type="button" className={`btn ${variant === 'primary' ? 'btn--primary' : ''}`} style={{ ['--control-h' as string]: size === 'sm' ? '33px' : '36px' }} disabled={disabled} aria-disabled={disabled}>
+    /* sm = wysokosc przelacznika (33 px) — tak jak przyciski gotowki we wzorcu */
+    <span className={size === 'sm' ? 'cash__actions' : undefined}>
+    <button type="button" className={`btn ${variant === 'primary' ? 'btn--primary' : ''}`} disabled={disabled} aria-disabled={disabled}>
       {icon === 'strzałka' ? null : ICON[icon]}
       {label}
       {icon === 'strzałka' ? ICON[icon] : null}
     </button>
+    </span>
   ),
 };
 export default meta;

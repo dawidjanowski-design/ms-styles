@@ -5,3 +5,4 @@ body { background: var(--screen-bg); font-family: var(--font), -apple-system, 'S
 /* Strony dokumentacji: ten sam font co aplikacja (Storybook domyslnie daje Nunito) */
 .sbdocs, .sbdocs-content, .sbdocs p, .sbdocs li, .sbdocs td, .sbdocs th, .sbdocs h1, .sbdocs h2, .sbdocs h3 { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
 .sbdocs-content { color: var(--ink); }
+.sbdocs-wrapper { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
