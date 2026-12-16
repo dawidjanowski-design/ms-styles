@@ -184,7 +184,7 @@ export function AmListaV10({
                       <span className="amStrat__num">{a.number}</span>
                       <span className="amStrat__value">
                         <Amount int={a.amount} dec={a.decimals} className="amStrat__amount" />
-                        {a.id === AM_STRATEGIA.id && <span className="amPill amPill--inline">+{pln(AM_STRATEGIA.wynik)} · +{AM_STRATEGIA.ytd.toFixed(2).replace('.', ',')}% YTD</span>}
+                        {a.id === AM_STRATEGIA.id && <span className="amPill amPill--inline">+{AM_STRATEGIA.ytd.toFixed(2).replace('.', ',')}% YTD</span>}
                       </span>
                       {ryzyko > 0 && <Ryzyko v={ryzyko} />}
                       {szczeg && (
