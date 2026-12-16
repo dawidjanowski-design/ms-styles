@@ -6,3 +6,6 @@ body { background: var(--screen-bg); font-family: var(--font), -apple-system, 'S
 .sbdocs, .sbdocs-content, .sbdocs p, .sbdocs li, .sbdocs td, .sbdocs th, .sbdocs h1, .sbdocs h2, .sbdocs h3 { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
 .sbdocs-content { color: var(--ink); }
 .sbdocs-wrapper { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
+/* Komponenty osadzone w dokumentacji (Unstyled, podglady stories) — Inter jak w aplikacji,
+   takze w przyciskach i przelacznikach, ktore nie dziedzicza fontu z rodzica strony docs */
+.sb-unstyled, .sb-unstyled *:not(code), .docs-story, .docs-story *:not(code) { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
