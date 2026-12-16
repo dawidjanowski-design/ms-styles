@@ -389,11 +389,11 @@ function ZapisV10({
                 </div>
                 <div className="corpShell__foot">
                   <div className="corpShell__row cfFoot cfFoot--actions">
-                    <button type="button" className="btn btn--primary" onClick={onPortfolio}>
-                      Przejdź do portfela
-                    </button>
                     <button type="button" className="btn" onClick={onBack}>
                       Wróć do oferty
+                    </button>
+                    <button type="button" className="btn btn--primary" onClick={onPortfolio}>
+                      Przejdź do portfela
                     </button>
                   </div>
                 </div>

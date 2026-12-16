@@ -3405,7 +3405,7 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 }
 .cfCopy:hover { background: var(--row-hover); color: var(--ink); }
 .cfFoot { padding: 14px 20px; }
-.cfFoot--actions { display: flex; gap: 8px; }
+.cfFoot--actions { display: flex; justify-content: flex-end; gap: 8px; }
 .cfForm { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
 .cfField { display: flex; flex-direction: column; gap: 8px; }
 .cfField__label { font-size: 13px; color: var(--muted); }

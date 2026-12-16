@@ -297,9 +297,6 @@ function Wyplata({
           </div>
           <div className="corpShell__foot">
             <div className="corpShell__row cfFoot cfFoot--actions">
-              <button type="button" className="btn btn--primary" onClick={onBack}>
-                Wróć do portfela
-              </button>
               <button
                 type="button"
                 className="btn"
@@ -310,6 +307,9 @@ function Wyplata({
                 }}
               >
                 Nowa wypłata
+              </button>
+              <button type="button" className="btn btn--primary" onClick={onBack}>
+                Wróć do portfela
               </button>
             </div>
           </div>
