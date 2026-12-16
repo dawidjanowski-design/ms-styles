@@ -158,7 +158,6 @@ export default function App() {
           client={client}
           onOpenPortfolio={() => setScreen({ name: 'portfel' })}
           onOpenStrategy={() => setScreen({ name: 'account', id: 'am-konserwatywna' })}
-          onCash={() => setScreen({ name: 'cash', mode: 'wplata' })}
         />
       )}
       {/* Nr 10–13: wplata i wyplata gotowki (wireframe'y 1150:28–1150:505). */}

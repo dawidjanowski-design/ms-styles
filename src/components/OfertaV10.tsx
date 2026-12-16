@@ -25,12 +25,10 @@ export function OfertaV10({
   client,
   onOpenPortfolio,
   onOpenStrategy,
-  onCash,
 }: {
   client: ClientId;
   onOpenPortfolio: () => void;
   onOpenStrategy: () => void;
-  onCash: () => void;
 }) {
   const [tab, setTab] = useState<OfertaTab>('prywatne');
   const [info, setInfo] = useState<Emisja | null>(null);
