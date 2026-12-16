@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/blocks';
+import { ColorTable, TextTable } from '../_docs/Tokens';
+import { TEXT, SURFACE, BORDER, TONE, DATA } from '../_docs/tokens-data';
+
+<Meta title="Tokeny/Kolory" />
+
+# Kolory
+
+Wartości czytane na żywo z CSS stylistyki nr 13. **Token** to nazwa docelowa, **Zmienna dziś** — skąd wartość pochodzi teraz. Oznaczenia D1…D7 odsyłają do decyzji w audycie.
+
+## Tekst
+
+<TextTable items={TEXT} />
+
+## Powierzchnie
+
+<ColorTable items={SURFACE} />
+
+## Linie i obramowania
+
+<ColorTable items={BORDER} />
+
+## Statusy
+
+<ColorTable items={TONE} />
+
+## Dane — klasy aktywów
+
+Kolory wykresów i kropek legendy. Dziś zdefiniowane podwójnie: w CSS i w danych TS (D7).
+
+<ColorTable items={DATA} />

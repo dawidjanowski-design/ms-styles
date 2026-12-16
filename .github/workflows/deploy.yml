@@ -30,6 +30,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Storybook pod /storybook/
+        continue-on-error: true
+        run: npm run build-storybook -- --quiet
+
       - name: Dołącz wersję bez zależności pod /preview/
         run: |
           mkdir -p dist/preview/logos dist/src/styles

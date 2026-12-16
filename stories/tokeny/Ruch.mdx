@@ -1,0 +1,15 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Tokeny/Ruch" />
+
+# Ruch
+
+Jedna krzywa dla całego interfejsu: szybkie wejście, miękkie wyhamowanie. Czasy krótkie — interfejs finansowy ma reagować, nie animować się.
+
+- `ease.out` — `cubic-bezier(0.22, 0.61, 0.36, 1)`: wszystkie przejścia
+- `duration.fast` — 0,14 s: ikony, nawigacja, okruszki
+- `duration.base` — 0,18 s: przyciski, legenda, mozaika, segmenty wykresu
+- `duration.slow` — 0,26 s: nagłówek aplikacji przy przewijaniu
+- aliasy 0,12 / 0,16 / 0,2 s — paski przepływów, kafelki, karty (decyzja D17)
+
+Wszystkie animacje respektują `prefers-reduced-motion`.

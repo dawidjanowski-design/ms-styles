@@ -1,0 +1,4 @@
+/* Storybook: tlo ekranu i font jak w aplikacji */
+body { background: var(--screen-bg); font-family: var(--font), -apple-system, 'Segoe UI', sans-serif; }
+.sb-show-main.sb-main-padded { padding: 24px; }
+:root { --sb-line: #c9c9d1; --sb-neg: #c0392b; --sb-neg-line: #f1c4c0; }

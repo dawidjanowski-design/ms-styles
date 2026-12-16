@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Wprowadzenie" />
+
+# Design System Strefy Klienta
+
+Biblioteka komponentów i zasad dla portalu klienta **Michael / Ström**.
+
+**Wzorzec:** stylistyka **nr 13**, ekrany **Portfel** i **Obligacje korporacyjne**. Te dwa ekrany są punktem odniesienia: komponenty w tym Storybooku mają je odtwarzać 1:1, a każda zmiana jest sprawdzana screenami referencyjnymi (`docs/design-system/ref/`).
+
+## Jak to jest ułożone
+
+| Sekcja | Co zawiera |
+|---|---|
+| **Zasady** | reguły, które obowiązują na każdym ekranie — z przykładami tak / nie |
+| **Tokeny** | kolory, typografia, odstępy, promienie, cienie, ruch — wartości czytane na żywo z CSS |
+| **Podstawy** | kwota, przyciski, przełącznik, dropdowny, statusy, ikony |
+| **Kontenery** | nagłówek aplikacji, sekcja, karta |
+| **Dane** | tabele, legenda, Pełna tabela |
+| **Wykresy** | mozaika emitentów, donut |
+| **Domenowe** | karta rachunku, karta klasy aktywów, gotówka |
+| **Wzorce** | pełne ekrany Portfel i Obligacje korporacyjne |
+
+## Stan
+
+- **Etap 1 (teraz):** Storybook pokazuje obecne komponenty prototypu w stylistyce nr 13, tokeny z audytu i zasady.
+- **Etap 2:** wyciąganie komponentów do `src/ds/` i tokenów do jednego pliku — według decyzji D1–D21 z audytu (`docs/design-system/01-audyt.md`).
+- **Etap 3:** przepięcie ekranów wzorcowych na komponenty DS (różnica na screenach = 0 px), potem pozostałe ekrany.
+
+Tokeny w kolumnie „Token” to **nazwy docelowe**. Kolumna „Zmienna dziś” pokazuje, skąd wartość pochodzi teraz.

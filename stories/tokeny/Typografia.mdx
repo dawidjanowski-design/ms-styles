@@ -1,0 +1,21 @@
+import { Meta } from '@storybook/blocks';
+import { TypeScale } from '../_docs/Tokens';
+import { TYPE } from '../_docs/tokens-data';
+
+<Meta title="Tokeny/Typografia" />
+
+# Typografia
+
+Font **Inter**, wagi **400** i **500**. Minimum **13 px**. Kwoty i tabele: `font-variant-numeric: tabular-nums`.
+
+<TypeScale items={TYPE} />
+
+## Letter-spacing
+
+| Token | Wartość | Gdzie |
+|---|---|---|
+| `tracking.tight` | −0,01 em | kwoty, przyciski, nagłówki tabel |
+| `tracking.tighter` | −0,02 em | tytuł strony, legenda |
+| `tracking.numbers` | +0,04 em | numery rachunków `00-00-006858` |
+
+Animowane cyfry kwoty (komponent `Amount` / Roll) liczą wysokość wiersza z rozmiaru × 1,2 — stąd wartości 21,6 px w audycie. To wartość wewnętrzna komponentu, nie token.

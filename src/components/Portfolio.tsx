@@ -54,7 +54,7 @@ const SWAP = { am: CASH.id, [CASH.id]: 'am' } as Record<string, string>;
 const colorId = (id: string, s: StyleId) => (s === '9' ? SWAP[id] ?? id : id);
 
 /* Nr 10 nie wnosi wlasnej palety ani kolejnosci — to nr 2 z inna trescia. */
-const paletteOf = (s: StyleId): '1' | '2' | '3' | '4' | '5' =>
+export const paletteOf = (s: StyleId): '1' | '2' | '3' | '4' | '5' =>
   s === 'makieta' ? '1' : s === '10' ? '2'
     : s === '6' || s === '7' || s === '8' || s === '9' ? '4' : s;
 /** Kolejnosc pozycji w makiecie jest taka jak w nr 2. */
@@ -79,7 +79,7 @@ export const META: Record<
 };
 
 /** Nazwa klasy; nr 10 (i nr 1) uzywa pelnych nazw z wireframe'ow. */
-const nameOf = (id: string, styleId: StyleId) =>
+export const nameOf = (id: string, styleId: StyleId) =>
   ((styleId === '10' || styleId === '1') && V10_NAMES[id]) || META[id].name;
 
 /** Kolejność pozycji różni się między stylistykami; gotówka zawsze na końcu. */
@@ -140,7 +140,7 @@ export function AllocationChart({
 
 /* ----------------------------- legenda ----------------------------- */
 
-function LegendRow({
+export function LegendRow({
   id,
   color,
   name,
@@ -328,7 +328,7 @@ export function Legend({
    byly to dwa puste prostokaty obok jednej realnej kwoty. */
 const isEmpty = (c: CashCard) => c.amount.replace(/\s/g, '') === '0';
 
-function CashOverview({
+export function CashOverview({
   cards,
   onOpenTransit,
   zeroAsNumber = false,
@@ -453,7 +453,7 @@ function walutyRachunku(id: string) {
   return ['PLN', 'EUR', 'USD'].filter((x) => c.has(x) || (x === 'PLN' && c.size === 0));
 }
 
-function V10AccountCard({
+export function V10AccountCard({
   account,
   styleId,
   onOpen,
@@ -587,7 +587,7 @@ function V10AccountCard({
    ktorego jeszcze nie ma, ma stac tam, gdzie by ten rachunek stanal.
    „Dodaj" i „Otworz" zostaja rozne: kolejny rachunek maklerski mozna miec,
    IKZE albo sie ma, albo nie. */
-function V10AddTile({ title, sub, onClick }: { title: string; sub: string; onClick?: () => void }) {
+export function V10AddTile({ title, sub, onClick }: { title: string; sub: string; onClick?: () => void }) {
   return (
     <button type="button" className="v10Add" onClick={onClick}>
       <span className="v10Add__plus">
@@ -891,7 +891,7 @@ export function TrendValue({ value, on }: { value: string; on: boolean }) {
   );
 }
 
-function AssetCard({
+export function AssetCard({
   asset,
   styleId,
   onOpen,

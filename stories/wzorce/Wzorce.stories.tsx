@@ -1,0 +1,38 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { useState } from 'react';
+import { AppHeader } from '../../src/components/ui';
+import { PortfolioScreen } from '../../src/components/Portfolio';
+import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
+import { CURRENCIES, type Currency } from '../../src/data/currencies';
+
+/**
+ * Ekrany wzorcowe stylistyki nr 13. Każdy komponent DS ma je odtwarzać 1:1 —
+ * screeny referencyjne: `docs/design-system/ref/`.
+ */
+const meta: Meta = { title: 'Wzorce', parameters: { layout: 'fullscreen', a11y: { disable: true } } };
+export default meta;
+
+export const Portfel: StoryObj = {
+  render: () => {
+    const [cur, setCur] = useState<Currency>(CURRENCIES[0]);
+    return (
+      <>
+        <AppHeader active="Portfel" styleId="10" client="dj" />
+        <PortfolioScreen styleId="10" currency={cur} onCurrencyChange={setCur} onOpenAsset={() => {}} onOpenAccount={() => {}} onCash={() => {}} client="dj" variant="12" />
+      </>
+    );
+  },
+};
+
+export const ObligacjeKorporacyjne: StoryObj = {
+  name: 'Obligacje korporacyjne',
+  render: () => {
+    const [cur, setCur] = useState<Currency>(CURRENCIES[0]);
+    return (
+      <>
+        <AppHeader active="Portfel" styleId="10" client="dj" />
+        <CorpBondsV10 currency={cur} onCurrencyChange={setCur} onBack={() => {}} onOpenIssuer={() => {}} onOpenSeries={() => {}} variant="13" client="dj" />
+      </>
+    );
+  },
+};

@@ -1,0 +1,126 @@
+import { Meta } from '@storybook/blocks';
+import { DoDont, Pair } from './_docs/Tokens';
+import { Amount, Pills } from '../src/components/ui';
+import { OpStatus } from '../src/components/OpsBitsV10';
+
+<Meta title="Zasady" />
+
+# Zasady
+
+Obowiązują na każdym ekranie Strefy Klienta. Wzorcem są ekrany Portfel i Obligacje korporacyjne w stylistyce nr 13.
+
+## 1. Tekst ma co najmniej 13 px
+
+Najmniejszy tekst w interfejsie to 13 px — także podpisy, nagłówki tabel i etykiety osi.
+
+<Pair>
+  <DoDont ok note="podpis 13 px w kolorze muted">
+    <span style={{ fontSize: 13, color: 'var(--muted)' }}>VHI1128 · 400 szt. · PLN</span>
+  </DoDont>
+  <DoDont ok={false} note="11 px jest nieczytelne w tabelach finansowych">
+    <span style={{ fontSize: 11, color: 'var(--muted)' }}>VHI1128 · 400 szt. · PLN</span>
+  </DoDont>
+</Pair>
+
+## 2. Jeden szary dla treści drugorzędnych
+
+Etykiety, podpisy i nagłówki tabel mają jeden kolor: `text.muted`. Nie dodajemy kolejnych odcieni szarości.
+
+<Pair>
+  <DoDont ok note="etykieta muted, wartość primary">
+    <span style={{ display: 'grid', gap: 2 }}>
+      <span style={{ fontSize: 13, color: 'var(--muted)' }}>Wartość nominalna</span>
+      <span style={{ fontSize: 18, fontWeight: 500, color: 'var(--ink)' }}>1 779 800,00 PLN</span>
+    </span>
+  </DoDont>
+  <DoDont ok={false} note="trzy różne szarości na jednej karcie">
+    <span style={{ display: 'grid', gap: 2 }}>
+      <span style={{ fontSize: 13, color: 'var(--nav-idle)' }}>Wartość nominalna</span>
+      <span style={{ fontSize: 18, fontWeight: 500, color: 'var(--legend-name)' }}>1 779 800,00 PLN</span>
+      <span style={{ fontSize: 13, color: 'var(--chev)' }}>suma nominałów serii</span>
+    </span>
+  </DoDont>
+</Pair>
+
+## 3. Przełączniki i filtry stoją nad sekcją
+
+Przełączniki widoku, waluty, okresu i filtry są w nagłówku sekcji — nad kartą, wyrównane do prawej. Karta zawiera same dane.
+
+<Pair>
+  <DoDont ok note="tytuł po lewej, przełącznik po prawej, nad kartą">
+    <div style={{ width: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <h2 className="sectionTitle" style={{ margin: 0 }}>Struktura portfela</h2>
+        <Pills items={['Nominał', 'Wartość']} value="Nominał" onChange={() => {}} />
+      </div>
+      <div className="acctCard" style={{ height: 56 }} />
+    </div>
+  </DoDont>
+  <DoDont ok={false} note="przełącznik schowany w karcie">
+    <div className="acctCard" style={{ width: '100%' }}>
+      <h2 className="sectionTitle" style={{ margin: 0 }}>Struktura portfela</h2>
+      <Pills items={['Nominał', 'Wartość']} value="Nominał" onChange={() => {}} />
+    </div>
+  </DoDont>
+</Pair>
+
+## 4. Jeden główny przycisk na ekranie
+
+Grafitowy przycisk główny jest jeden — dla najważniejszej akcji. Pozostałe akcje to białe przyciski drugorzędne.
+
+<Pair>
+  <DoDont ok note="jeden główny, reszta drugorzędne">
+    <button className="btn btn--primary">Wpłać</button>
+    <button className="btn">Wypłać</button>
+    <button className="btn">Przelej</button>
+  </DoDont>
+  <DoDont ok={false} note="trzy główne — nic nie jest najważniejsze">
+    <button className="btn btn--primary">Wpłać</button>
+    <button className="btn btn--primary">Wypłać</button>
+    <button className="btn btn--primary">Przelej</button>
+  </DoDont>
+</Pair>
+
+## 5. Kwoty
+
+- Format `1 234 567,89 PLN` — spacja tysięcy, przecinek dziesiętny, waluta po kwocie.
+- W dużych kwotach grosze i waluta są mniejsze i jaśniejsze (komponent `Amount`).
+- Cyfry tabelaryczne (`tabular-nums`) w kwotach i tabelach.
+- Minus to znak `−` (U+2212), nie dywiz.
+
+<Pair>
+  <DoDont ok note="Amount: grosze mniejsze, cyfry tabelaryczne">
+    <Amount int="1 792 922" dec=",00 PLN" />
+  </DoDont>
+  <DoDont ok={false} note="kropka dziesiętna, waluta przed kwotą, dywiz jako minus">
+    <span style={{ fontSize: 24, fontWeight: 500 }}>PLN 1,792,922.00 / -45,000</span>
+  </DoDont>
+</Pair>
+
+## 6. Daty
+
+`DD.MM.RRRR` w tekstach i tabelach (`18.11.2026`). Na osiach wykresów skróty miesięcy po polsku: `sty, lut, mar, kwi, maj, cze, lip, sie, wrz, paź, lis, gru`.
+
+## 7. Puste stany pokazują zero
+
+Kafelek bez wartości zostaje na swoim miejscu, z wartością 0 i wyszarzony. Nie chowamy go, żeby układ się nie przesuwał.
+
+## 8. Statusy mają stałe kolory
+
+<div style={{ display: 'flex', gap: 12, margin: '12px 0 32px' }}>
+  <OpStatus status="Rozliczone" />
+  <OpStatus status="W rozliczeniu" />
+  <OpStatus status="Środki zablokowane" />
+</div>
+
+## 9. Bez uzasadnień w interfejsie
+
+Interfejs mówi, co jest, a nie dlaczego tak to zaprojektowano. Tekst pomocniczy tłumaczy liczby („kupony, ważone wartością”), nie decyzje projektowe.
+
+## 10. Kolory tylko z tokenów
+
+W komponentach nie wpisujemy kolorów na sztywno — wartości są wyłącznie w CSS (tokeny). Kolory danych (klasy aktywów) też pochodzą z tokenów `data.*`.
+
+## 11. Język
+
+Cały interfejs po polsku, z polskimi znakami i odmianą liczebników („1 seria, 2 serie, 5 serii”).
