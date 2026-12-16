@@ -137,7 +137,7 @@ export default function App() {
         <DashboardScreen
           styleId={styleId}
           onOpenPortfolio={() => setScreen({ name: 'portfel' })}
-          onOpenAsset={(id) => setScreen({ name: 'asset', id })}
+          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'account', id: 'am-konserwatywna' } : { name: 'asset', id })}
         />
       )}
       {screen.name === 'portfel' && (
@@ -145,7 +145,7 @@ export default function App() {
           styleId={styleId}
           currency={currency}
           onCurrencyChange={setCurrency}
-          onOpenAsset={(id) => setScreen({ name: 'asset', id })}
+          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'account', id: 'am-konserwatywna' } : { name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
           onCash={styleId === '10' ? (mode) => setScreen({ name: 'cash', mode }) : undefined}
           client={client}
@@ -157,6 +157,7 @@ export default function App() {
           key={client}
           client={client}
           onOpenPortfolio={() => setScreen({ name: 'portfel' })}
+          onOpenStrategy={() => setScreen({ name: 'account', id: 'am-konserwatywna' })}
           onCash={() => setScreen({ name: 'cash', mode: 'wplata' })}
         />
       )}

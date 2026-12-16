@@ -24,10 +24,12 @@ const proc = (v: number) => `${v.toFixed(2).replace('.', ',')}%`;
 export function OfertaV10({
   client,
   onOpenPortfolio,
+  onOpenStrategy,
   onCash,
 }: {
   client: ClientId;
   onOpenPortfolio: () => void;
+  onOpenStrategy: () => void;
   onCash: () => void;
 }) {
   const [tab, setTab] = useState<OfertaTab>('prywatne');
@@ -152,10 +154,10 @@ export function OfertaV10({
                       <div className="ofCard__actions">
                         {mam ? (
                           <>
-                            <button type="button" className="btn btn--primary" onClick={onOpenPortfolio}>
-                              Zobacz w Portfelu
+                            <button type="button" className="btn btn--primary" onClick={onOpenStrategy}>
+                              Zobacz strategię
                             </button>
-                            <button type="button" className="btn" onClick={onCash}>
+                            <button type="button" className="btn" onClick={onOpenStrategy}>
                               Dopłać środki
                             </button>
                           </>

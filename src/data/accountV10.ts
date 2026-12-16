@@ -197,21 +197,34 @@ export const V10_ACCOUNT_DETAIL: Record<string, V10AccountDetail> = {
         name: 'Obligacje korporacyjne',
         total: '340 000,00 PLN',
         positions: [
-          { name: 'Nordvik Development', sub: '1 seria · B', value: '200 000,00 PLN' },
-          { name: 'Victoria Dom', sub: '1 seria · B2', value: '140 000,00 PLN', link: { kind: 'series', id: 'vid0928' } },
+          { name: 'VEHIS', sub: '2 serie · K, M', value: '90 000,00 PLN', link: { kind: 'issuer', id: 'VEHIS' } },
+          { name: 'Nordvik Development', sub: '1 seria · B', value: '80 000,00 PLN' },
+          { name: 'Victoria Dom', sub: '1 seria · B2', value: '60 000,00 PLN', link: { kind: 'series', id: 'vid0928' } },
+          { name: 'Dekpol', sub: '2 serie · C, D', value: '50 000,00 PLN' },
+          { name: 'PragmaGO', sub: '1 seria · E2', value: '40 000,00 PLN' },
+          { name: 'Polmax Energia', sub: '1 seria · A', value: '20 000,00 PLN' },
         ],
       },
       {
         asset: 'fio',
         name: 'Fundusze Inwestycyjne Otwarte',
         total: '120 000,00 PLN',
-        positions: [{ name: 'Skarbiec Value (Skarbiec FIO)', sub: '800 jednostek', value: '120 000,00 PLN' }],
+        positions: [
+          { name: 'Skarbiec Value (Skarbiec FIO)', sub: '466,7 × 150,00 PLN', value: '70 000,00 PLN' },
+          { name: 'Generali Obligacji Uniwersalny (Esaliens Parasol FIO)', sub: '500 × 100,00 PLN', value: '50 000,00 PLN' },
+        ],
       },
     ],
     transactions: [
+      { date: '13.11.2026', type: 'Wpłata na IKE', instrument: 'z rachunku mBank', amount: '+10 000,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
+      { date: '30.10.2026', type: 'Wypłata odsetek', instrument: 'VEHIS, seria K', amount: '+1 840,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
       { date: '30.09.2026', type: 'Wypłata odsetek', instrument: 'Nordvik Development, seria B', amount: '+2 710,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
+      { date: '15.09.2026', type: 'Zakup obligacji', instrument: 'PragmaGO, seria E2', amount: '−40 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
       { date: '01.07.2026', type: 'Nabycie jednostek', instrument: 'Skarbiec Value (Skarbiec FIO)', amount: '−30 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
+      { date: '12.05.2026', type: 'Zapis na obligacje', instrument: 'Dekpol, seria D', amount: '−25 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
+      { date: '10.04.2026', type: 'Nabycie jednostek', instrument: 'Generali Obligacji Uniwersalny (Esaliens Parasol FIO)', amount: '−50 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
       { date: '31.03.2026', type: 'Zakończenie inwestycji', instrument: 'VEHIS, seria E', amount: '+4 200,00 PLN', inflow: true, status: 'Zakończona', kind: 'operacja', closes: true },
+      { date: '20.01.2026', type: 'Wpłata na IKE', instrument: 'z rachunku mBank', amount: '+20 000,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
     ],
   },
   /* IKZE po otwarciu — wireframe P06b (1137:654): pierwsza wplata 10 000 PLN
@@ -233,7 +246,7 @@ export const V10_ACCOUNT_DETAIL: Record<string, V10AccountDetail> = {
     },
     opened: {
       title: 'Rachunek otwarty 17.11.2026',
-      text: 'Pierwsze zlecenie jest w rozliczeniu — obligacje pojawią się w aktywach 19.11.2026. Do limitu na ten rok zostało Ci 2 200,00 PLN.',
+      text: 'Pierwsze zlecenia rozliczyliśmy 19.11.2026 — obligacje VEHIS i PragmaGO są już w aktywach. Do limitu na ten rok zostało Ci 2 200,00 PLN.',
     },
     cash: [
       {
@@ -248,8 +261,22 @@ export const V10_ACCOUNT_DETAIL: Record<string, V10AccountDetail> = {
         note: 'Limit wpłat 2026 · pozostało 2 200,00 PLN',
       },
     ],
-    groups: [],
-    transactions: [],
+    groups: [
+      {
+        asset: 'corp',
+        name: 'Obligacje korporacyjne',
+        total: '10 000,00 PLN',
+        positions: [
+          { name: 'VEHIS', sub: '1 seria · K · 6 szt.', value: '6 000,00 PLN', link: { kind: 'issuer', id: 'VEHIS' } },
+          { name: 'PragmaGO', sub: '1 seria · E2 · 4 szt.', value: '4 000,00 PLN' },
+        ],
+      },
+    ],
+    transactions: [
+      { date: '17.11.2026', type: 'Zakup obligacji', instrument: 'PragmaGO, seria E2', amount: '−4 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
+      { date: '17.11.2026', type: 'Zakup obligacji', instrument: 'VEHIS, seria K', amount: '−6 000,00 PLN', status: 'Rozliczone', kind: 'operacja' },
+      { date: '17.11.2026', type: 'Wpłata na IKZE', instrument: 'z rachunku mBank', amount: '+10 000,00 PLN', inflow: true, status: 'Rozliczone', kind: 'przeplyw' },
+    ],
   },
   /* OKI — wireframe'y P04 (1134:197 transfer wlaczony, 1121:2362 wylaczony).
      Wartosc jak na karcie OKI w Portfelu: obligacje 729 120 + wolna gotowka

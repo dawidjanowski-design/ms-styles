@@ -255,7 +255,7 @@ export function Legend({
       value={styleId === '1' ? r.value.replace(/^≈\s*/, '') : r.value}
       hot={hot}
       setHot={setHot}
-      onOpen={onOpenAsset && DETAIL_ASSETS.has(r.id) ? () => onOpenAsset(r.id) : undefined}
+      onOpen={onOpenAsset && (DETAIL_ASSETS.has(r.id) || (styleId === '10' && r.id === 'am')) ? () => onOpenAsset(r.id) : undefined}
     />
   );
 
@@ -608,7 +608,7 @@ const IKZE_KARTA = {
   decimals: ',00 PLN',
   limit: { label: 'Limit wpłat 2026', value: '10 000,00 PLN z 12 200,00 PLN', left: 'pozostało 2 200,00 PLN', progress: 10000 / 12200 },
   positions: [
-    { asset: 'corp', label: 'Obligacje korporacyjne · w rozliczeniu', value: '10 000,00 PLN' },
+    { asset: 'corp', label: 'Obligacje korporacyjne', value: '10 000,00 PLN' },
     { asset: 'cash', label: 'Wolna gotówka', value: '0,00 PLN' },
   ],
 };
@@ -660,7 +660,7 @@ function AccountsV10({
                 key={a.id}
                 account={a}
                 styleId={styleId}
-                onOpenPosition={onOpenPosition}
+                onOpenPosition={a.id.startsWith('am-') ? () => onOpenAccount(a.id) : onOpenPosition}
                 /* Ekran rachunku jest na razie tylko dla Glownego — w prototypie
                    kazda karta (u Dawida) prowadzi wlasnie tam. */
                 onOpen={
@@ -1485,7 +1485,7 @@ export function PortfolioScreen({
                     scen
                       ? undefined
                       : (asset) =>
-                          asset === 'cash' ? setCashKind('Wolna gotówka') : onOpenAsset(DETAIL_ASSETS.has(asset) ? asset : 'corp')
+                          asset === 'cash' ? setCashKind('Wolna gotówka') : onOpenAsset(DETAIL_ASSETS.has(asset) || asset === 'am' ? asset : 'corp')
                   }
                 />
               ) : view === 'Aktywa' ? (
@@ -1500,7 +1500,7 @@ export function PortfolioScreen({
                          korporacyjnych — w nr 10 kazda karta prowadzi tam. */
                       onOpen={
                         openAsset && (DETAIL_ASSETS.has(a.id) || styleId === '10')
-                          ? () => openAsset(DETAIL_ASSETS.has(a.id) ? a.id : 'corp')
+                          ? () => openAsset(DETAIL_ASSETS.has(a.id) || (styleId === '10' && a.id === 'am') ? a.id : 'corp')
                           : undefined
                       }
                     />
