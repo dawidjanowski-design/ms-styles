@@ -6,47 +6,15 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { konta, parseZl, zl, type Konto } from './CashFlowV10';
-import { Amount, Pills } from './ui';
+import { Amount } from './ui';
+import { AmChartV10 } from './AmChartV10';
 import { Check, ChevronRight, X } from '../icons/Feather';
 
 const pln = (v: number) => `${zl(v)} PLN`;
 const pct = (v: number, d = 1) => `${v.toFixed(d).replace('.', ',')}%`;
-const OKRESY = ['1M', '3M', '6M', 'YTD', '1R', '3L'] as const;
 const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 
-/* Kurs strategii i benchmarku — szereg odtwarzalny z ziarna okresu,
-   konczy sie na wyniku strategii za YTD. Tylko ksztalt, bez osi wartosci. */
-function szereg(seed: number, n: number, koniec: number, szum: number) {
-  let s = seed;
-  const los = () => ((s = (s * 9301 + 49297) % 233280) / 233280 - 0.5) * szum;
-  const out: number[] = [];
-  for (let i = 0; i < n; i++) out.push((koniec * i) / (n - 1) + los());
-  out[n - 1] = koniec;
-  return out;
-}
-
-function Wykres({ okres }: { okres: string }) {
-  const i = OKRESY.indexOf(okres as (typeof OKRESY)[number]);
-  const skala = [0.4, 1.2, 2.4, 1, 5.6, 14][i] ?? 1;
-  const st = szereg(17 + i, 48, S.ytd * skala, 1.1);
-  const bm = szereg(91 + i, 48, S.ytd * skala * 0.82, 0.8);
-  const all = [...st, ...bm];
-  const min = Math.min(...all);
-  const max = Math.max(...all);
-  const W = 1000;
-  const H = 200;
-  const pts = (a: number[]) => a.map((v, k) => `${((k / (a.length - 1)) * W).toFixed(1)},${(H - ((v - min) / (max - min || 1)) * (H - 16) - 8).toFixed(1)}`).join(' ');
-  return (
-    <svg className="amChart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <line x1="0" x2={W} y1={H - 1} y2={H - 1} className="amChart__axis" />
-      <polyline points={pts(bm)} className="amChart__bm" />
-      <polyline points={pts(st)} className="amChart__st" />
-    </svg>
-  );
-}
-
 export function AmStrategiaV10({ onBack }: { onBack: () => void }) {
-  const [okres, setOkres] = useState('YTD');
   const [okno, setOkno] = useState<'dodaj' | 'wyplac' | null>(null);
   const lista = useMemo(() => konta(V10_ACCOUNT_GROUPS).filter((k) => k.id === 'glowny' || k.id === 'oki' || k.id === 'emisje'), []);
   const zmiana = S.wplata.value + S.wynik;
@@ -85,28 +53,8 @@ export function AmStrategiaV10({ onBack }: { onBack: () => void }) {
             </div>
           </div>
 
-          {/* Kurs strategii */}
-          <section className="corpSection">
-            <div className="corpSection__head">
-              <h2 className="sectionTitle">Kurs strategii</h2>
-              <div className="corpSection__actions">
-                <Pills items={OKRESY} value={okres} onChange={setOkres} />
-              </div>
-            </div>
-            <div className="acctCard amCard">
-              <Wykres okres={okres} />
-              <div className="amLegend">
-                <span>
-                  <i className="amDot amDot--st" />
-                  Strategia
-                </span>
-                <span>
-                  <i className="amDot amDot--bm" />
-                  Benchmark · {S.benchmark}
-                </span>
-              </div>
-            </div>
-          </section>
+          {/* Kurs strategii — interaktywny wykres */}
+          <AmChartV10 ytd={S.ytd} benchmark={S.benchmark} />
 
           {/* Twoje srodki w okresie + akcje */}
           <section className="corpSection">

@@ -3751,3 +3751,42 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amCheck input { margin-top: 3px; accent-color: var(--ink); }
 .amRows .cfData__row { padding-left: 0; padding-right: 0; }
 .amDone { border-bottom: 0; }
+
+/* ---------- Nr 10–13: interaktywny wykres strategii AM ---------- */
+.amChartCard { gap: 12px; }
+.amChartHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 64px; }
+.amChartHead__main { display: flex; flex-direction: column; gap: 2px; }
+.amChartHead__val { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.amChartHead__val.is-pos, .amChartHead strong.is-pos { color: #046816; }
+.amChartHead__val.is-neg, .amChartHead strong.is-neg { color: #b42318; }
+.amChartHead__side { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
+.amChartHead__side strong { margin-left: 6px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amChartBox { position: relative; width: 100%; }
+.amChart2 { display: block; width: 100%; height: 280px; cursor: crosshair; touch-action: pan-y; user-select: none; outline: none; }
+.amChart2:focus-visible { box-shadow: 0 0 0 2px var(--ink); border-radius: 8px; }
+.amChart2__grid { stroke: var(--divider); stroke-width: 1; }
+.amChart2__zero { stroke: #c9c9d1; stroke-width: 1; stroke-dasharray: 3 4; }
+.amChart2__yl, .amChart2__xl { font-size: 13px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.amChart2__st, .amChart2__bm { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.amChart2__st { stroke: #5b3fd6; stroke-width: 2; }
+.amChart2__bm { stroke: #a9a9b4; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.amChart2__stopA { stop-color: #5b3fd6; stop-opacity: 0.14; }
+.amChart2__stopB { stop-color: #5b3fd6; stop-opacity: 0; }
+.amChart2__lines { animation: amReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes amReveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.amChart2__vline { stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.amChart2__dotSt { fill: #5b3fd6; stroke: #fff; stroke-width: 2; }
+.amChart2__dotBm { fill: #a9a9b4; stroke: #fff; stroke-width: 2; }
+.amChart2__sel { fill: #5b3fd6; opacity: 0.07; }
+.amTip { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #fff; box-shadow: 0 6px 24px rgba(20, 20, 40, 0.12), 0 0 0 1px rgba(20, 20, 40, 0.05); font-size: 13px; color: var(--muted); pointer-events: none; white-space: nowrap; transition: left 0.06s linear, top 0.12s ease; }
+.amTip__date { color: var(--ink); font-weight: 500; }
+.amTip__row { display: flex; align-items: center; gap: 8px; }
+.amTip__row strong { margin-left: auto; padding-left: 16px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amDot--bm { background: #a9a9b4; }
+.amLegend__btn { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.amLegend__btn.is-off { opacity: 0.4; text-decoration: line-through; }
+.amLegend__hint { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .amChart2__lines { animation: none; } .amTip { transition: none; } }
+.amLegend { align-items: center; min-height: 32px; }
+.amLegend__actions { margin-left: auto; display: flex; gap: 8px; }
+.amLegend__actions .btn { height: 32px; padding: 0 14px; font-size: 13px; }
