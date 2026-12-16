@@ -31,7 +31,7 @@ const preview: Preview = {
     },
     options: {
       storySort: {
-        order: ['Wprowadzenie', 'Zasady', 'Tokeny', ['Kolory', 'Typografia', 'Odstępy', 'Promienie i cienie', 'Ruch'], 'Podstawy', 'Kontenery', 'Dane', 'Wykresy', 'Domenowe', 'Wzorce'],
+        order: ['Start', ['Wprowadzenie', 'Zasady'], 'Tokeny', ['Kolory', 'Typografia', 'Odstępy', 'Promienie i cienie', 'Ruch'], 'Podstawy', 'Kontenery', 'Dane', 'Wykresy', 'Domenowe', 'Wzorce'],
       },
     },
     a11y: { config: { rules: [] } },

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { IssuerMosaicV10 } from '../../src/components/IssuerMosaicV10';
-import { IssuerDonutV10 } from '../../src/components/IssuerDonutV10';
 import { CURRENCIES } from '../../src/data/currencies';
 
 /** Struktura emitentów: mozaika (treemap) — wielkość kafelka = udział emitenta. Hover wyróżnia, klik otwiera emitenta. */
@@ -15,4 +14,3 @@ export default meta;
 type S = StoryObj<typeof IssuerMosaicV10>;
 
 export const Mozaika: S = {};
-export const Donut: S = { render: (a) => <IssuerDonutV10 currency={a.currency} onOpenIssuer={() => {}} /> };

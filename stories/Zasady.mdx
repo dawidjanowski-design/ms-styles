@@ -1,9 +1,9 @@
-import { Meta } from '@storybook/blocks';
+import { Meta, Unstyled } from '@storybook/blocks';
 import { DoDont, Pair } from './_docs/Tokens';
 import { Amount, Pills } from '../src/components/ui';
 import { OpStatus } from '../src/components/OpsBitsV10';
 
-<Meta title="Zasady" />
+<Meta title="Start/Zasady" />
 
 # Zasady
 
@@ -107,11 +107,13 @@ Kafelek bez wartości zostaje na swoim miejscu, z wartością 0 i wyszarzony. Ni
 
 ## 8. Statusy mają stałe kolory
 
-<div style={{ display: 'flex', gap: 12, margin: '12px 0 32px' }}>
-  <OpStatus status="Rozliczone" />
-  <OpStatus status="W rozliczeniu" />
-  <OpStatus status="Środki zablokowane" />
-</div>
+<Unstyled>
+  <div style={{ display: 'flex', gap: 12, margin: '12px 0 32px' }}>
+    <OpStatus status="Rozliczone" />
+    <OpStatus status="W rozliczeniu" />
+    <OpStatus status="Środki zablokowane" />
+  </div>
+</Unstyled>
 
 ## 9. Bez uzasadnień w interfejsie
 

@@ -2,3 +2,6 @@
 body { background: var(--screen-bg); font-family: var(--font), -apple-system, 'Segoe UI', sans-serif; }
 .sb-show-main.sb-main-padded { padding: 24px; }
 :root { --sb-line: #c9c9d1; --sb-neg: #c0392b; --sb-neg-line: #f1c4c0; }
+/* Strony dokumentacji: ten sam font co aplikacja (Storybook domyslnie daje Nunito) */
+.sbdocs, .sbdocs-content, .sbdocs p, .sbdocs li, .sbdocs td, .sbdocs th, .sbdocs h1, .sbdocs h2, .sbdocs h3 { font-family: var(--font), -apple-system, 'Segoe UI', sans-serif !important; }
+.sbdocs-content { color: var(--ink); }

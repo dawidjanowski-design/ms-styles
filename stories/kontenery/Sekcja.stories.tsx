@@ -17,7 +17,7 @@ const meta: Meta<P> = {
   },
   render: ({ title, sub, actions, card }) => {
     const [v, setV] = useState('Nominał');
-    const cls = card === 'elevated' ? 'acctCard' : card === 'sunken' ? 'corpCard' : 'corpCard corpShell';
+    const cls = card === 'elevated' ? 'acctCard' : card === 'sunken' ? 'corpCard corpShell' : 'corpCard';
     return (
       <section className="corpSection">
         <div className="corpSection__head">

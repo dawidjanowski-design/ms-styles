@@ -1,6 +1,7 @@
 /* Bloki do stron „Tokeny” — wartosci czytane na zywo z CSS (stylistyka nr 13),
    wiec strona zawsze pokazuje to, co naprawde jest w tokens.css / app.css. */
 import { useEffect, useState, type ReactNode } from 'react';
+import { Unstyled } from '@storybook/blocks';
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -124,7 +125,10 @@ export const TypeScale = ({ items }: { items: FontTok[] }) => (
 /* „Tak / Nie” do strony Zasady */
 export const DoDont = ({ ok, children, note }: { ok: boolean; children: ReactNode; note: string }) => (
   <div style={{ border: `1px solid ${ok ? 'var(--c-corp-soft)' : 'var(--sb-neg-line)'}`, borderRadius: 12, overflow: 'hidden', background: 'var(--card-bg)' }}>
-    <div style={{ padding: 20, background: 'var(--screen-bg)', minHeight: 72, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>{children}</div>
+    {/* Unstyled: przyklady bez stylow strony dokumentacji, tak jak w aplikacji */}
+    <Unstyled>
+      <div style={{ padding: 20, background: 'var(--screen-bg)', minHeight: 72, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: 13 }}>{children}</div>
+    </Unstyled>
     <div style={{ padding: '10px 14px', fontSize: 13, color: ok ? 'var(--c-corp)' : 'var(--sb-neg)', borderTop: `1px solid ${ok ? 'var(--c-corp-soft)' : 'var(--sb-neg-line)'}` }}>
       <strong style={{ fontWeight: 500 }}>{ok ? 'Tak' : 'Nie'}</strong> — {note}
     </div>

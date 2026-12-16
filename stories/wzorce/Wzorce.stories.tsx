@@ -9,7 +9,7 @@ import { CURRENCIES, type Currency } from '../../src/data/currencies';
  * Ekrany wzorcowe stylistyki nr 13. Każdy komponent DS ma je odtwarzać 1:1 —
  * screeny referencyjne: `docs/design-system/ref/`.
  */
-const meta: Meta = { title: 'Wzorce', parameters: { layout: 'fullscreen', a11y: { disable: true } } };
+const meta: Meta = { title: 'Wzorce/Ekrany', tags: ['!autodocs'], parameters: { layout: 'fullscreen', a11y: { disable: true } } };
 export default meta;
 
 export const Portfel: StoryObj = {
