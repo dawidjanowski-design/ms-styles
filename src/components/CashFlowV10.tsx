@@ -67,6 +67,8 @@ export function CashFlowV10({
   const klient = CLIENTS.find((c) => c.id === client)?.name ?? '';
   const start = lista.find((k) => k.id === account) ?? lista.find((k) => mode === 'wplata' || k.free > 0) ?? lista[0];
   const [wybrany, setWybrany] = useState(start?.id);
+  /* po zleceniu wyplaty zostaje sama karta potwierdzenia — bez naglowka z kwota */
+  const [gotowe, setGotowe] = useState(false);
   const k = lista.find((x) => x.id === wybrany) ?? lista[0];
   const razem = lista.reduce((a, x) => a + x.free, 0);
   const [rInt, rDec] = zl(razem).split(',');
@@ -85,6 +87,7 @@ export function CashFlowV10({
             <span className="crumbs__current">{tytul}</span>
           </nav>
 
+          {!gotowe && (
           <div className="corpHead">
             <div className="corpHead__text">
               <h1 className="corpHead__title">{tytul}</h1>
@@ -94,12 +97,13 @@ export function CashFlowV10({
               <Amount int={rInt} dec={`,${rDec} PLN`} className="acctValue__amount" />
             </div>
           </div>
+          )}
 
           {k && mode === 'wplata' && (
             <Wplata lista={lista} k={k} wybierz={setWybrany} klient={klient} onBack={onBack} />
           )}
           {k && mode === 'wyplata' && (
-            <Wyplata lista={lista} k={k} wybierz={setWybrany} onBack={onBack} onMode={onMode} />
+            <Wyplata lista={lista} k={k} wybierz={setWybrany} onBack={onBack} onMode={onMode} onDone={setGotowe} />
           )}
         </div>
       </div>
@@ -251,12 +255,14 @@ function Wyplata({
   wybierz,
   onBack,
   onMode,
+  onDone,
 }: {
   lista: Konto[];
   k: Konto;
   wybierz: (id: string) => void;
   onBack: () => void;
   onMode: (m: CashMode) => void;
+  onDone: (v: boolean) => void;
 }) {
   const [kwota, setKwota] = useState('');
   const [zlecone, setZlecone] = useState<{ kwota: number; konto: Konto } | null>(null);
@@ -282,6 +288,7 @@ function Wyplata({
           label: 'Nowa wypłata',
           onClick: () => {
             setZlecone(null);
+            onDone(false);
             setKwota('');
             onMode('wyplata');
           },
@@ -384,7 +391,11 @@ function Wyplata({
           type="button"
           className="btn btn--primary"
           aria-disabled={!ok}
-          onClick={() => ok && setZlecone({ kwota: v, konto: k })}
+          onClick={() => {
+            if (!ok) return;
+            setZlecone({ kwota: v, konto: k });
+            onDone(true);
+          }}
         >
           Wypłać{ok ? ` ${zl(v)} PLN` : ''}
         </button>
