@@ -2,6 +2,7 @@ import { CashFlowV10, type CashMode } from './components/CashFlowV10';
 import { OfertaV10 } from './components/OfertaV10';
 import { IkzeV10 } from './components/IkzeV10';
 import { AmStrategiaV10 } from './components/AmStrategiaV10';
+import { AmListaV10 } from './components/AmListaV10';
 import { ikze } from './data/accountV10';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
@@ -45,6 +46,7 @@ type Screen =
   | { name: 'pulpit' }
   | { name: 'portfel' }
   | { name: 'asset'; id: string }
+  | { name: 'am' }
   | { name: 'issuer'; id: string }
   | { name: 'series'; id: string }
   | { name: 'account'; id: string }
@@ -137,7 +139,7 @@ export default function App() {
         <DashboardScreen
           styleId={styleId}
           onOpenPortfolio={() => setScreen({ name: 'portfel' })}
-          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'account', id: 'am-konserwatywna' } : { name: 'asset', id })}
+          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'am' } : { name: 'asset', id })}
         />
       )}
       {screen.name === 'portfel' && (
@@ -145,7 +147,7 @@ export default function App() {
           styleId={styleId}
           currency={currency}
           onCurrencyChange={setCurrency}
-          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'account', id: 'am-konserwatywna' } : { name: 'asset', id })}
+          onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'am' } : { name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
           onCash={styleId === '10' ? (mode) => setScreen({ name: 'cash', mode }) : undefined}
           client={client}
@@ -207,7 +209,16 @@ export default function App() {
       )}
       {/* Strategia Asset Management (AM02) z oknami dodania i wyplaty srodkow. */}
       {screen.name === 'account' && styleId === '10' && screen.id === 'am-konserwatywna' && (
-        <AmStrategiaV10 onBack={() => setScreen({ name: 'portfel' })} />
+        <AmStrategiaV10 onBack={() => setScreen({ name: 'portfel' })} onList={() => setScreen({ name: 'am' })} />
+      )}
+      {/* Ekran posredni Asset Management (AM01) — lista strategii. */}
+      {screen.name === 'am' && styleId === '10' && (
+        <AmListaV10
+          client={client}
+          onBack={() => setScreen({ name: 'portfel' })}
+          onOpen={(id) => setScreen({ name: 'account', id })}
+          onOferta={() => setScreen({ name: 'oferta' })}
+        />
       )}
       {screen.name === 'account' && styleId === '10' && screen.id !== 'am-konserwatywna' && (screen.id !== 'ikze' || ikze.otwarte()) && (
         <AccountV10

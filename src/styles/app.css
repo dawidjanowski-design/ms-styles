@@ -3790,3 +3790,53 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amLegend { align-items: center; min-height: 32px; }
 .amLegend__actions { margin-left: auto; display: flex; gap: 8px; }
 .amLegend__actions .btn { height: 32px; padding: 0 14px; font-size: 13px; }
+
+/* ---------- Nr 10–13: Asset Management — lista strategii (AM01) ---------- */
+.amList { display: flex; flex-direction: column; gap: 16px; }
+.amStrat { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; padding: 24px 28px; }
+.amStrat__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.amStrat__name { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); }
+.amStrat__num { font-size: 13px; color: var(--muted); letter-spacing: 0.06em; }
+.amStrat__value { display: flex; align-items: center; gap: 12px; margin: 6px 0 2px; }
+.amStrat__amount { font-size: 28px; }
+.amPill--inline { align-self: center; margin: 0; }
+.amStrat__link { display: inline-flex; align-items: center; gap: 2px; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.amStrat__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.amRisk { display: inline-flex; align-items: center; gap: 10px; }
+.amRisk__label { font-size: 13px; color: var(--muted); }
+.amRisk__dots { display: inline-flex; gap: 4px; }
+.amRisk__dots i { width: 7px; height: 7px; border-radius: 50%; background: #e4e2ec; }
+.amRisk__dots i.is-on { background: #5b3fd6; }
+/* wykres kolowy */
+.amPie { display: flex; align-items: center; gap: 28px; }
+.amPie__chart { position: relative; width: 168px; height: 168px; flex: none; }
+.amPie__svg { width: 100%; height: 100%; overflow: visible; }
+.amPie__seg { fill: none; stroke-width: 22; cursor: pointer; outline: none; transition: stroke-width 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.amPie__seg.is-hot { stroke-width: 30; }
+.amPie__seg.is-dim { opacity: 0.35; }
+.amPie__seg--0 { stroke: #5b3fd6; background: #5b3fd6; }
+.amPie__seg--1 { stroke: #9479ec; background: #9479ec; }
+.amPie__seg--2 { stroke: #c4b3f6; background: #c4b3f6; }
+.amPie__seg--3 { stroke: #e3dafb; background: #e3dafb; }
+.amPie__seg--4 { stroke: #3d2a9a; background: #3d2a9a; }
+.amPie__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; text-align: center; }
+.amPie__pct { font-size: 22px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amPie__val { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.amPie__legend { display: flex; flex-direction: column; gap: 2px; min-width: 340px; }
+.amPie__legend .amStat__label { margin-bottom: 4px; }
+.amPie__row { display: grid; grid-template-columns: 10px 1fr auto 52px; align-items: center; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 13px; font-variant-numeric: tabular-nums; cursor: default; transition: opacity 0.2s ease, background 0.2s ease; }
+.amPie__row.is-hot { background: var(--row-hover); }
+.amPie__row.is-dim { opacity: 0.45; }
+.amPie__dot { width: 8px; height: 8px; border-radius: 50%; }
+.amPie__name { color: var(--ink); }
+.amPie__amt { color: var(--muted); }
+.amPie__share { color: var(--ink); text-align: right; font-weight: 500; }
+/* pozostale strategie */
+.amOthers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.amOther { display: flex; flex-direction: column; gap: 10px; padding: 22px; }
+.amOther__desc { margin: 0; flex: 1; }
+.amOther__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 0; padding-top: 12px; border-top: 1px solid var(--divider); }
+.amOther__facts div { display: flex; flex-direction: column; gap: 2px; }
+.amOther__facts dt { font-size: 13px; color: var(--muted); }
+.amOther__facts dd { margin: 0; font-size: 14px; color: var(--ink); }
+.amOther .amStrat__link { margin-top: 4px; }

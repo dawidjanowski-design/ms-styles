@@ -14,7 +14,7 @@ const pln = (v: number) => `${zl(v)} PLN`;
 const pct = (v: number, d = 1) => `${v.toFixed(d).replace('.', ',')}%`;
 const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 
-export function AmStrategiaV10({ onBack }: { onBack: () => void }) {
+export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList: () => void }) {
   const [okno, setOkno] = useState<'dodaj' | 'wyplac' | null>(null);
   const lista = useMemo(() => konta(V10_ACCOUNT_GROUPS).filter((k) => k.id === 'glowny' || k.id === 'oki' || k.id === 'emisje'), []);
   const zmiana = S.wplata.value + S.wynik;
@@ -32,7 +32,7 @@ export function AmStrategiaV10({ onBack }: { onBack: () => void }) {
               Portfel
             </button>
             <ChevronRight size={13} className="crumbs__sep" />
-            <button type="button" className="crumbs__link" onClick={onBack}>
+            <button type="button" className="crumbs__link" onClick={onList}>
               Asset Management
             </button>
             <ChevronRight size={13} className="crumbs__sep" />
@@ -365,7 +365,7 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
 
   if (krok === 3)
     return (
-      <Okno title="Dopłata zlecona" sub={S.name} onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
+      <Okno title="Dopłata zlecona" sub={S.name} onClose={onClose} foot={<><span className="ofModal__hint" /><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
         <Gotowe title="Zleciliśmy dopłatę" text={`${pln(v)} z rachunku ${k.name} zainwestujemy przy najbliższej wycenie, zwykle w ciągu 2 dni roboczych.`} />
       </Okno>
     );
@@ -457,7 +457,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
 
   if (krok === 3)
     return (
-      <Okno title="Wypłata zlecona" sub={S.name} onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
+      <Okno title="Wypłata zlecona" sub={S.name} onClose={onClose} foot={<><span className="ofModal__hint" /><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
         <Gotowe
           title={calosc ? 'Zleciliśmy zamknięcie strategii' : 'Zleciliśmy wypłatę'}
           text={`${pln(v)} trafi na ${cel === 'glowny' ? 'rachunek główny od razu po wycenie' : `rachunek ${BANK.name} w ciągu 2 dni roboczych`}.${calosc ? ' Rozliczenie zamknięcia trwa do 5 dni roboczych.' : ''}`}
