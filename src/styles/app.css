@@ -3950,3 +3950,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .cfOk__row dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 .cfOk__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; margin-top: 24px; }
 .cfOk__actions .btn { justify-content: center; }
+
+/* Przyciski nigdy nie lamia etykiety na dwie linie; w pasku tabel Oferty kurczy sie wyszukiwarka, nie przyciski */
+.btn, .selectBtn { white-space: nowrap; }
+.otBar__right > .btn, .otBar__right > .otMenu, .otBar__right > * > .btn { flex-shrink: 0; }
+.otBar__right { min-width: 0; }
+.otBar .otSearch { min-width: 160px; }
