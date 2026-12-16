@@ -15,7 +15,7 @@ import {
 } from '../data/ofertaV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
-import { Rachunki, konta, parseZl, zl, type Konto } from './CashFlowV10';
+import { Potwierdzenie, Rachunki, konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { OfertaCertyfikaty, OfertaFundusze, OfertaObligacje } from './OfertaTabeleV10';
 import { ArrowDown, Check, ChevronRight, X } from '../icons/Feather';
 
@@ -360,45 +360,19 @@ function ZapisV10({
           </div>
 
           {zlozony ? (
-            <section className="corpSection">
-              <div className="corpCard corpShell">
-                <div className="corpShell__inner">
-                  <div className="cfDone">
-                    <span className="cfDone__icon" aria-hidden="true">
-                      <Check size={22} />
-                    </span>
-                    <h2 className="cfDone__title">Zapis złożony</h2>
-                    <p className="cfDone__sub">
-                      Zablokowaliśmy {zl(zlozony.kwota)} PLN na rachunku {zlozony.konto.name}. O przydziale poinformujemy po zakończeniu zapisów.
-                    </p>
-                  </div>
-                  <div className="cfData">
-                    {[
-                      ['Emisja', `${e.issuer} · ${e.series.toLowerCase()}`],
-                      ['Z rachunku', `${zlozony.konto.name} · ${zlozony.konto.number}`],
-                      ['Kwota zapisu', `${zl(zlozony.kwota)} PLN`],
-                      [`Liczba ${jednostka}`, String(Math.floor(zlozony.kwota / e.unit))],
-                      ['Status', 'Złożony · oczekuje na przydział'],
-                    ].map(([l, val]) => (
-                      <div className="cfData__row cfData__row--plain" key={l}>
-                        <span className="cfData__label">{l}</span>
-                        <span className="cfData__value">{val}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="corpShell__foot">
-                  <div className="corpShell__row cfFoot cfFoot--actions">
-                    <button type="button" className="btn" onClick={onBack}>
-                      Wróć do oferty
-                    </button>
-                    <button type="button" className="btn btn--primary" onClick={onPortfolio}>
-                      Przejdź do portfela
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
+            <Potwierdzenie
+              title="Zapis złożony"
+              sub={`Zablokowaliśmy ${zl(zlozony.kwota)} PLN na rachunku ${zlozony.konto.name}. O przydziale poinformujemy po zakończeniu zapisów.`}
+              rows={[
+                ['Emisja', `${e.issuer} · ${e.series.toLowerCase()}`],
+                ['Z rachunku', `${zlozony.konto.name} · ${zlozony.konto.number}`],
+                ['Kwota zapisu', `${zl(zlozony.kwota)} PLN`],
+                [`Liczba ${jednostka}`, String(Math.floor(zlozony.kwota / e.unit))],
+                ['Status', 'Oczekuje na przydział'],
+              ]}
+              secondary={{ label: 'Wróć do oferty', onClick: onBack }}
+              primary={{ label: 'Przejdź do portfela', onClick: onPortfolio }}
+            />
           ) : (
             <>
               <section className="corpSection">

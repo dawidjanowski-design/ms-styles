@@ -3938,3 +3938,15 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amCap__op.is-hot .amCap__opSign { fill: #fff; }
 .amCap__tip { white-space: nowrap; }
 .amCap__tip strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Potwierdzenie zlecenia — waska karta na srodku (wyplata gotowki, zapis w Ofercie) */
+.cfOk { display: flex; flex-direction: column; align-items: center; width: min(480px, 100%); margin: 8px auto 0; padding: 36px 32px 28px; border-radius: 16px; background: var(--card-bg); box-shadow: var(--shadow-card); text-align: center; animation: amFade 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.cfOk__title { margin: 16px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.cfOk__sub { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--muted); text-wrap: balance; }
+.cfOk__rows { width: 100%; margin: 24px 0 0; padding: 4px 16px; border-radius: 12px; background: var(--screen-bg); text-align: left; }
+.cfOk__row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--divider); font-size: 13px; }
+.cfOk__row:last-child { border-bottom: 0; }
+.cfOk__row dt { color: var(--muted); white-space: nowrap; }
+.cfOk__row dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.cfOk__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; margin-top: 24px; }
+.cfOk__actions .btn { justify-content: center; }

@@ -269,52 +269,25 @@ function Wyplata({
 
   if (zlecone) {
     return (
-      <section className="corpSection">
-        <div className="corpCard corpShell">
-          <div className="corpShell__inner">
-            <div className="cfDone">
-              <span className="cfDone__icon" aria-hidden="true">
-                <Check size={22} />
-              </span>
-              <h2 className="cfDone__title">Zlecenie wypłaty przyjęte</h2>
-              <p className="cfDone__sub">
-                {zl(zlecone.kwota)} PLN trafi na rachunek {BANK.name} …{BANK.number.slice(-4)} w ciągu 2 dni roboczych.
-              </p>
-            </div>
-            <div className="cfData">
-              {[
-                ['Z rachunku', `${zlecone.konto.name} · ${zlecone.konto.number}`],
-                ['Na rachunek bankowy', `${BANK.name} · ${BANK.number}`],
-                ['Kwota', `${zl(zlecone.kwota)} PLN`],
-                ['Status', 'Przyjęte do realizacji'],
-              ].map(([l, val]) => (
-                <div className="cfData__row cfData__row--plain" key={l}>
-                  <span className="cfData__label">{l}</span>
-                  <span className="cfData__value">{val}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="corpShell__foot">
-            <div className="corpShell__row cfFoot cfFoot--actions">
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setZlecone(null);
-                  setKwota('');
-                  onMode('wyplata');
-                }}
-              >
-                Nowa wypłata
-              </button>
-              <button type="button" className="btn btn--primary" onClick={onBack}>
-                Wróć do portfela
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Potwierdzenie
+        title="Zlecenie wypłaty przyjęte"
+        sub={`${zl(zlecone.kwota)} PLN trafi na rachunek ${BANK.name} …${BANK.number.slice(-4)} w ciągu 2 dni roboczych.`}
+        rows={[
+          ['Z rachunku', `${zlecone.konto.name} · ${zlecone.konto.number}`],
+          ['Na rachunek', `${BANK.name} …${BANK.number.slice(-4)}`],
+          ['Kwota', `${zl(zlecone.kwota)} PLN`],
+          ['Status', 'Przyjęte do realizacji'],
+        ]}
+        secondary={{
+          label: 'Nowa wypłata',
+          onClick: () => {
+            setZlecone(null);
+            setKwota('');
+            onMode('wyplata');
+          },
+        }}
+        primary={{ label: 'Wróć do portfela', onClick: onBack }}
+      />
     );
   }
 
@@ -420,5 +393,50 @@ function Wyplata({
         </button>
       </div>
     </>
+  );
+}
+
+/* Ekran potwierdzenia zlecenia: waska karta na srodku — ikona, tytul, krotkie
+   podsumowanie i dwa przyciski (glowny po prawej). Uzywany przez wyplate
+   gotowki i zapis w Ofercie. */
+export function Potwierdzenie({
+  title,
+  sub,
+  rows,
+  primary,
+  secondary,
+}: {
+  title: string;
+  sub: string;
+  rows: [string, string][];
+  primary: { label: string; onClick: () => void };
+  secondary?: { label: string; onClick: () => void };
+}) {
+  return (
+    <section className="cfOk" aria-live="polite">
+      <span className="cfDone__icon" aria-hidden="true">
+        <Check size={22} />
+      </span>
+      <h2 className="cfOk__title">{title}</h2>
+      <p className="cfOk__sub">{sub}</p>
+      <dl className="cfOk__rows">
+        {rows.map(([l, v]) => (
+          <div className="cfOk__row" key={l}>
+            <dt>{l}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="cfOk__actions">
+        {secondary && (
+          <button type="button" className="btn" onClick={secondary.onClick}>
+            {secondary.label}
+          </button>
+        )}
+        <button type="button" className="btn btn--primary" onClick={primary.onClick}>
+          {primary.label}
+        </button>
+      </div>
+    </section>
   );
 }
