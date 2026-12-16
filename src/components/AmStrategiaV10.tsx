@@ -8,6 +8,7 @@ import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { Amount } from './ui';
 import { AmChartV10 } from './AmChartV10';
+import { AmFlowV10 } from './AmFlowV10';
 import { Check, ChevronRight, X } from '../icons/Feather';
 
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -17,8 +18,6 @@ const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList: () => void }) {
   const [okno, setOkno] = useState<'dodaj' | 'wyplac' | null>(null);
   const lista = useMemo(() => konta(V10_ACCOUNT_GROUPS).filter((k) => k.id === 'glowny' || k.id === 'oki' || k.id === 'emisje'), []);
-  const zmiana = S.wplata.value + S.wynik;
-  const udzWpl = (S.wplata.value / zmiana) * 100;
   const maxWyplata = Math.max(0, S.value - S.minWartosc);
   const oplatyRazem = S.oplaty.zarzadzanie.value + S.oplaty.sukces.value;
   const [vInt, vDec] = zl(S.value).split(',');
@@ -56,66 +55,8 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
           {/* Kurs strategii — interaktywny wykres */}
           <AmChartV10 ytd={S.ytd} benchmark={S.benchmark} />
 
-          {/* Twoje srodki w okresie + akcje */}
-          <section className="corpSection">
-            <div className="corpSection__head">
-              <div className="corpSection__text">
-                <h2 className="sectionTitle">Twoje środki w okresie</h2>
-                <p className="corpHead__sub">01.01 – {S.end.date} · YTD</p>
-              </div>
-              <div className="corpSection__actions">
-                <button type="button" className="btn btn--primary" onClick={() => setOkno('dodaj')}>
-                  Dodaj środki
-                </button>
-                <button type="button" className="btn" onClick={() => setOkno('wyplac')}>
-                  Wypłać środki
-                </button>
-              </div>
-            </div>
-            <div className="acctCard amCard">
-              <div className="amFlow">
-                <div className="amStat">
-                  <span className="amStat__label">Stan początkowy</span>
-                  <span className="amStat__value">{pln(S.start.value)}</span>
-                  <span className="amStat__sub">{S.start.date}</span>
-                </div>
-                <span className="amFlow__arrow">→</span>
-                <div className="amStat">
-                  <span className="amStat__label">Zmiana w okresie</span>
-                  <span className="amStat__value is-big">+{pln(zmiana)}</span>
-                  <span className="amStat__sub">wpłaty + wynik</span>
-                </div>
-                <span className="amFlow__arrow">→</span>
-                <div className="amStat">
-                  <span className="amStat__label">Stan końcowy</span>
-                  <span className="amStat__value">{pln(S.value)}</span>
-                  <span className="amStat__sub">{S.end.date}</span>
-                </div>
-              </div>
-              <div className="amSplit">
-                <span className="amSplit__label">Z czego składa się ta zmiana</span>
-                <div className="amSplit__bar">
-                  <span className="amSplit__wpl" style={{ flexBasis: `${udzWpl}%` }}>
-                    {pct(udzWpl)}
-                  </span>
-                  <span className="amSplit__wyn">{pct(100 - udzWpl)}</span>
-                </div>
-                <div className="amSplit__legend">
-                  <span>
-                    <i className="amDot amDot--wpl" />
-                    Twoja wpłata <em>{pln(S.wplata.value)} · {S.wplata.date}</em>
-                  </span>
-                  <span>
-                    <i className="amDot amDot--wyn" />
-                    Wynik z inwestycji <em>+{pln(S.wynik)} · +{pct(S.ytd, 2)} YTD</em>
-                  </span>
-                </div>
-              </div>
-              <p className="ofNote amNote">
-                Saldo urosło o {pln(zmiana)}, ale {pln(S.wplata.value)} z tego to Twoja wpłata. Strategia wypracowała {pln(S.wynik)}. W tym okresie nie było wypłat.
-              </p>
-            </div>
-          </section>
+          {/* Twoje srodki w okresie — kaskada + akcje */}
+          <AmFlowV10 onDodaj={() => setOkno('dodaj')} onWyplac={() => setOkno('wyplac')} />
 
           {/* Ekspozycja i oplaty */}
           <div className="amTwo">

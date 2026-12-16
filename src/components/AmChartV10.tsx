@@ -49,6 +49,14 @@ function szereg(ytd: number): Pkt[] {
   });
 }
 
+/* Wynik strategii i benchmarku od dnia `od` do konca szeregu — dla kaskady srodkow. */
+export function amZwrot(ytd: number, od: Date): { st: number; bm: number } {
+  const a = szereg(ytd / 100);
+  const p0 = a.find((p) => p.d >= od) ?? a[0];
+  const p1 = a[a.length - 1];
+  return { st: p1.st / p0.st - 1, bm: p1.bm / p0.bm - 1 };
+}
+
 function odKiedy(o: AmOkres): Date {
   const d = new Date(KONIEC);
   if (o === '1M') d.setMonth(d.getMonth() - 1);
