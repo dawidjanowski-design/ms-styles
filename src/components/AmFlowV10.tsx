@@ -3,7 +3,7 @@
    Najechanie: dymek ze szczegolami; klik we wplaty/wyplaty rozwija liste operacji;
    przelacznik okresu nad karta przelicza slupki z animacja. */
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { amZwrot } from './AmChartV10';
 import { zl } from './CashFlowV10';
@@ -37,8 +37,6 @@ for (const k of OKRESY) {
 
 const pln = (v: number) => `${zl(v)} PLN`;
 const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2).replace('.', ',')}%`;
-const H = 260;
-const P = { t: 34, b: 44 };
 
 type Bar = { id: string; label: string; from: number; to: number; kind: 'stan' | 'wpl' | 'wyn' | 'wyp'; sign: string; amount: number };
 
@@ -46,16 +44,6 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
   const [okres, setOkres] = useState<OkresId>('YTD');
   const [hot, setHot] = useState<string | null>(null);
   const [lista, setLista] = useState<'wpl' | 'wyp' | null>(null);
-  const [W, setW] = useState(1000);
-  const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   const o = DANE[okres];
   const wpl = o.wplaty.reduce((a, x) => a + x.value, 0);
   const wyp = o.wyplaty.reduce((a, x) => a + x.value, 0);
@@ -69,23 +57,15 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
     { id: 'wyp', label: 'Wypłaty', from: o.start + wpl + wynik - wyp, to: o.start + wpl + wynik, kind: 'wyp', sign: '−', amount: wyp },
     { id: 'end', label: 'Stan końcowy', from: 0, to: S.value, kind: 'stan', sign: '', amount: S.value },
   ];
-  const max = Math.max(...bars.map((b) => Math.max(b.from, b.to))) * 1.04;
-  const y = (v: number) => P.t + (1 - v / max) * (H - P.t - P.b);
-  const kol = W / bars.length;
-  const bw = Math.min(120, kol * 0.56);
-  const bx = (i: number) => i * kol + (kol - bw) / 2;
-
+  const max = Math.max(...bars.map((b) => Math.max(b.from, b.to)));
   const szczegol = (b: Bar) => {
-    if (b.id === 'start') return [`${o.start ? `wartość na ${o.od}` : `strategia otwarta ${S.opened}`}`];
-    if (b.id === 'end') return [`wartość na ${S.end.date}`, `${pct(S.value / Math.max(1, o.start + wpl - wyp) - 1)} względem wpłaconego kapitału`];
-    if (b.id === 'wyn') return [`stopa zwrotu ${pct(zw.st)} ${o.opis}`, `benchmark ${pct(zw.bm)} · różnica ${((zw.st - zw.bm) * 100).toFixed(2).replace('.', ',').replace('-', '−')} p.p.`, 'po opłatach'];
+    if (b.id === 'start') return [o.start ? `wartość na ${o.od}` : `strategia otwarta ${S.opened}`];
+    if (b.id === 'end') return [`wartość na ${S.end.date}`];
+    if (b.id === 'wyn') return [`po opłatach · benchmark ${pct(zw.bm)}`];
     const ops = b.id === 'wpl' ? o.wplaty : o.wyplaty;
-    if (!ops.length) return [b.id === 'wpl' ? 'brak wpłat w tym okresie' : 'brak wypłat w tym okresie'];
-    return [...ops.map((x) => `${x.date} · ${pln(x.value)}`), 'kliknij, aby zobaczyć szczegóły'];
+    if (!ops.length) return ['brak w tym okresie'];
+    return [ops.length === 1 ? `${ops[0].date} · ${ops[0].label.split(' · ')[0].toLowerCase()}` : `${ops.length} operacje · ${ops.map((x) => x.date).join(', ')}`];
   };
-
-  const h = bars.find((b) => b.id === hot);
-  const hi = h ? bars.indexOf(h) : -1;
 
   return (
     <section className="corpSection">
@@ -114,92 +94,59 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
           </button>
         </div>
       </div>
-      <div className="acctCard amCard">
-        <div className="amWfSum">
-          <span>
-            Saldo {S.value - o.start >= 0 ? 'urosło' : 'spadło'} o <strong>{pln(Math.abs(S.value - o.start))}</strong>
-          </span>
-          <span className="amWfSum__eq">
-            = wpłaty <strong>{pln(wpl)}</strong> {wynik >= 0 ? '+' : '−'} wynik <strong className={wynik >= 0 ? 'otTone--pos' : 'otTone--neg'}>{pln(Math.abs(wynik))}</strong> − wypłaty <strong>{pln(wyp)}</strong>
-          </span>
-        </div>
-        <div className="amWfBox" ref={box} onMouseLeave={() => setHot(null)}>
-          <svg className="amWf" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="list" aria-label="Zmiana środków w okresie">
-            <line x1={0} x2={W} y1={y(0)} y2={y(0)} className="amWf__base" />
-            {bars.slice(0, -1).map((b, i) => {
-              const top = b.kind === 'wyp' ? b.from : b.to;
-              return <line key={`c${b.id}`} x1={bx(i) + bw} x2={bx(i + 1)} y1={y(top)} y2={y(top)} className="amWf__link" style={{ transition: 'all .5s cubic-bezier(.22,1,.36,1)' }} />;
-            })}
-            {bars.map((b, i) => {
-              const lo = Math.min(b.from, b.to);
-              const hiV = Math.max(b.from, b.to);
-              const pusty = b.amount === 0;
-              const klik = b.kind === 'wpl' || b.kind === 'wyp';
-              return (
-                <g
-                  key={b.id}
-                  role="listitem"
-                  tabIndex={0}
-                  aria-label={`${b.label}: ${b.sign}${pln(b.amount)}`}
-                  className={`amWf__bar amWf__bar--${b.kind} ${pusty ? 'is-empty' : ''} ${hot && hot !== b.id ? 'is-dim' : ''} ${klik && !pusty ? 'is-click' : ''} ${lista === b.kind ? 'is-open' : ''}`}
-                  onMouseEnter={() => setHot(b.id)}
-                  onFocus={() => setHot(b.id)}
-                  onBlur={() => setHot(null)}
-                  onClick={() => klik && !pusty && setLista(lista === b.kind ? null : (b.kind as 'wpl' | 'wyp'))}
-                  onKeyDown={(e) => e.key === 'Enter' && klik && !pusty && setLista(lista === b.kind ? null : (b.kind as 'wpl' | 'wyp'))}
-                >
-                  <rect x={bx(i) - 6} width={bw + 12} y={P.t - 26} height={H - P.t - P.b + 26} className="amWf__hit" />
-                  <rect x={bx(i)} width={bw} rx={6} style={{ y: y(hiV), height: Math.max(pusty ? 2 : 3, y(lo) - y(hiV)) }} className="amWf__rect" />
-                  <text x={bx(i) + bw / 2} y={y(hiV) - 10} className="amWf__val" textAnchor="middle">
-                    {pusty ? '0' : b.sign}
-                    {pusty ? '' : zl(b.amount).replace(/,00$/, '')}
-                  </text>
-                  <text x={bx(i) + bw / 2} y={H - 18} className="amWf__lab" textAnchor="middle">
+      <div className="acctCard amBridge" onMouseLeave={() => setHot(null)}>
+        {bars.map((b) => {
+          const pusty = b.amount === 0;
+          const klik = (b.kind === 'wpl' || b.kind === 'wyp') && !pusty;
+          const otw = lista === b.kind;
+          const lo = Math.min(b.from, b.to) / max;
+          const len = Math.abs(b.to - b.from) / max;
+          const ops = b.kind === 'wpl' ? o.wplaty : b.kind === 'wyp' ? o.wyplaty : [];
+          const sub = szczegol(b).filter((t) => !t.startsWith('kliknij'));
+          return (
+            <div key={b.id} className={`amBridge__item ${b.id === 'end' ? 'is-end' : ''}`}>
+              <button
+                type="button"
+                className={`amBridge__row amBridge__row--${b.kind} ${pusty ? 'is-empty' : ''} ${hot && hot !== b.id ? 'is-dim' : ''} ${klik ? 'is-click' : ''}`}
+                aria-expanded={klik ? otw : undefined}
+                onMouseEnter={() => setHot(b.id)}
+                onFocus={() => setHot(b.id)}
+                onClick={() => klik && setLista(otw ? null : (b.kind as 'wpl' | 'wyp'))}
+              >
+                <span className="amBridge__text">
+                  <span className="amBridge__label">
                     {b.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-          {h && (
-            <div
-              className="amTip amWfTip"
-              style={
-                bx(hi) + bw + 320 < W
-                  ? { left: bx(hi) + bw + 12, top: Math.max(0, y(Math.max(h.from, h.to)) - 6) }
-                  : { right: W - bx(hi) + 12, top: Math.max(0, y(Math.max(h.from, h.to)) - 6) }
-              }
-            >
-              <span className="amTip__date">
-                {h.label} · {h.amount ? h.sign : ''}
-                {pln(h.amount)}
-              </span>
-              {szczegol(h).map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </div>
-          )}
-        </div>
-        {lista && (
-          <div className="amWfList">
-            <div className="amWfList__head">
-              <span className="amStat__label">{lista === 'wpl' ? 'Wpłaty' : 'Wypłaty'} w okresie</span>
-              <button type="button" className="amWfList__x" onClick={() => setLista(null)}>
-                Zwiń <ChevronDown size={14} />
+                    {klik && <ChevronDown size={14} className={`amBridge__chev ${otw ? 'is-open' : ''}`} />}
+                  </span>
+                  <span className="amBridge__sub">{sub[0]}</span>
+                </span>
+                <span className="amBridge__track" aria-hidden="true">
+                  <span className="amBridge__bar" style={{ left: `${lo * 100}%`, width: `${Math.max(len * 100, pusty ? 0 : 0.8)}%` }} />
+                </span>
+                <span className="amBridge__amt">
+                  <span className={`amBridge__val ${b.kind === 'wyn' ? (wynik >= 0 ? 'otTone--pos' : 'otTone--neg') : ''}`}>
+                    {pusty ? '0,00 PLN' : `${b.sign}${pln(b.amount)}`}
+                  </span>
+                  {b.kind === 'wyn' && <span className="amBridge__sub">{pct(zw.st)}</span>}
+                </span>
               </button>
+              {otw && (
+                <div className="amBridge__ops">
+                  {ops.map((x) => (
+                    <div className="amBridge__op" key={x.date}>
+                      <span className="amBridge__date">{x.date}</span>
+                      <span>{x.label}</span>
+                      <strong>
+                        {b.kind === 'wpl' ? '+' : '−'}
+                        {pln(x.value)}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            {(lista === 'wpl' ? o.wplaty : o.wyplaty).map((x) => (
-              <div className="amWfList__row" key={x.date}>
-                <span className="amWfList__date">{x.date}</span>
-                <span>{x.label}</span>
-                <strong>
-                  {lista === 'wpl' ? '+' : '−'}
-                  {pln(x.value)}
-                </strong>
-              </div>
-            ))}
-          </div>
-        )}
+          );
+        })}
       </div>
     </section>
   );
