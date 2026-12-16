@@ -23,7 +23,7 @@ const pct = (v: number, z = true) => `${z && v > 0 ? '+' : ''}${(v * 100).toFixe
 const pp = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(2).replace('.', ',').replace('-', '−')} p.p.`;
 
 /* Dzienne wartosci jednostki strategii i benchmarku (indeks = 1 na starcie). */
-function szereg(ytd: number): Pkt[] {
+export function szereg(ytd: number): Pkt[] {
   const dni: Date[] = [];
   for (let d = new Date(START); d <= KONIEC; d.setDate(d.getDate() + 1)) {
     if (d.getDay() !== 0 && d.getDay() !== 6) dni.push(new Date(d));

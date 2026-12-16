@@ -3907,3 +3907,34 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amBridge__date { color: var(--muted); }
 .acctCard.amBridge, [data-variant] .acctCard.amBridge { gap: 0; padding: 6px 0; }
 .amBridge__row:hover .amBridge__track { background: #e4e2ea; }
+
+/* AM: wplacony kapital kontra wartosc (zastepuje mostek) */
+.amCap { gap: 12px; }
+.amCap__stats { display: flex; align-items: flex-end; gap: 40px; min-height: 56px; }
+.amCap__stat { display: flex; flex-direction: column; gap: 4px; }
+.amCap__stat .amStat__label { display: inline-flex; align-items: center; gap: 8px; }
+.amCap__num { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amCap__hint { margin-left: auto; font-size: 13px; color: var(--muted); }
+.amCap__key { display: inline-block; width: 14px; height: 0; border-top: 2px solid #5b3fd6; }
+.amCap__key--kap { border-top: 2px dashed #6b6b78; }
+.amCap__key--area { height: 10px; border: 0; border-radius: 3px; background: rgba(31, 138, 76, 0.22); }
+.amCap__key--area.is-neg { background: rgba(180, 35, 24, 0.2); }
+.amCap__svg { cursor: crosshair; }
+.amCap__stopA { stop-color: #1f8a4c; stop-opacity: 0.24; }
+.amCap__stopB { stop-color: #1f8a4c; stop-opacity: 0.08; }
+.amCap__val { fill: none; stroke: #5b3fd6; stroke-width: 2; stroke-linejoin: round; }
+.amCap__kap { fill: none; stroke: #6b6b78; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.amCap__gap { stroke: #1f8a4c; stroke-width: 2; }
+.amCap__dotVal { fill: #5b3fd6; stroke: #fff; stroke-width: 2; }
+.amCap__dotKap { fill: #6b6b78; stroke: #fff; stroke-width: 2; }
+.amCap__op { cursor: pointer; outline: none; }
+.amCap__opHit { fill: transparent; }
+.amCap__opDot { fill: #fff; stroke: #1f8a4c; stroke-width: 2; transition: r 0.15s ease; }
+.amCap__op.is-out .amCap__opDot { stroke: #b42318; }
+.amCap__op.is-hot .amCap__opDot { r: 11; fill: #1f8a4c; }
+.amCap__op.is-out.is-hot .amCap__opDot { fill: #b42318; }
+.amCap__opSign { font-size: 13px; font-weight: 600; fill: #1f8a4c; pointer-events: none; }
+.amCap__op.is-out .amCap__opSign { fill: #b42318; }
+.amCap__op.is-hot .amCap__opSign { fill: #fff; }
+.amCap__tip { white-space: nowrap; }
+.amCap__tip strong { font-weight: 500; font-variant-numeric: tabular-nums; }
