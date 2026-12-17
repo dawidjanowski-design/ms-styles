@@ -8,25 +8,14 @@ import { CashDrawerV10 } from './CashDrawerV10';
 import type { CashDetail, CashKind, CashRow } from '../data/cashV10';
 import { AccountSwitch, type AccountOption } from './AccountSwitch';
 import { Breadcrumbs } from './Breadcrumbs';
-import { SearchInput } from './Inputs';
-import { LoadMore, NA_STRONE } from './LoadMore';
 import { Switch } from './Checkbox';
 import { Note } from './Note';
-import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox, type V10AccountDetail } from '../data/accountV10';
+import { V10_ACCOUNT_DETAIL, type AccountCashBox, type V10AccountDetail } from '../data/accountV10';
 import { META } from './Portfolio';
-import { Amount, KeyValue, Pills } from './ui';
+import { Amount, KeyValue } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { DropdownV10 } from './DropdownV10';
-import { ChevronDown, ChevronRight } from '../icons/Feather';
-
-function Select({ label }: { label: string }) {
-  return (
-    <button type="button" className="selectBtn">
-      {label}
-      <ChevronDown size={14} className="icon--muted" />
-    </button>
-  );
-}
+import { ChevronRight, Download } from '../icons/Feather';
 
 /* Trzy kafelki gotowki jak na Portfelu: wolna, zablokowana, w drodze. Brakujace
    zostaja na miejscu z zerem i przygaszone, zeby uklad nie skakal miedzy rachunkami. */
@@ -127,23 +116,24 @@ export function AccountV10({
   onOpenSeries: (id: string) => void;
 }) {
   const a = V10_ACCOUNT_DETAIL[id];
-  const [tab, setTab] = useState<string>('Operacje');
-  const [query, setQuery] = useState('');
+  const okresy = useMemo(
+    () => ['Od początku', ...Array.from(new Set((V10_ACCOUNT_DETAIL[id]?.transactions ?? []).map((t) => t.date.slice(-4)))).sort().reverse()],
+    [id]
+  );
+  const typy = useMemo(() => ['Wszystkie typy', ...Array.from(new Set((V10_ACCOUNT_DETAIL[id]?.transactions ?? []).map((t) => t.type)))], [id]);
+  const [okres, setOkres] = useState('Od początku');
+  const [typ, setTyp] = useState('Wszystkie typy');
   /* OKI: przelacznik automatycznego transferu (P04 wlaczony / wylaczony) */
   const [transferOn, setTransferOn] = useState(() => V10_ACCOUNT_DETAIL[id]?.transfer?.on ?? false);
 
-  const [wiecej, setWiecej] = useState(false);
   const [szuflada, setSzuflada] = useState<CashKind | null>(null);
-  const rows = useMemo(() => {
-    if (!a) return [];
-    const q = query.trim().toLowerCase();
-    return a.transactions.filter((t) => {
-      if (tab === 'Operacje' && t.kind !== 'operacja') return false;
-      if (tab === 'Przepływy' && t.kind !== 'przeplyw') return false;
-      if (tab === 'Zamknięte pozycje' && !t.closes) return false;
-      return !q || t.instrument.toLowerCase().includes(q);
-    });
-  }, [a, tab, query]);
+  const rows = useMemo(
+    () =>
+      (a?.transactions ?? []).filter(
+        (t) => (okres === 'Od początku' || t.date.endsWith(okres)) && (typ === 'Wszystkie typy' || t.type === typ)
+      ),
+    [a, okres, typ]
+  );
 
   if (!a) return null;
 
@@ -360,54 +350,54 @@ export function AccountV10({
           )}
 
           {a.transactions.length > 0 && (
+          /* Jak sekcja Operacje w Obligacjach (wzorzec): filtry i eksport w naglowku,
+             5 ostatnich operacji, w stopce licznik i przejscie do Operacji. */
           <section className="corpSection">
             <div className="corpSection__head">
-              <h2 className="sectionTitle">Transakcje</h2>
-              <span className="acctTabsPills">
-                <Pills items={V10_TX_TABS} value={tab} onChange={setTab} />
-              </span>
-            </div>
-            {/* Filtry nad tabela, poza karta — jak w sekcjach obligacji. */}
-            <div className="acctFilters acctFilters--bare">
-              {/* Nr 12/13: zakladki transakcji jako dropdown po lewej zamiast przelacznika. */}
-              <span className="acctTabsDrop">
-                <DropdownV10 label="Rodzaj transakcji" options={[...V10_TX_TABS]} value={tab} onChange={setTab} />
-              </span>
-              <Select label="2026" />
-              <Select label="Wszystkie typy" />
-              <SearchInput value={query} onChange={setQuery} placeholder="Szukaj instrumentu" />
+              <div className="corpSection__text">
+                <h2 className="sectionTitle">Operacje</h2>
+              </div>
+              <div className="corpSection__actions">
+                <DropdownV10 label="Okres" options={okresy} value={okres} onChange={setOkres} />
+                <DropdownV10 label="Typ operacji" options={typy} value={typ} onChange={setTyp} />
+                <button type="button" className="btn">
+                  <Download size={14} />
+                  Eksport XLS
+                </button>
+              </div>
             </div>
             <div className="corpCard corpShell">
               <div className="corpShell__inner">
                 <div className="opsTable">
-                  <div className="opsRow opsRow--head acctTx">
+                  <div className="opsRow opsRow--head">
                     <span>Data</span>
-                    <span>Typ transakcji</span>
+                    <span>Typ operacji</span>
                     <span>Instrument</span>
                     <span className="is-num">Kwota</span>
                     <span className="is-num">Status</span>
                   </div>
-                  {(wiecej ? rows : rows.slice(0, NA_STRONE)).map((t) => (
-                    <div className="opsRow acctTx" key={t.date + t.instrument}>
+                  {rows.slice(0, 5).map((t) => (
+                    <div className="opsRow" key={t.date + t.instrument}>
                       <span>{t.date}</span>
                       <OpType type={t.type} negative={!t.inflow} />
-                      <span className="acctTx__instrument opsRow__name">{t.instrument}</span>
+                      <span className="opsRow__name">{t.instrument}</span>
                       <span className={`is-num ${t.inflow ? 'is-positive' : ''}`}>{t.amount}</span>
                       <span className="is-num opsRow__status">
                         <OpStatus status={t.status} />
                       </span>
                     </div>
                   ))}
-                  {rows.length === 0 && (
-                    <p className="acctEmpty">Brak transakcji dla wybranych filtrów w 2026.</p>
-                  )}
+                  {rows.length === 0 && <p className="corpNote otEmpty">Brak operacji dla wybranych filtrów.</p>}
                 </div>
-                {rows.length > NA_STRONE && <LoadMore remaining={rows.length - NA_STRONE} expanded={wiecej} onToggle={() => setWiecej((v) => !v)} />}
               </div>
               <div className="corpShell__foot">
                 <div className="corpSection__foot corpShell__row">
                   <span className="corpNote">
-                    {wiecej ? rows.length : Math.min(rows.length, NA_STRONE)} z {a.transactions.length} transakcji
+                    Wyświetlono {Math.min(rows.length, 5)} z {rows.length} operacji
+                  </span>
+                  <span className="corpLink">
+                    Zobacz wszystkie w Operacjach
+                    <ChevronRight size={14} />
                   </span>
                 </div>
               </div>
