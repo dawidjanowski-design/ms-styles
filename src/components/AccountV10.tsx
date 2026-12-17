@@ -190,8 +190,8 @@ export function AccountV10({
                     <button type="button" className="btn" onClick={() => onCash?.('wyplata')}>
                       Wypłać
                     </button>
-                    <button type="button" className="btn btn--ghost">
-                      Przenieś
+                    <button type="button" className="btn">
+                      Przelej
                     </button>
                   </>
                 )}
@@ -219,7 +219,7 @@ export function AccountV10({
                     <span className="okiTr__sub">
                       {transferOn
                         ? 'Nadwyżkę gotówki ponad ustalony próg przenosimy z OKI na rachunek Główny. Środki, których nie wykorzystasz na zapisy, wracają tam, skąd możesz nimi swobodnie dysponować.'
-                        : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przenieś”.'}
+                        : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przelej”.'}
                     </span>
                   </span>
                   <Switch checked={transferOn} onChange={setTransferOn} label="Automatyczny transfer nadwyżki" />

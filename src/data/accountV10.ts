@@ -46,7 +46,7 @@ export type AccountTx = {
 export type V10AccountDetail = {
   id: string;
   name: string;
-  /** maklerski — Wpłać/Wypłać/Przenieś; ike/ikze — Wpłać i wypłata transferowa, limit wpłat */
+  /** maklerski — Wpłać/Wypłać/Przelej; ike/ikze — Wpłać i wypłata transferowa, limit wpłat */
   type?: 'maklerski' | 'ike' | 'ikze' | 'oki';
   /** OKI: automatyczny transfer nadwyzki na rachunek maklerski */
   transfer?: { on: boolean; facts: { label: string; value: string }[]; last: string };
