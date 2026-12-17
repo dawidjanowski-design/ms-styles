@@ -5,6 +5,7 @@
    „Kup” jako zwykly przycisk, ktory ciemnieje po najechaniu na wiersz. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { LoadMore, NA_STRONE } from './LoadMore';
 import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
@@ -103,6 +104,8 @@ function Tabela<T>({
       return x === y ? 0 : (x > y ? 1 : -1) * sort.dir;
     });
   }, [rows, cols, sort]);
+  const [wiecej, setWiecej] = useState(false);
+  const widac = wiecej ? sorted : sorted.slice(0, NA_STRONE);
   const siatka = [...widoczne.map((c) => c.width), '72px'].join(' ');
   /* grupy: kolejne kolumny z ta sama nazwa grupy laczone w jeden naglowek */
   const grupy: { name?: string; span: number }[] = [];
@@ -160,7 +163,7 @@ function Tabela<T>({
           <span />
         </div>
         {sorted.length === 0 && <p className="corpNote otEmpty">Brak papierów spełniających filtry.</p>}
-        {sorted.map((r) => (
+        {widac.map((r) => (
           <div className="otRow" key={rowKey(r)}>
             {widoczne.map((c) => (
               <span key={c.id} className={`otCell ${c.num ? 'is-num' : ''} ${c.group ? 'is-sess' : ''}`}>
@@ -173,6 +176,7 @@ function Tabela<T>({
           </div>
         ))}
       </div>
+      {sorted.length > NA_STRONE && <LoadMore remaining={sorted.length - NA_STRONE} expanded={wiecej} onToggle={() => setWiecej((v) => !v)} />}
     </div>
     <div className="corpShell__foot">
       <div className="corpShell__row otFoot">

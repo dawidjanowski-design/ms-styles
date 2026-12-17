@@ -3984,3 +3984,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .chk.is-disabled { cursor: default; }
 .chk.is-disabled .acctFilter__box { opacity: 0.4; }
 .amCheck.chk > .acctFilter__box { display: inline-flex; margin-top: 1px; }
+
+/* Zaladuj wiecej pod przewijana w poziomie tabela Oferty — zostaje w widoku */
+.otScroll > .strMore { position: sticky; left: 0; }

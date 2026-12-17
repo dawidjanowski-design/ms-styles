@@ -4,6 +4,7 @@
    zrobiloby z obu nieczytelna plataninke. */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { LoadMore } from './LoadMore';
 import {
   CORP_CLOSED,
   CORP_CLOSED_TOTAL,
@@ -558,10 +559,7 @@ function Structure({
             );
           })}
           {seriesOnly && lista.length > ZWIN && (
-            <button type="button" className="strMore" aria-expanded={rozwin} onClick={() => setRozwin((v) => !v)}>
-              {rozwin ? 'Zwiń' : `Załaduj więcej (${lista.length - ZWIN})`}
-              {rozwin ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            </button>
+            <LoadMore remaining={lista.length - ZWIN} expanded={rozwin} onToggle={() => setRozwin((v) => !v)} />
           )}
         </div>
     );

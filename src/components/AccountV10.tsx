@@ -4,6 +4,7 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { LoadMore, NA_STRONE } from './LoadMore';
 import { Switch } from './Checkbox';
 import { Note } from './Note';
 import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
@@ -88,6 +89,7 @@ export function AccountV10({
   /* OKI: przelacznik automatycznego transferu (P04 wlaczony / wylaczony) */
   const [transferOn, setTransferOn] = useState(() => V10_ACCOUNT_DETAIL[id]?.transfer?.on ?? false);
 
+  const [wiecej, setWiecej] = useState(false);
   const rows = useMemo(() => {
     if (!a) return [];
     const q = query.trim().toLowerCase();
@@ -352,7 +354,7 @@ export function AccountV10({
                     <span className="is-num">Kwota</span>
                     <span className="is-num">Status</span>
                   </div>
-                  {rows.map((t) => (
+                  {(wiecej ? rows : rows.slice(0, NA_STRONE)).map((t) => (
                     <div className="opsRow acctTx" key={t.date + t.instrument}>
                       <span>{t.date}</span>
                       <OpType type={t.type} negative={!t.inflow} />
@@ -367,11 +369,12 @@ export function AccountV10({
                     <p className="acctEmpty">Brak transakcji dla wybranych filtrów w 2026.</p>
                   )}
                 </div>
+                {rows.length > NA_STRONE && <LoadMore remaining={rows.length - NA_STRONE} expanded={wiecej} onToggle={() => setWiecej((v) => !v)} />}
               </div>
               <div className="corpShell__foot">
                 <div className="corpSection__foot corpShell__row">
                   <span className="corpNote">
-                    {rows.length} z {a.transactions.length} transakcji
+                    {wiecej ? rows.length : Math.min(rows.length, NA_STRONE)} z {a.transactions.length} transakcji
                   </span>
                 </div>
               </div>
