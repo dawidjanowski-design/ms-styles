@@ -89,7 +89,7 @@ export const Wyszukiwarka: S = {
         <div style={{ padding: 16, borderRadius: 16, background: 'var(--card-bg)' }}>
           <SearchInput value={a} onChange={setA} placeholder="Szukaj instrumentu" />
         </div>
-        <div style={{ padding: 16, borderRadius: 16, background: 'var(--screen-bg)', display: 'flex' }}>
+        <div className="otBar" style={{ padding: 16, borderRadius: 16, background: 'var(--screen-bg)' }}>
           <SearchInput variant="bar" value={b} onChange={setB} placeholder="Szukaj emitenta lub serii" />
         </div>
       </Szer>
