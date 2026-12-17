@@ -12,7 +12,7 @@ import { Switch } from './Checkbox';
 import { Note } from './Note';
 import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
 import { META } from './Portfolio';
-import { Amount, Pills } from './ui';
+import { Amount, KeyValue, Pills } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { DropdownV10 } from './DropdownV10';
 import { ChevronDown, ChevronRight } from '../icons/Feather';
@@ -46,26 +46,30 @@ const zero = (label: string, note: string): AccountCashBox => ({
 });
 export const trzyKafelki = (cash: AccountCashBox[]) => KAFELKI.map((k) => cash.find((c) => c.label === k.label) ?? zero(k.label, k.note));
 
+/* Kafelek gotowki — ten sam co na Portfelu (cashCard): etykieta, kwota, jedna linia,
+   waluty bez kresek. Bez USD i bez notki; pusty kafelek przygaszony, z myslnikami. */
 export function CashBox({ box }: { box: AccountCashBox }) {
   const pusty = box.amount.replace(/\s/g, '') === '0';
   return (
-    <div className={`acctBox ${pusty ? 'acctBox--empty' : ''}`}>
-      <div className="acctBox__head">
-        <span className="acctBox__label">{box.label}</span>
-        {!pusty && <ChevronRight size={16} className="icon--muted" />}
+    <article className={`cashCard ${pusty ? 'cashCard--empty' : ''}`}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span className="cashCard__head">
+          <span className="cashCard__label" style={{ flex: 1 }}>
+            {box.label}
+          </span>
+          <ChevronRight size={18} className="cashCard__chevIcon" />
+        </span>
+        <Amount int={box.amount} dec={box.decimals} className="cashCard__amount" />
       </div>
-      <Amount int={box.amount} dec={box.decimals} className="acctBox__amount" />
-      <div className="acctBox__curs">
-        {box.currencies.map((c) => (
-          <div className="acctBox__cur" key={c.cur}>
-            <span className="acctBox__code">{c.cur}</span>
-            <span className={`acctBox__val ${c.amount === '—' ? 'is-empty' : ''}`}>{c.amount}</span>
-            <span className="acctBox__pln">{c.pln}</span>
-          </div>
-        ))}
+      <div className="divider" />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {box.currencies
+          .filter((c) => c.cur !== 'USD')
+          .map((c) => (
+            <KeyValue key={c.cur} label={c.cur} value={pusty ? '—' : c.amount} />
+          ))}
       </div>
-      <p className="acctBox__note">{box.note}</p>
-    </div>
+    </article>
   );
 }
 
