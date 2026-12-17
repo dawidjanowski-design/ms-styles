@@ -4,13 +4,15 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { CashDrawerV10 } from './CashDrawerV10';
+import type { CashDetail, CashKind, CashRow } from '../data/cashV10';
 import { AccountSwitch, type AccountOption } from './AccountSwitch';
 import { Breadcrumbs } from './Breadcrumbs';
 import { SearchInput } from './Inputs';
 import { LoadMore, NA_STRONE } from './LoadMore';
 import { Switch } from './Checkbox';
 import { Note } from './Note';
-import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
+import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox, type V10AccountDetail } from '../data/accountV10';
 import { META } from './Portfolio';
 import { Amount, KeyValue, Pills } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
@@ -48,10 +50,17 @@ export const trzyKafelki = (cash: AccountCashBox[]) => KAFELKI.map((k) => cash.f
 
 /* Kafelek gotowki — ten sam co na Portfelu (cashCard): etykieta, kwota, jedna linia,
    waluty bez kresek. Bez USD i bez notki; pusty kafelek przygaszony, z myslnikami. */
-export function CashBox({ box }: { box: AccountCashBox }) {
+export function CashBox({ box, onOpen }: { box: AccountCashBox; onOpen?: () => void }) {
   const pusty = box.amount.replace(/\s/g, '') === '0';
+  const open = pusty ? undefined : onOpen;
   return (
-    <article className={`cashCard ${pusty ? 'cashCard--empty' : ''}`}>
+    <article
+      className={`cashCard ${pusty ? 'cashCard--empty' : ''} ${open ? 'cashCard--link' : ''}`}
+      role={open ? 'button' : undefined}
+      tabIndex={open ? 0 : undefined}
+      onClick={open}
+      onKeyDown={open ? (e) => e.key === 'Enter' && open() : undefined}
+    >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span className="cashCard__head">
           <span className="cashCard__label" style={{ flex: 1 }}>
@@ -71,6 +80,28 @@ export function CashBox({ box }: { box: AccountCashBox }) {
       </div>
     </article>
   );
+}
+
+/* Szuflada kafelka na rachunku: ta sama co na Portfelu (CashDrawerV10), ale tylko z tym
+   rachunkiem i z jego danymi — kwoty zgadzaja sie z kafelkiem, notka kafelka idzie do szuflady. */
+const odmBlokad = (n: number) => `${n} ${n === 1 ? 'blokada' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'blokady' : 'blokad'}`;
+function szufladaRachunku(a: V10AccountDetail, id: string): Record<CashKind, CashDetail> {
+  const det = (kind: CashKind): CashDetail => {
+    const box = a.cash.find((c) => c.label === kind);
+    const rows: CashRow[] = (box?.currencies ?? [])
+      .filter((c) => c.amount !== '—')
+      .map((c) => ({
+        cur: c.cur as CashRow['cur'],
+        title: kind === 'Gotówka zablokowana' && box?.note ? box.note : c.cur === 'PLN' ? `Rachunek ${a.name}` : `Subkonto ${c.cur}`,
+        amount: `${c.amount} ${c.cur}`,
+        sub: c.pln?.replace(/^≈\s*/, ''),
+      }));
+    return {
+      sub: kind === 'Gotówka zablokowana' ? odmBlokad(rows.length) : box?.note ?? '',
+      accounts: rows.length ? [{ id, name: a.name, number: a.number, rows }] : [],
+    };
+  };
+  return { 'Wolna gotówka': det('Wolna gotówka'), 'Gotówka zablokowana': det('Gotówka zablokowana'), 'Środki w drodze': det('Środki w drodze') };
 }
 
 export function AccountV10({
@@ -102,6 +133,7 @@ export function AccountV10({
   const [transferOn, setTransferOn] = useState(() => V10_ACCOUNT_DETAIL[id]?.transfer?.on ?? false);
 
   const [wiecej, setWiecej] = useState(false);
+  const [szuflada, setSzuflada] = useState<CashKind | null>(null);
   const rows = useMemo(() => {
     if (!a) return [];
     const q = query.trim().toLowerCase();
@@ -177,7 +209,7 @@ export function AccountV10({
             </div>
             <div className="acctCashGrid">
               {trzyKafelki(a.cash).map((b) => (
-                <CashBox box={b} key={b.label} />
+                <CashBox box={b} key={b.label} onOpen={() => setSzuflada(b.label as CashKind)} />
               ))}
             </div>
           </section>
@@ -384,6 +416,14 @@ export function AccountV10({
           )}
         </div>
       </div>
+      <CashDrawerV10
+        kind={szuflada}
+        currency="Łącznie"
+        onClose={() => setSzuflada(null)}
+        onOpenAccount={() => setSzuflada(null)}
+        canOpen={() => false}
+        detail={szufladaRachunku(a, id)}
+      />
     </div>
   );
 }
