@@ -2,14 +2,15 @@
    dodanie srodkow AMD1–AMD5 (1069:*) i wyplata WD1–WD5 (1073:*) jako okna
    w tym samym ukladzie co „Informacja dla inwestora” w Ofercie. */
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { Amount } from './ui';
 import { AmChartV10 } from './AmChartV10';
+import { Modal } from './Modal';
 import { AmFlowV10 } from './AmFlowV10';
-import { Check, ChevronRight, X } from '../icons/Feather';
+import { Check, ChevronRight } from '../icons/Feather';
 
 const pln = (v: number) => `${zl(v)} PLN`;
 const pct = (v: number, d = 1) => `${v.toFixed(d).replace('.', ',')}%`;
@@ -213,33 +214,11 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
 
 /* ---------------------------------- okna ---------------------------------- */
 
-function Okno({ title, sub, children, foot, onClose }: { title: string; sub: string; children: ReactNode; foot: ReactNode; onClose: () => void }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k);
-    const o = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', k);
-      document.body.style.overflow = o;
-    };
-  }, [onClose]);
+function Okno({ title, sub, children, foot, hint, onClose }: { title: string; sub: string; children: ReactNode; foot: ReactNode; hint?: ReactNode; onClose: () => void }) {
   return (
-    <div className="ofModal" role="dialog" aria-modal="true" aria-label={title} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ofModal__card amModal">
-        <header className="ofModal__head">
-          <div>
-            <h2 className="ofModal__title">{title}</h2>
-            <p className="ofModal__sub">{sub}</p>
-          </div>
-          <button type="button" className="ofModal__x" aria-label="Zamknij" onClick={onClose}>
-            <X size={18} />
-          </button>
-        </header>
-        <div className="ofModal__body amModal__body">{children}</div>
-        <footer className="ofModal__foot">{foot}</footer>
-      </div>
-    </div>
+    <Modal title={title} sub={sub} size="sm" bodyClassName="amModal__body" foot={foot} hint={hint} onClose={onClose}>
+      {children}
+    </Modal>
   );
 }
 
@@ -306,7 +285,7 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
 
   if (krok === 3)
     return (
-      <Okno title="Dopłata zlecona" sub={S.name} onClose={onClose} foot={<><span className="ofModal__hint" /><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
+      <Okno title="Dopłata zlecona" sub={S.name} onClose={onClose} foot={<><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
         <Gotowe title="Zleciliśmy dopłatę" text={`${pln(v)} z rachunku ${k.name} zainwestujemy przy najbliższej wycenie, zwykle w ciągu 2 dni roboczych.`} />
       </Okno>
     );
@@ -318,7 +297,6 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
         onClose={onClose}
         foot={
           <>
-            <span className="ofModal__hint" />
             <button type="button" className="btn" onClick={() => setKrok(1)}>
               Wstecz
             </button>
@@ -346,10 +324,10 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
     <Okno
       title="Dodaj środki"
       sub={sub}
+      hint="Środki zainwestujemy zgodnie ze składem strategii."
       onClose={onClose}
       foot={
         <>
-          <span className="ofModal__hint">Środki zainwestujemy zgodnie ze składem strategii.</span>
           <button type="button" className="btn" onClick={onClose}>
             Anuluj
           </button>
@@ -398,7 +376,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
 
   if (krok === 3)
     return (
-      <Okno title="Wypłata zlecona" sub={S.name} onClose={onClose} foot={<><span className="ofModal__hint" /><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
+      <Okno title="Wypłata zlecona" sub={S.name} onClose={onClose} foot={<><button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button></>}>
         <Gotowe
           title={calosc ? 'Zleciliśmy zamknięcie strategii' : 'Zleciliśmy wypłatę'}
           text={`${pln(v)} trafi na ${cel === 'glowny' ? 'rachunek główny od razu po wycenie' : `rachunek ${BANK.name} w ciągu 2 dni roboczych`}.${calosc ? ' Rozliczenie zamknięcia trwa do 5 dni roboczych.' : ''}`}
@@ -413,7 +391,6 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
         onClose={onClose}
         foot={
           <>
-            <span className="ofModal__hint" />
             <button type="button" className="btn" onClick={() => setKrok(1)}>
               Wstecz
             </button>
@@ -438,10 +415,10 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
     <Okno
       title="Wypłać środki"
       sub={`${S.name} · ${pln(S.value)}`}
+      hint="Sprzedamy jednostki proporcjonalnie do składu strategii."
       onClose={onClose}
       foot={
         <>
-          <span className="ofModal__hint">Sprzedamy jednostki proporcjonalnie do składu strategii.</span>
           <button type="button" className="btn" onClick={onClose}>
             Anuluj
           </button>

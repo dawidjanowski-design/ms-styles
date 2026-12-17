@@ -15,9 +15,10 @@ import {
 } from '../data/ofertaV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
+import { Modal } from './Modal';
 import { Potwierdzenie, Rachunki, konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { OfertaCertyfikaty, OfertaFundusze, OfertaObligacje } from './OfertaTabeleV10';
-import { ArrowDown, Check, ChevronRight, X } from '../icons/Feather';
+import { ArrowDown, Check, ChevronRight } from '../icons/Feather';
 
 const proc = (v: number) => `${v.toFixed(2).replace('.', ',')}%`;
 
@@ -253,59 +254,42 @@ function InfoModal({ e, onClose, onAccept }: { e: Emisja; onClose: () => void; o
   };
   useEffect(() => {
     sprawdz();
-    const k = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k);
-    const o = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', k);
-      document.body.style.overflow = o;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="ofModal" role="dialog" aria-modal="true" aria-labelledby="ofModalTitle" onMouseDown={(ev) => ev.target === ev.currentTarget && onClose()}>
-      <div className="ofModal__card">
-        <header className="ofModal__head">
-          <div>
-            <h2 className="ofModal__title" id="ofModalTitle">
-              Informacja dla inwestora
-            </h2>
-            <p className="ofModal__sub">
-              {e.issuer} · {e.series.toLowerCase()}
-            </p>
-          </div>
-          <button type="button" className="ofModal__x" aria-label="Zamknij" onClick={onClose}>
-            <X size={18} />
-          </button>
-        </header>
-        <div className="ofModal__body" ref={ref} onScroll={sprawdz}>
-          {tekst.map((t, i) => (
-            <p key={i}>{t}</p>
-          ))}
-        </div>
-        <footer className="ofModal__foot">
-          <span className="ofModal__hint">
-            {koniec ? (
-              <>
-                <Check size={14} /> Przeczytane
-              </>
-            ) : (
-              <>
-                <ArrowDown size={14} /> Przewiń do końca, aby zaakceptować · {akapit} z {tekst.length}
-              </>
-            )}
-          </span>
+    <Modal
+      title="Informacja dla inwestora"
+      sub={`${e.issuer} · ${e.series.toLowerCase()}`}
+      onClose={onClose}
+      bodyRef={ref}
+      onBodyScroll={sprawdz}
+      hint={
+        koniec ? (
+          <>
+            <Check size={14} /> Przeczytane
+          </>
+        ) : (
+          <>
+            <ArrowDown size={14} /> Przewiń do końca, aby zaakceptować · {akapit} z {tekst.length}
+          </>
+        )
+      }
+      foot={
+        <>
           <button type="button" className="btn" onClick={onClose}>
             Zamknij
           </button>
           <button type="button" className="btn btn--primary" aria-disabled={!koniec} onClick={() => koniec && onAccept()}>
             Akceptuję
           </button>
-        </footer>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {tekst.map((t, i) => (
+        <p key={i}>{t}</p>
+      ))}
+    </Modal>
   );
 }
 
