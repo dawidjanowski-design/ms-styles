@@ -76,6 +76,9 @@ Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
 - **Kafelki gotówki:** `cashCard` — etykieta + strzałka, kwota, jedna linia, PLN i EUR bez kresek; klik otwiera `CashDrawerV10`.
 - **Wiersz z przejściem:** strzałka jako znak `›` w kolorze `--chev` (jak w strukturze Obligacji); wiersz bez ekranu docelowego bez strzałki.
 - **Brak wyników w tabeli:** `corpNote otEmpty`, nagłówki i filtry zostają.
+- **Dymki (tooltipy):** jeden styl jak na wykresach Obligacji (`.chartTip`) — tło `--value-strong`, tytuł 13 px przygaszony (biały 62%), wiersze 13 px białe, wartość 500 po prawej, promień 10 px.
+- **Ostrzeżenia:** bursztyn tylko z tokenów `--c-partial` / `--c-partial-bg`.
+- **Akcje gotówki:** Wpłać (główny), Wypłać, Przelej — zwykłe przyciski, jak na Portfelu.
 
 ## Storybook
 
