@@ -1,0 +1,94 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { useState, type ReactNode } from 'react';
+import { AllocationChart } from '../../src/components/Portfolio';
+import { FlowsChart, InterestChart } from '../../src/components/CorpBondsV10';
+import { AmChartV10 } from '../../src/components/AmChartV10';
+import { AmFlowV10 } from '../../src/components/AmFlowV10';
+import { Donut } from '../../src/components/AmListaV10';
+import { V10_ALLOCATION } from '../../src/data/portfolio';
+import { CORP_WIDGETS } from '../../src/data/corpV10';
+
+/**
+ * Wykresy z ekranów Portfela, Obligacji i Asset Management. Każdy reaguje na hover
+ * (podświetlenie + dymek), część także na klik i klawiaturę.
+ */
+const meta: Meta = { title: 'Wykresy/Wykresy', parameters: { layout: 'padded' } };
+export default meta;
+type S = StoryObj;
+
+const Karta = ({ children, w = 1240 }: { children: ReactNode; w?: number }) => (
+  <div className="acctCard" style={{ maxWidth: w, padding: 20 }}>
+    {children}
+  </div>
+);
+
+/** Alokacja portfela: segmenty klas aktywów proporcjonalnie do udziału. Hover wyróżnia klasę. */
+export const Alokacja: S = {
+  name: 'Alokacja portfela',
+  render: () => {
+    const [hot, setHot] = useState<string | null>(null);
+    return (
+      <Karta>
+        <AllocationChart rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} />
+      </Karta>
+    );
+  },
+};
+
+/** Wypłacone odsetki: słupki miesięczne, dymek z kwotą. */
+export const Odsetki: S = {
+  name: 'Odsetki (słupki miesięczne)',
+  render: () => (
+    <div className="corpWidget" style={{ maxWidth: 400 }}>
+      <span className="corpWidget__title">Wypłacone odsetki</span>
+      <span className="corpWidget__value">48 220,00 PLN</span>
+      <InterestChart bars={CORP_WIDGETS.find((w) => w.bars)!.bars!} />
+    </div>
+  ),
+};
+
+/** Przepływy z obligacji: odsetki i wykupy w kolejnych miesiącach. */
+export const Przeplywy: S = {
+  name: 'Przepływy (odsetki i wykupy)',
+  render: () => (
+    <div className="corpCard corpShell" style={{ maxWidth: 1240 }}>
+      <FlowsChart />
+    </div>
+  ),
+};
+
+/** Kurs strategii: linia strategii i benchmarku, okresy, przeciągnięcie porównuje dwa dni, strzałki przesuwają punkt. */
+export const KursStrategii: S = {
+  name: 'Kurs strategii (linia)',
+  render: () => (
+    <div style={{ maxWidth: 1240 }}>
+      <AmChartV10 ytd={4.92} benchmark="WIBOR 6M + 1,5 p.p." />
+    </div>
+  ),
+};
+
+/** Wpłacony kapitał kontra wartość: linia schodkowa wpłat, linia wartości, pole wyniku, znaczniki operacji. */
+export const WplaconeWartosc: S = {
+  name: 'Wpłacone vs wartość',
+  render: () => (
+    <div style={{ maxWidth: 1240 }}>
+      <AmFlowV10 onDodaj={() => {}} onWyplac={() => {}} />
+    </div>
+  ),
+};
+
+/** Skład strategii: wykres kołowy zsynchronizowany z legendą (hover w obie strony, klawiatura). */
+export const Sklad: S = {
+  name: 'Skład (kołowy)',
+  render: () => (
+    <Karta w={760}>
+      <Donut
+        seg={[
+          { name: 'Obligacje korporacyjne', value: 96400 },
+          { name: 'Fundusze inwestycyjne otwarte', value: 58200 },
+          { name: 'Rezerwa gotówkowa', value: 14146 },
+        ]}
+      />
+    </Karta>
+  ),
+};

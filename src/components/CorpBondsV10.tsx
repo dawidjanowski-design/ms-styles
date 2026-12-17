@@ -749,7 +749,7 @@ function Tooltip({ at, children }: { at: number; children: ReactNode }) {
   );
 }
 
-function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
+export function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
   const [hot, setHot] = useState<number | null>(null);
   const max = Math.max(...bars.map((b) => b.value));
 
@@ -792,7 +792,7 @@ function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
 const zl = (v: number) =>
   `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},00 PLN`;
 
-function FlowsChart() {
+export function FlowsChart() {
   const [hot, setHot] = useState<number | null>(null);
 
   return (

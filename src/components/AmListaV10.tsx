@@ -40,7 +40,7 @@ function Ryzyko({ v }: { v: number }) {
 
 /* Wykres kolowy: najechanie na wycinek albo wiersz legendy wyroznia oba,
    srodek pokazuje nazwe, udzial i kwote; Tab przechodzi po wycinkach. */
-function Donut({ seg, onOpen }: { seg: { name: string; value: number }[]; onOpen?: () => void }) {
+export function Donut({ seg, onOpen }: { seg: { name: string; value: number }[]; onOpen?: () => void }) {
   const [hot, setHot] = useState<number | null>(null);
   const suma = seg.reduce((a, s) => a + s.value, 0);
   const R = 62;
