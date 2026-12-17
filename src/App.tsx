@@ -3,7 +3,8 @@ import { OfertaV10 } from './components/OfertaV10';
 import { IkzeV10 } from './components/IkzeV10';
 import { AmStrategiaV10 } from './components/AmStrategiaV10';
 import { AmListaV10 } from './components/AmListaV10';
-import { ikze } from './data/accountV10';
+import { ikze, V10_ACCOUNT_DETAIL } from './data/accountV10';
+import { V10_ACCOUNT_GROUPS } from './data/portfolio';
 import { useEffect, useState } from 'react';
 import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
@@ -16,7 +17,7 @@ import { DashboardScreen } from './components/Dashboard';
 import { IssuerScreen, SeriesScreen } from './components/Issuer';
 import { AccountScreen } from './components/Account';
 import { CURRENCIES, type Currency } from './data/currencies';
-import type { ClientId } from './data/clientsV10';
+import { clientGroups, hasScenario, type ClientId } from './data/clientsV10';
 
 type StyleId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'makieta';
 /* Nr 11 to kopia nr 10 — ekrany i CSS dostaja '10', a roznice siedza
@@ -79,6 +80,14 @@ export default function App() {
       return 'dj';
     }
   });
+  /* Przelacznik w naglowku rachunku: rachunki klienta, ktore maja wlasny widok
+     (bez rachunkow, ktore w prototypie prowadza do Glownego). */
+  const rachunkiKlienta = (hasScenario(client) ? clientGroups(client) : V10_ACCOUNT_GROUPS)
+    .flatMap((g) => g.accounts)
+    .concat(ikze.otwarte() && V10_ACCOUNT_DETAIL.ikze ? [{ id: 'ikze', name: V10_ACCOUNT_DETAIL.ikze.name, number: V10_ACCOUNT_DETAIL.ikze.number } as never] : [])
+    .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
+    .filter((a) => V10_ACCOUNT_DETAIL[a.id] || a.id.startsWith('am-'))
+    .map((a) => ({ id: a.id, name: a.name, number: a.number }));
   const pickClient = (id: ClientId) => {
     setClient(id);
     setCurrency(CURRENCIES[0]);
@@ -224,6 +233,8 @@ export default function App() {
         <AccountV10
           key={screen.id}
           id={screen.id}
+          accounts={rachunkiKlienta}
+          onSwitch={(id) => setScreen({ name: 'account', id })}
           onOferta={() => setScreen({ name: 'oferta' })}
           onCash={(mode) => setScreen({ name: 'cash', mode, account: screen.id })}
           onBack={() => setScreen({ name: 'portfel' })}

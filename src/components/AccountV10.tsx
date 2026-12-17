@@ -4,6 +4,7 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { AccountSwitch, type AccountOption } from './AccountSwitch';
 import { Breadcrumbs } from './Breadcrumbs';
 import { SearchInput } from './Inputs';
 import { LoadMore, NA_STRONE } from './LoadMore';
@@ -75,8 +76,13 @@ export function AccountV10({
   onOpenSeries,
   onCash,
   onOferta,
+  accounts,
+  onSwitch,
 }: {
   id: string;
+  /** rachunki klienta do przelacznika w naglowku */
+  accounts?: AccountOption[];
+  onSwitch?: (id: string) => void;
   /** „Zobacz ofertę” na swiezo otwartym rachunku */
   onOferta?: () => void;
   /** ekran wplaty / wyplaty z tym rachunkiem wybranym na starcie */
@@ -125,10 +131,11 @@ export function AccountV10({
 
           <div className="corpHead">
             <div className="corpHead__text">
-              <button type="button" className="acctSwitch">
+              {accounts && accounts.length > 1 && onSwitch ? (
+                <AccountSwitch current={{ id, name: a.name, number: a.number }} options={accounts} onChange={onSwitch} />
+              ) : (
                 <h1 className="corpHead__title">{a.name}</h1>
-                <ChevronDown size={20} className="icon--muted" />
-              </button>
+              )}
               <p className="corpHead__sub">
                 {a.kind} · {a.number}
               </p>

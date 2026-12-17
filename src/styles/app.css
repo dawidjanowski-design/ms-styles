@@ -3987,3 +3987,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* Zaladuj wiecej pod przewijana w poziomie tabela Oferty — zostaje w widoku */
 .otScroll > .strMore { position: sticky; left: 0; }
+
+/* Przelacznik rachunku w naglowku (AccountSwitch) */
+.acctSwitchWrap { display: inline-flex; }
+.acctSwitch__menu { left: 0; right: auto; width: 280px; }
+.acctSwitch__chev { transition: transform 160ms var(--ease); }
+.acctSwitch__chev.is-open { transform: rotate(180deg); }
