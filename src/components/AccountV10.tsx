@@ -4,6 +4,8 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { Breadcrumbs } from './Breadcrumbs';
+import { SearchInput } from './Inputs';
 import { LoadMore, NA_STRONE } from './LoadMore';
 import { Switch } from './Checkbox';
 import { Note } from './Note';
@@ -12,7 +14,7 @@ import { META } from './Portfolio';
 import { Amount, Pills } from './ui';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { DropdownV10 } from './DropdownV10';
-import { ChevronDown, ChevronRight, Search } from '../icons/Feather';
+import { ChevronDown, ChevronRight } from '../icons/Feather';
 
 function Select({ label }: { label: string }) {
   return (
@@ -113,17 +115,13 @@ export function AccountV10({
     <div className="screenOuter">
       <div className="screen">
         <div className="content content--airy">
-          <nav className="crumbs" aria-label="Ścieżka nawigacji">
-            <button type="button" className="crumbs__link" onClick={onBack}>
-              Portfel
-            </button>
-            <ChevronRight size={13} className="crumbs__sep" />
-            <button type="button" className="crumbs__link" onClick={onBack}>
-              Rachunki
-            </button>
-            <ChevronRight size={13} className="crumbs__sep" />
-            <span className="crumbs__current">{a.name}</span>
-          </nav>
+          <Breadcrumbs
+            items={[
+              { label: 'Portfel', onClick: onBack },
+              { label: 'Rachunki', onClick: onBack },
+              { label: a.name },
+            ]}
+          />
 
           <div className="corpHead">
             <div className="corpHead__text">
@@ -334,15 +332,7 @@ export function AccountV10({
               </span>
               <Select label="2026" />
               <Select label="Wszystkie typy" />
-              <span className="acctSearch">
-                <Search size={16} className="icon--muted" />
-                <input
-                  type="search"
-                  placeholder="Szukaj instrumentu"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </span>
+              <SearchInput value={query} onChange={setQuery} placeholder="Szukaj instrumentu" />
             </div>
             <div className="corpCard corpShell">
               <div className="corpShell__inner">
