@@ -1,0 +1,11 @@
+import { Meta, Markdown } from '@storybook/blocks';
+import skill from '../docs/design-system/skill/strefa-klienta-design-system/SKILL.md?raw';
+
+<Meta title="Start/Skill dla AI" />
+
+# Skill dla AI
+
+Ten sam design system zapisany jako instrukcja dla Claude — zasady, tokeny, komponenty, wzorce sekcji i sposób sprawdzania zmian.
+Plik w repo: `docs/design-system/skill/strefa-klienta-design-system/SKILL.md`. Przy zmianie zasad lub komponentów aktualizujemy go razem ze Storybookiem.
+
+<Markdown>{skill.replace(/^---[\s\S]*?---\s*/, '').replace(/^# .*\n/, '')}</Markdown>

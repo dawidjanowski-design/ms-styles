@@ -1,0 +1,96 @@
+---
+name: "strefa-klienta-design-system"
+description: "Projektowanie i kodowanie ekranów Strefy Klienta Michael Ström (stylistyka nr 13, repo ms-styles) zgodnie z design systemem i Storybookiem: zasady, tokeny, komponenty, wzorce sekcji i kontrola regresji."
+---
+
+# Strefa Klienta — design system nr 13
+
+Używaj przy każdej zmianie ekranu, komponentu albo story w repo `dawidjanowski-design/ms-styles` (React 18 + Vite + TS). Źródło prawdy: Storybook w tym samym repo (`stories/`) oraz **ekrany wzorcowe: Portfel i Obligacje korporacyjne** w stylistyce nr 13.
+
+## Twarde zasady (nie łamać)
+
+1. **Wzorców nie zmieniamy.** Portfel (Aktywa, Rachunki) i Obligacje korporacyjne (z Pełną tabelą) muszą mieć 0 px różnicy po każdej zmianie. Gdy coś na innym ekranie odbiega od wzorca — dopasowujemy ekran do wzorca, nie odwrotnie.
+2. **Niespójności wypisujemy, nie ujednolicamy po cichu.** Lista z propozycją; decyzję podejmuje użytkownik.
+3. **Tekst ≥ 13 px.** Font Inter, wagi tylko **400 i 500**.
+4. **Jeden szary** dla treści drugorzędnych: `--muted`.
+5. **Bez hexów w JSX.** Kolory tylko z tokenów; hex wolno tylko w CSS.
+6. **Przełączniki i filtry nad sekcją** (w nagłówku sekcji, po prawej), nigdy w karcie. **Nigdy dwa przełączniki (pills) obok siebie** — drugi wybór jako dropdown.
+7. **Jeden grafitowy przycisk główny na ekranie** (`btn btn--primary`). W stopkach modali i potwierdzeń główny zawsze po prawej.
+8. **Bez uzasadnień projektowych w UI.** Tekst pomocniczy tłumaczy liczby, nie decyzje.
+9. **Nie wymyślamy danych ani wzorów.** Wartości w story i ekranach biorą się z `src/data/*` lub są liczone tymi samymi funkcjami co na ekranie (`corpMath`).
+10. **Język polski** z odmianą liczebników. Kwoty `1 234 567,89 PLN` (`tabular-nums`, minus `−`), daty `DD.MM.RRRR`.
+11. **Pusty kafelek zostaje na miejscu** z zerem, przygaszony — układ nie skacze.
+
+## Typografia (skala)
+
+| Rozmiar / waga | Rola |
+|---|---|
+| 30 / 500 | duża kwota (wartość portfela) |
+| 24 / 500 | kwoty w kartach, widgety |
+| 22 / 500 | kurs w „Wyniku” |
+| 20 / 500 | kwota wiodąca, tytuł Pełnej tabeli, tytuł pustego stanu |
+| 18 / 500 | wartości statystyk; 18 / 400 tytuł strony (−0,02 em) |
+| 16 / 500 | tytuły sekcji (`sectionTitle`), wartości metryk |
+| 15 / 500 | nazwa rachunku |
+| 14 / 500 · 14 / 400 | nazwa serii · listy dt/dd |
+| 13 / 500 · 13 / 400 | przyciski, nagłówki, legenda · treść, komórki, etykiety |
+
+Tracking: −0,01 em kwoty i przyciski, −0,02 em tytuł strony i legenda, +0,04 em numery rachunków. 21,6 px w pomiarach to wewnętrzna wysokość cyfr `Amount` — nie token. Rozmiar spoza skali = błąd do zgłoszenia.
+
+## Tokeny (CSS)
+
+- Tekst: `--ink`, `--muted`, `--value-strong`, `--legend-name`, `--chev` (strzałki w wierszach).
+- Powierzchnie: `--screen-bg`, `--card-bg`, `--shell-bg`, `--divider`, `--shell-line`, `--row-hover`.
+- Stany: `--c-partial` / `--c-partial-bg` (bursztyn), pozytywny `--c-corp`.
+- Klasy aktywów: `--c-corp`, `--c-skarb`, `--c-fiz`, `--c-fio`, `--c-am`, `--c-cash`.
+- Cienie: `--shadow-pill` (kontrolki), `--shadow-card` (karty). Promienie: 999 px kontrolki, 16 px karty, 20 px modal.
+- Ruch: `var(--ease)` = cubic-bezier(0.22, 0.61, 0.36, 1); 0,14 / 0,18 / 0,26 s.
+- Odstępy: skala 2·4·6·8·10·12·16·20·24·28·32·40 px. Menu dropdownów zawsze **8 px** pod przyciskiem.
+
+## Komponenty (`src/components`) — używaj zamiast ręcznego markupu
+
+| Komponent | Plik | Uwagi |
+|---|---|---|
+| `Breadcrumbs({items})` | Breadcrumbs.tsx | ostatni poziom bez linku |
+| `Modal({title, sub, hint, foot, size, onClose})` | Modal.tsx | md 640 px dokumenty, sm 600 px formularze; Esc, tło, blokada scrolla, fokus |
+| `AmountInput`, `SearchInput`, `RangeInput` | Inputs.tsx | kwota md 48 / lg 56 px, błąd zastępuje podpowiedź, szybkie kwoty; wyszukiwarka `plain` / `bar` |
+| `Note` (info / warn, title), `Alert`, `Footnote` | Note.tsx | przypis → notka → ostrzeżenie → zdarzenie |
+| `Checkbox` (menu / inline / card), `Switch` | Checkbox.tsx | jeden grafitowy kwadrat 18 px |
+| `LoadMore` | LoadMore.tsx | „Załaduj więcej (n)” / „Zwiń”, wzorzec Struktury |
+| `Potwierdzenie` | Potwierdzenie.tsx | karta 480 px po zleceniu, nagłówek ekranu znika |
+| `DropdownV10`, `AccountFilterV10`, `DateRangeV10` | — | menu przez `useMenuAlign` (menuAlign.ts) |
+| `AccountSwitch` | AccountSwitch.tsx | przełącznik rachunku w nagłówku |
+| `CashDrawerV10` | CashDrawerV10.tsx | panel z prawej z kafelków gotówki |
+| `Amount`, `Pills`, `KeyValue` | ui.tsx | kwota z mniejszymi groszami, przełącznik, para etykieta–wartość |
+| `OpStatus`, `OpType` | OpsBitsV10.tsx | statusy i typy operacji |
+| `CashOverview`, `LegendRow`, `AssetCard` | Portfolio.tsx | wzorce Portfela |
+| `SummaryCard`, `FlowsLegend`, `InterestChart`, `FlowsChart`, `EmptyCurrency` | CorpBondsV10.tsx | wzorce Obligacji |
+
+Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
+
+## Wzorce sekcji
+
+- **Sekcja:** `section.corpSection` → `corpSection__head` (tytuł `sectionTitle` po lewej, `corpSection__actions` po prawej: filtry, eksport, przyciski) → karta.
+- **Karta z tabelą:** `corpCard corpShell` → `corpShell__inner` (biała, wiersze) → `corpShell__foot` (szara stopka: licznik po lewej, link po prawej).
+- **Operacje (wzorzec Obligacji):** filtry okresu i typu + „Eksport XLS” w nagłówku; kolumny Data, Typ operacji, Instrument, Kwota, Status; 5 ostatnich; stopka „Wyświetlono X z Y operacji” + „Zobacz wszystkie w Operacjach”.
+- **Kafelki gotówki:** `cashCard` — etykieta + strzałka, kwota, jedna linia, PLN i EUR bez kresek; klik otwiera `CashDrawerV10`.
+- **Wiersz z przejściem:** strzałka jako znak `›` w kolorze `--chev` (jak w strukturze Obligacji); wiersz bez ekranu docelowego bez strzałki.
+- **Brak wyników w tabeli:** `corpNote otEmpty`, nagłówki i filtry zostają.
+
+## Storybook
+
+- Stories w `stories/` (poza `src`), sekcje: Start, Tokeny, Podstawy, Kontenery, Dane, Wykresy, Domenowe, Wzorce (`!autodocs`).
+- Każdy nowy komponent = osobny commit z story. Opis w JSDoc nad `meta` po polsku: kiedy używać, warianty, gdzie w apce.
+- Story używa prawdziwych danych z `src/data`. Panele i modale: `docs: { story: { inline: false, height: '680–720px' } }`.
+- Komponenty zależne od kontekstu (rozmiar dziedziczony z wiersza) dostają własny rozmiar w CSS, żeby wyglądały tak samo w story i w apce.
+
+## Przepływ pracy
+
+1. Przeczytaj kod ekranu i wzorca, którego dotyczy zmiana.
+2. Zmień kod; najpierw użyj komponentu z listy, dopiero potem twórz nowy.
+3. Typy (filtruj szum TS2307, TS7026, TS7006, TS2875, TS7053, TS2322, „Property 'key'”):
+   `npx tsc --ignoreConfig --noEmit --jsx react-jsx --target es2020 --module esnext --moduleResolution bundler --skipLibCheck --strict --noUnusedLocals src/App.tsx`
+4. Build lokalny esbuild do `/tmp/pv`, zrzut ekranu (Playwright, `localStorage ms-client=dj, ms-style=13`), obejrzyj wynik.
+5. **Regresja wzorców:** zrzuty Portfela, Portfel-aktywa, Portfel-rachunki, Obligacji i Pełnej tabeli porównane z `docs/design-system/ref/ref-*.png` — musi być 0 px różnicy.
+6. Osobny commit na jedną skończoną zmianę, push na `main`, poczekaj na zielony deploy (GitHub Pages: apka i `/storybook/`).
+7. Raport po polsku, krótko: co zmienione, co sprawdzone, czego nie dało się sprawdzić, lista decyzji do podjęcia.
