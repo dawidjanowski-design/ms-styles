@@ -19,6 +19,8 @@ export type Konto = { id: string; name: string; number: string; free: number; li
 const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 
 export { zl, parseZl } from './kwota';
+export { Potwierdzenie } from './Potwierdzenie';
+import { Potwierdzenie } from './Potwierdzenie';
 import { zl, parseZl } from './kwota';
 import { AmountInput } from './Inputs';
 /* Numer do wplat: wspolny prefiks domu maklerskiego + koncowka z numeru rachunku. */
@@ -394,47 +396,3 @@ function Wyplata({
   );
 }
 
-/* Ekran potwierdzenia zlecenia: waska karta na srodku — ikona, tytul, krotkie
-   podsumowanie i dwa przyciski (glowny po prawej). Uzywany przez wyplate
-   gotowki i zapis w Ofercie. */
-export function Potwierdzenie({
-  title,
-  sub,
-  rows,
-  primary,
-  secondary,
-}: {
-  title: string;
-  sub: string;
-  rows: [string, string][];
-  primary: { label: string; onClick: () => void };
-  secondary?: { label: string; onClick: () => void };
-}) {
-  return (
-    <section className="cfOk" aria-live="polite">
-      <span className="cfDone__icon" aria-hidden="true">
-        <Check size={22} />
-      </span>
-      <h2 className="cfOk__title">{title}</h2>
-      <p className="cfOk__sub">{sub}</p>
-      <dl className="cfOk__rows">
-        {rows.map(([l, v]) => (
-          <div className="cfOk__row" key={l}>
-            <dt>{l}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="cfOk__actions">
-        {secondary && (
-          <button type="button" className="btn" onClick={secondary.onClick}>
-            {secondary.label}
-          </button>
-        )}
-        <button type="button" className="btn btn--primary" onClick={primary.onClick}>
-          {primary.label}
-        </button>
-      </div>
-    </section>
-  );
-}
