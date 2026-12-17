@@ -3965,3 +3965,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
    Przycisk przelacznika klasy wystaje 4 px poza kontener (margin -4px), stad 12 px od kontenera. */
 .classSw__menu { top: calc(100% + 12px); left: -14px; }
 .classSw--compact .classSw__menu { top: calc(100% + 12px); left: 0; }
+
+/* Pasek ekranu (nr 12/13): tytul rowno z siatka tresci, ale nigdy pod logo.
+   Na wezszych oknach (np. 1440 px) siatka zaczyna sie blizej krawedzi niz konczy sie logo —
+   wtedy tytul odsuwa sie za logo z odstepem 24 px. */
+[data-v12] .screenBar__inner { --sb-inner-w: min(var(--content-w), 100vw - 2 * var(--screen-pad-x) - 10px); }
+[data-v12] .screenBar__title { margin-left: max(0px, calc(var(--header-px) + 112px + 24px - (100vw - var(--sb-inner-w)) / 2)); }
