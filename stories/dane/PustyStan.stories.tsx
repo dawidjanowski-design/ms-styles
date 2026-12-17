@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { EmptyCurrency } from '../../src/components/CorpBondsV10';
-import { CashBox } from '../../src/components/AccountV10';
+import { CashBox, trzyKafelki } from '../../src/components/AccountV10';
+import { V10_ACCOUNT_DETAIL } from '../../src/data/accountV10';
 import type { Currency } from '../../src/data/currencies';
 
 /**
@@ -31,16 +32,29 @@ export const PustyEkran: S = {
   },
 };
 
-/** Oferta — filtry nic nie zwróciły. */
+const KOLUMNY = ['Papier', 'Kurs odn.', 'Oprocentowanie', 'Wykup'];
+
+/** Oferta, Obligacje notowane — wyszukiwanie nic nie zwróciło. Nagłówki zostają, w miejscu wierszy jedno zdanie. */
 export const BrakWynikow: S = {
   name: 'Brak wyników w tabeli',
   render: () => (
-    <div className="corpCard corpShell" style={{ width: 720 }}>
-      <div className="corpShell__inner">
-        <p className="corpNote otEmpty">Brak papierów spełniających filtry.</p>
+    <div className="corpCard corpShell">
+      <div className="corpShell__inner otScroll">
+        <div className="otTable" style={{ ['--ot-cols' as string]: 'minmax(220px, 1fr) 120px 140px 120px 72px' }}>
+          <div className="otRow otRow--head">
+            {KOLUMNY.map((k, i) => (
+              <span key={k} className={`otTh ${i ? 'is-num' : ''}`}>
+                {k}
+              </span>
+            ))}
+            <span />
+          </div>
+          <p className="corpNote otEmpty">Brak papierów spełniających filtry.</p>
+        </div>
       </div>
       <div className="corpShell__foot">
-        <div className="corpSection__foot corpShell__row">
+        <div className="corpShell__row otFoot">
+          <span className="corpNote">Kursy w % wartości nominalnej.</span>
           <span className="corpNote">0 z 412 serii</span>
         </div>
       </div>
@@ -48,24 +62,14 @@ export const BrakWynikow: S = {
   ),
 };
 
-/** Rachunek bez blokad — kafelek z zerem, przygaszony. */
+/** Rachunek IKE — jest tylko wolna gotówka; zablokowana i w drodze zostają na miejscu z zerem, przygaszone. */
 export const PustyKafelek: S = {
   name: 'Pusty kafelek',
   render: () => (
-    <div className="acctCashGrid" style={{ width: 360 }}>
-      <CashBox
-        box={{
-          label: 'Gotówka zablokowana',
-          amount: '0',
-          decimals: ',00 PLN',
-          currencies: [
-            { cur: 'PLN', amount: '—' },
-            { cur: 'EUR', amount: '—' },
-            { cur: 'USD', amount: '—' },
-          ],
-          note: 'Brak blokad na rachunku',
-        }}
-      />
+    <div className="acctCashGrid">
+      {trzyKafelki(V10_ACCOUNT_DETAIL.ike.cash).map((b) => (
+        <CashBox box={b} key={b.label} />
+      ))}
     </div>
   ),
 };
