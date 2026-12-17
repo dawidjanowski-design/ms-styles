@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { AmountInput, RangeInput, SearchInput } from '../../src/components/Inputs';
 
 /**
- * Pola formularzy.
+ * Input — pola formularzy.
  *
  * **Pole kwoty** — etykieta nad polem, waluta w polu po prawej, pod polem podpowiedź albo błąd
  * (błąd zastępuje podpowiedź, ramka czerwona). Przyjmuje cyfry, spacje i przecinek; po wyjściu
@@ -14,7 +14,7 @@ import { AmountInput, RangeInput, SearchInput } from '../../src/components/Input
  *
  * **Zakres od–do** — dwa małe pola w filtrach (panel Filtry w Ofercie).
  */
-const meta: Meta = { title: 'Podstawy/Pola', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Podstawy/Input', parameters: { layout: 'padded' } };
 export default meta;
 type S = StoryObj;
 
