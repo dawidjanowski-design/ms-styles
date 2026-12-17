@@ -3960,3 +3960,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* Filtr / dropdown / zakres dat: kontener ma szerokosc przycisku, wiec menu otwiera sie pod nim
    (w wierszach flex bez zmian — tam element i tak jest blokiem o szerokosci przycisku) */
 .acctFilter { display: inline-flex; vertical-align: top; }
+
+/* Jeden odstep menu od przycisku we wszystkich dropdownach: 8 px, menu wyrownane do krawedzi przycisku.
+   Przycisk przelacznika klasy wystaje 4 px poza kontener (margin -4px), stad 12 px od kontenera. */
+.classSw__menu { top: calc(100% + 12px); left: -14px; }
+.classSw--compact .classSw__menu { top: calc(100% + 12px); left: 0; }
