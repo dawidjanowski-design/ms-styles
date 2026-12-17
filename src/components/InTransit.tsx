@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { X } from '../icons/Feather';
 import { IN_TRANSIT, TRANSIT_GROUPS } from '../data/inTransit';
 
 /** Panel wysuwany z prawej. Nie dotyka krawędzi — 8 px marginesu dookoła. */
@@ -30,7 +31,7 @@ export function InTransitDrawer({ open, onClose }: { open: boolean; onClose: () 
             <span className="drawer__sub">{IN_TRANSIT.sub}</span>
           </div>
           <button type="button" className="drawer__close" aria-label="Zamknij" onClick={onClose}>
-            ✕
+            <X size={18} />
           </button>
         </div>
 

@@ -284,7 +284,7 @@ function Tabela<T>({
 
 /* Filtry w prawym panelu (ten sam co szuflada gotowki na Portfelu) — zamiast
    rzedu dropdownow albo okienka pod przyciskiem. */
-function Filtry({ pola, extra, aktywne, wyniki }: { pola: string[]; extra?: ReactNode; aktywne?: number; wyniki: number }) {
+export function Filtry({ pola, extra, aktywne, wyniki }: { pola: string[]; extra?: ReactNode; aktywne?: number; wyniki: number }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
