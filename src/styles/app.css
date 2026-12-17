@@ -2837,7 +2837,7 @@ select.field__control {
 .corpSummary .corpSummary__foot { justify-content: flex-end; }
 
 /* ================= nr 10: operacje — ikona kierunku i kolorowy status ================= */
-.opType { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.opType { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; }
 .opType__icon {
   width: 24px; height: 24px; flex: none; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -3933,7 +3933,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amCap__op.is-out .amCap__opDot { stroke: #b42318; }
 .amCap__op.is-hot .amCap__opDot { r: 11; fill: #1f8a4c; }
 .amCap__op.is-out.is-hot .amCap__opDot { fill: #b42318; }
-.amCap__opSign { font-size: 13px; font-weight: 600; fill: #1f8a4c; pointer-events: none; }
+.amCap__opSign { font-size: 13px; font-weight: 500; fill: #1f8a4c; pointer-events: none; }
 .amCap__op.is-out .amCap__opSign { fill: #b42318; }
 .amCap__op.is-hot .amCap__opSign { fill: #fff; }
 .amCap__tip { white-space: nowrap; }
