@@ -180,7 +180,7 @@ export function LegendRow({
 
 /* Kotwica obejmuje sam wiersz, bez podlinii — inaczej dymek odjezdzalby
    od kwoty o wysokosc tekstu pod spodem. */
-function CashTip({ children }: { children: ReactNode }) {
+export function CashTip({ children }: { children: ReactNode }) {
   return (
     <div className="cashAnchor">
       {children}

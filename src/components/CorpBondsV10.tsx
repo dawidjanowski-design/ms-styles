@@ -735,7 +735,7 @@ function Structure({
 /* Dymek siedzi w kontenerze wykresu i jezdzi za aktywnym slupkiem, zamiast
    podazac za kursorem: przy waskich slupkach trzesie sie duzo mniej, a
    czytelnik i tak patrzy na slupek, nie na kursor. */
-function Tooltip({ at, children }: { at: number; children: ReactNode }) {
+export function Tooltip({ at, children }: { at: number; children: ReactNode }) {
   return (
     <div
       /* Przy krawedzi wykresu dymek nie centruje sie na slupku, tylko

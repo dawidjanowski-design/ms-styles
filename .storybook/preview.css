@@ -29,3 +29,5 @@ body { background: var(--screen-bg); font-family: var(--font), -apple-system, 'S
 .sbMotion__dot--run { animation: sbMove 0.6s both; }
 @keyframes sbMove { to { transform: translateX(calc(100cqw - 28px)); } }
 .sbMotion__line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+/* Tooltip w stories: dymek gotowki widoczny na stale */
+.sbTipForce .cashTip { opacity: 1; visibility: visible; transform: none; }

@@ -23,7 +23,7 @@ const Karta = ({ children, w = 1240 }: { children: ReactNode; w?: number }) => (
   </div>
 );
 
-/** Alokacja portfela: segmenty klas aktywów proporcjonalnie do udziału, pod spodem legenda. Hover na segmencie albo wierszu legendy wyróżnia klasę w obu miejscach. */
+/** Alokacja portfela: segmenty klas aktywów proporcjonalnie do udziału, pod spodem legenda. Hover na segmencie albo wierszu legendy wyróżnia klasę w obu miejscach; najechanie na Gotówkę pokazuje dymek z rozbiciem na waluty (jak na Pulpicie). */
 export const Alokacja: S = {
   name: 'Alokacja portfela',
   render: () => {
@@ -31,7 +31,7 @@ export const Alokacja: S = {
     return (
       <Karta>
         <AllocationChart rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} />
-        <Legend rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} onOpenAsset={() => {}} cashCards={VIEWS['Łącznie'].cashCards} total={VIEWS['Łącznie'].total} />
+        <Legend rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} onOpenAsset={() => {}} cashTooltip cashCards={VIEWS['Łącznie'].cashCards} total={VIEWS['Łącznie'].total} />
       </Karta>
     );
   },
