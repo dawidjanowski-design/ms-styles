@@ -792,6 +792,22 @@ export function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
 const zl = (v: number) =>
   `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},00 PLN`;
 
+/* Legenda wykresu przeplywow — te same kolory co slupki */
+export function FlowsLegend() {
+  return (
+    <div className="corpLegend">
+      <span className="corpLegend__item">
+        <span className="corpLegend__dot" style={{ background: SEG }} />
+        Wartość nominalna
+      </span>
+      <span className="corpLegend__item">
+        <span className="corpLegend__dot" style={{ background: SEG_SOFT }} />
+        Odsetki
+      </span>
+    </div>
+  );
+}
+
 export function FlowsChart() {
   const [hot, setHot] = useState<number | null>(null);
 
@@ -937,16 +953,7 @@ function Flows() {
       </div>
       <div className="corpCard">
 
-        <div className="corpLegend">
-          <span className="corpLegend__item">
-            <span className="corpLegend__dot" style={{ background: SEG }} />
-            Wartość nominalna
-          </span>
-          <span className="corpLegend__item">
-            <span className="corpLegend__dot" style={{ background: SEG_SOFT }} />
-            Odsetki
-          </span>
-        </div>
+        <FlowsLegend />
 
         <FlowsChart />
       </div>

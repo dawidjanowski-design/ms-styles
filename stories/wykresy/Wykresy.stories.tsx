@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ReactNode } from 'react';
-import { AllocationChart } from '../../src/components/Portfolio';
-import { FlowsChart, InterestChart } from '../../src/components/CorpBondsV10';
+import { AllocationChart, Legend } from '../../src/components/Portfolio';
+import { FlowsChart, FlowsLegend, InterestChart } from '../../src/components/CorpBondsV10';
 import { AmChartV10 } from '../../src/components/AmChartV10';
 import { AmFlowV10 } from '../../src/components/AmFlowV10';
 import { Donut } from '../../src/components/AmListaV10';
 import { V10_ALLOCATION } from '../../src/data/portfolio';
 import { CORP_WIDGETS } from '../../src/data/corpV10';
+import { VIEWS } from '../../src/data/currencies';
 
 /**
  * Wykresy z ekranów Portfela, Obligacji i Asset Management. Każdy reaguje na hover
@@ -22,7 +23,7 @@ const Karta = ({ children, w = 1240 }: { children: ReactNode; w?: number }) => (
   </div>
 );
 
-/** Alokacja portfela: segmenty klas aktywów proporcjonalnie do udziału. Hover wyróżnia klasę. */
+/** Alokacja portfela: segmenty klas aktywów proporcjonalnie do udziału, pod spodem legenda. Hover na segmencie albo wierszu legendy wyróżnia klasę w obu miejscach. */
 export const Alokacja: S = {
   name: 'Alokacja portfela',
   render: () => {
@@ -30,6 +31,7 @@ export const Alokacja: S = {
     return (
       <Karta>
         <AllocationChart rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} />
+        <Legend rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} onOpenAsset={() => {}} cashCards={VIEWS['Łącznie'].cashCards} total={VIEWS['Łącznie'].total} />
       </Karta>
     );
   },
@@ -47,11 +49,12 @@ export const Odsetki: S = {
   ),
 };
 
-/** Przepływy z obligacji: odsetki i wykupy w kolejnych miesiącach. */
+/** Przepływy z obligacji: wartość nominalna (wykupy) i odsetki w kolejnych miesiącach, z legendą jak na ekranie Obligacji. */
 export const Przeplywy: S = {
   name: 'Przepływy (odsetki i wykupy)',
   render: () => (
-    <div className="corpCard corpShell" style={{ maxWidth: 1240 }}>
+    <div className="corpCard" style={{ maxWidth: 1240 }}>
+      <FlowsLegend />
       <FlowsChart />
     </div>
   ),
