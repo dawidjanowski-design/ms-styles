@@ -34,7 +34,8 @@ export const Gotowka: S = {
 export const Wykres: S = {
   name: 'Wykres (Obligacje)',
   render: () => (
-    <div style={{ position: 'relative', width: 420, height: 200, marginTop: 40 }}>
+    <div style={{ paddingTop: 120 }}>
+    <div style={{ position: 'relative', width: 420, height: 120 }}>
       <Tooltip at={50}>
         <span className="chartTip__title">XI 2026</span>
         <span className="chartTip__row">
@@ -47,6 +48,7 @@ export const Wykres: S = {
         </span>
       </Tooltip>
       <div style={{ position: 'absolute', left: '45%', bottom: 0, width: '10%', height: '100%', borderRadius: 4, background: 'var(--c-corp)' }} />
+    </div>
     </div>
   ),
 };
