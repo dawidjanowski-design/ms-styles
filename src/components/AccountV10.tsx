@@ -43,7 +43,7 @@ const zero = (label: string, note: string): AccountCashBox => ({
 });
 const trzyKafelki = (cash: AccountCashBox[]) => KAFELKI.map((k) => cash.find((c) => c.label === k.label) ?? zero(k.label, k.note));
 
-function CashBox({ box }: { box: AccountCashBox }) {
+export function CashBox({ box }: { box: AccountCashBox }) {
   const pusty = box.amount.replace(/\s/g, '') === '0';
   return (
     <div className={`acctBox ${pusty ? 'acctBox--empty' : ''}`}>

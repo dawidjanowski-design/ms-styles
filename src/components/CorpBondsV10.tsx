@@ -1089,7 +1089,7 @@ const SYMBOL: Record<string, string> = { PLN: 'zł', EUR: '€', USD: '$' };
 
 /* Zamiast zer w metrykach i cudzych danych w analizie — jeden blok z tym,
    co klient faktycznie ma w innych walutach, i droga do zakupu. */
-function EmptyCurrency({
+export function EmptyCurrency({
   currency,
   onCurrencyChange,
 }: {
