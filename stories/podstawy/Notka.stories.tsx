@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { Alert, Footnote, Note } from '../../src/components/Note';
+import { CORP_SERIES, CORP_SERIES_DETAIL } from '../../src/data/corpV10';
+import { kwota } from '../../src/data/corpMath';
+
+/* Dane z prawdziwej serii z ogloszonym wykupem (Victoria Dom, seria B2). */
+const W = CORP_SERIES_DETAIL.vid0928.earlyRedemption!;
+const SER = CORP_SERIES.find((x) => x.id === 'vid0928')!;
 
 /**
  * Notki i ostrzeżenia — od najsłabszego do najmocniejszego:
@@ -67,8 +73,10 @@ export const OstrzezenieOZdarzeniu: S = {
   name: 'Ostrzeżenie o zdarzeniu',
   render: () => (
     <Szer w={360}>
-      <Alert title="Ogłoszono wcześniejszy wykup" kind="Wykup częściowy na żądanie emitenta">
-        <p className="serAlert__text">40 szt. · 40 000,00 PLN zostanie wykupione 15.01.2027. Pozostałe 60 szt. pozostaje do pierwotnego terminu 15.07.2028.</p>
+      <Alert title="Ogłoszono wcześniejszy wykup" kind={W.kind}>
+        <p className="serAlert__text">
+          {W.count} szt. · {kwota(W.amount, 'PLN')} zostanie wykupione {W.date}. Pozostałe {W.remaining} szt. pozostaje do pierwotnego terminu {SER.maturity}.
+        </p>
         <p className="serAlert__text">Zmiana jest już uwzględniona w wykresie zapadalności i w najbliższych zdarzeniach.</p>
       </Alert>
     </Szer>
