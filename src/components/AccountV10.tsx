@@ -330,7 +330,7 @@ export function AccountV10({
                             <span className="acctPos__sub">{p.sub}</span>
                           </span>
                           <span className="acctPos__value">{p.value}</span>
-                          <span className="acctPos__chev">{open && <ChevronRight size={16} />}</span>
+                          <span className="acctPos__chev" aria-hidden="true">{open ? "›" : ""}</span>
                         </div>
                       );
                     })}

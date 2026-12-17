@@ -2255,7 +2255,7 @@ select.field__control {
 .acctPos__name { color: var(--ink); }
 .acctPos__sub { color: var(--muted); }
 .acctPos__value { color: var(--ink); font-variant-numeric: tabular-nums; }
-.acctPos__chev { display: inline-flex; color: var(--muted); }
+.acctPos__chev { font-size: 14px; color: var(--chev); text-align: right; }
 .acctPos--link { cursor: pointer; }
 .acctPos--link:hover { background: var(--row-hover); }
 .acctGroup:last-child .acctPos:last-child { border-radius: 0 0 var(--card-radius) var(--card-radius); }
