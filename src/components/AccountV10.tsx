@@ -4,6 +4,7 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { Switch } from './Checkbox';
 import { Note } from './Note';
 import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
 import { META } from './Portfolio';
@@ -188,16 +189,7 @@ export function AccountV10({
                         : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przenieś”.'}
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={transferOn}
-                    aria-label="Automatyczny transfer nadwyżki"
-                    className={`okiSwitch ${transferOn ? 'is-on' : ''}`}
-                    onClick={() => setTransferOn((v) => !v)}
-                  >
-                    <span />
-                  </button>
+                  <Switch checked={transferOn} onChange={setTransferOn} label="Automatyczny transfer nadwyżki" />
                 </div>
                 <dl className={`ikzeFacts okiTr__facts ${transferOn ? '' : 'is-off'}`}>
                   {a.transfer.facts.map((f) => (

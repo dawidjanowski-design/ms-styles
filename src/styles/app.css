@@ -3975,3 +3975,12 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* Notka z tytulem (komponent Note) — jak .acctRetNote */
 .ofNote > strong { display: block; margin-bottom: 4px; font-weight: 500; color: var(--ink); }
 .ofNote--warn > strong { color: inherit; }
+
+/* Checkbox (komponent) — kwadrat jak w menu filtrow, takze w panelu filtrow i na karcie decyzji. */
+.chk { position: relative; cursor: pointer; }
+.chk input { position: absolute; opacity: 0; pointer-events: none; }
+.chk.is-on .acctFilter__box { background: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--card-bg); }
+.chk:has(input:focus-visible) .acctFilter__box { outline: 2px solid var(--ink); outline-offset: 2px; }
+.chk.is-disabled { cursor: default; }
+.chk.is-disabled .acctFilter__box { opacity: 0.4; }
+.amCheck.chk > .acctFilter__box { display: inline-flex; margin-top: 1px; }

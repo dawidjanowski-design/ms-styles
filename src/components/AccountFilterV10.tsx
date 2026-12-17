@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Checkbox } from './Checkbox';
 import { useMenuAlign } from './menuAlign';
 import { ChevronDown } from '../icons/Feather';
 
@@ -62,21 +63,7 @@ export function AccountFilterV10({
           {options.map((o) => {
             const on = value.includes(o.id);
             return (
-              <label key={o.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
-                <input type="checkbox" checked={on} onChange={() => toggle(o.id)} />
-                <span className="acctFilter__box" aria-hidden="true">
-                  <svg width="12" height="12" viewBox="0 0 12 12">
-                    <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                <span className="acctFilter__text">
-                  <span className="acctFilter__name">{o.name}</span>
-                  <span className="acctFilter__meta">
-                    {o.number}
-                    {o.meta ? ` · ${o.meta}` : ''}
-                  </span>
-                </span>
-              </label>
+              <Checkbox key={o.id} variant="menu" checked={on} onChange={() => toggle(o.id)} label={o.name} sub={`${o.number}${o.meta ? ` · ${o.meta}` : ''}`} />
             );
           })}
           <div className="acctFilter__foot">

@@ -5,6 +5,7 @@
    „Kup” jako zwykly przycisk, ktory ciemnieje po najechaniu na wiersz. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
 import { Pills } from './ui';
@@ -195,17 +196,7 @@ function Tabela<T>({
               {cols.slice(1).map((c) => {
                 const on = !ukryte.includes(c.id);
                 return (
-                  <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
-                    <input type="checkbox" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} />
-                    <span className="acctFilter__box" aria-hidden="true">
-                      <svg width="12" height="12" viewBox="0 0 12 12">
-                        <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                    <span className="acctFilter__text">
-                      <span className="acctFilter__name">{c.group ? `${c.label} (${c.group.toLowerCase()})` : c.label}</span>
-                    </span>
-                  </label>
+                  <Checkbox key={c.id} variant="menu" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} label={c.group ? `${c.label} (${c.group.toLowerCase()})` : c.label} />
                 );
               })}
             </div>
@@ -435,10 +426,7 @@ export function OfertaObligacje() {
               <div className="otDrawer__extra">
                 <RangeInput label="Data wykupu" />
                 <RangeInput label="Oprocentowanie (%)" />
-                <label className="otCheck">
-                  <input type="checkbox" checked={obrot} onChange={(e) => setObrot(e.target.checked)} />
-                  Tylko z obrotem na ostatniej sesji
-                </label>
+                <Checkbox checked={obrot} onChange={setObrot} label="Tylko z obrotem na ostatniej sesji" />
               </div>
             }
           />

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
 import { CORP_ISSUERS, CORP_SERIES_DETAIL, type Serie } from '../data/corpV10';
 import { jednostka, kwota, procent, serieW, w } from '../data/corpMath';
@@ -450,21 +451,7 @@ export function CorpFullTableV10({
                   {uporzadkowane.slice(1).map((c) => {
                     const on = !ukryte.includes(c.id);
                     return (
-                      <label key={c.id} className={`acctFilter__item ${on ? 'is-on' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))}
-                        />
-                        <span className="acctFilter__box" aria-hidden="true">
-                          <svg width="12" height="12" viewBox="0 0 12 12">
-                            <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </span>
-                        <span className="acctFilter__text">
-                          <span className="acctFilter__name">{c.label}</span>
-                        </span>
-                      </label>
+                      <Checkbox key={c.id} variant="menu" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} label={c.label} />
                     );
                   })}
                 </div>

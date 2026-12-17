@@ -3,6 +3,7 @@
    w tym samym ukladzie co „Informacja dla inwestora” w Ofercie. */
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { Checkbox } from './Checkbox';
 import { Note } from './Note';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
@@ -430,13 +431,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
           Wypłata częściowa nie jest dziś możliwa: po wypłacie minimum {pln(S.minWyplata)} wartość strategii spadłaby poniżej {pln(S.minWartosc)}. Możesz wypłacić całość — to zamyka strategię.
         </Note>
       )}
-      <label className={`amCheck ${calosc ? 'is-on' : ''}`}>
-        <input type="checkbox" checked={calosc} disabled={!czesciowa} onChange={(e) => setCalosc(e.target.checked)} />
-        <span>
-          <span className="cfAcct__name">Wypłać całość — {pln(S.value)}</span>
-          <span className="cfAcct__sub">Zamyka strategię i sprzedaje wszystkie jednostki</span>
-        </span>
-      </label>
+      <Checkbox variant="card" checked={calosc} disabled={!czesciowa} onChange={setCalosc} label={<>Wypłać całość — {pln(S.value)}</>} sub="Zamyka strategię i sprzedaje wszystkie jednostki" />
       <span className="cfField__label amLabel">Na który rachunek</span>
       <div className="amRadios">
         {(
