@@ -4,6 +4,7 @@
    szerokosc karty, kolory klas z palety nr 2. */
 
 import { useMemo, useState } from 'react';
+import { Note } from './Note';
 import { V10_ACCOUNT_DETAIL, V10_TX_TABS, type AccountCashBox } from '../data/accountV10';
 import { META } from './Portfolio';
 import { Amount, Pills } from './ui';
@@ -222,12 +223,11 @@ export function AccountV10({
           )}
 
           {emerytalny && (
-            <p className="ofNote acctRetNote">
-              <strong>Z {a.name} nie wypłacisz środków tak jak z rachunku maklerskiego.</strong> Zwykła wypłata przed
+            <Note className="acctRetNote" title={`Z ${a.name} nie wypłacisz środków tak jak z rachunku maklerskiego.`}>
+              Zwykła wypłata przed
               {a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej dla całego rachunku. Dlatego zamiast
               „Wypłać” jest tu „Wypłata transferowa” — przeniesienie środków do innej instytucji prowadzącej {a.name}, które
-              ulgi nie przerywa. Pełną wypłatę złożysz u opiekuna.
-            </p>
+              ulgi nie przerywa. Pełną wypłatę złożysz u opiekuna.</Note>
           )}
 
           {a.limit && (

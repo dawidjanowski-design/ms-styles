@@ -4,11 +4,12 @@
    co dotyczy decyzji: ogloszony wykup, akcje, najblizsze kupony. */
 
 import { useState } from 'react';
+import { Alert } from './Note';
 import { CORP_ISSUERS, type Metric } from '../data/corpV10';
 import { kwota, odmiana, procent, seria } from '../data/corpMath';
 import { Amount } from './ui';
 import { TrendValue } from './Portfolio';
-import { AlertTriangle, ChevronDown, ChevronRight, ChevronUp } from '../icons/Feather';
+import { ChevronDown, ChevronRight, ChevronUp } from '../icons/Feather';
 
 const RACHUNKI: [string, string, string] = ['rachunek', 'rachunki', 'rachunków'];
 
@@ -192,12 +193,7 @@ export function SeriesV10({
 
             <aside className="serAside">
               {d.earlyRedemption && (
-                <div className="serAlert">
-                  <span className="serAlert__title">
-                    <AlertTriangle size={16} />
-                    Ogłoszono wcześniejszy wykup
-                  </span>
-                  <span className="serAlert__kind">{d.earlyRedemption.kind}</span>
+                <Alert title="Ogłoszono wcześniejszy wykup" kind={d.earlyRedemption.kind}>
                   <p className="serAlert__text">
                     {d.earlyRedemption.count} szt. · {kwota(d.earlyRedemption.amount, 'PLN')} zostanie
                     wykupione {d.earlyRedemption.date}. Pozostałe {d.earlyRedemption.remaining} szt.
@@ -206,7 +202,7 @@ export function SeriesV10({
                   <p className="serAlert__text">
                     Zmiana jest już uwzględniona w wykresie zapadalności i w najbliższych zdarzeniach.
                   </p>
-                </div>
+                </Alert>
               )}
 
               <section className="corpSection">

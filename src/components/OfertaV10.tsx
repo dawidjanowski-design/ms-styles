@@ -4,6 +4,7 @@
    Zakladki z tabelami (fundusze, obligacje notowane, FIZ) w OfertaTabeleV10. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Footnote, Note } from './Note';
 import {
   AM_STRATEGIE,
   INFORMACJA_DLA_INWESTORA,
@@ -84,15 +85,15 @@ export function OfertaV10({
                 <p className="ofHead__sub">Propozycje nabycia kierowane imiennie do Ciebie. Nie są publikowane i nie można ich przekazywać dalej.</p>
                 <p className="ofHead__sub">Zaktualizowano 20.11.2026, 09:00</p>
               </div>
-              <p className="ofNote ofNote--warn">
+              <Note tone="warn">
                 Propozycja nabycia trafia maksymalnie do 149 osób, dlatego miejsc jest mniej, a czas na odpowiedź krótszy niż przy emisji publicznej.
-              </p>
+              </Note>
               <div className="ofGrid ofGrid--2">
                 {OFERTY_PRYWATNE.map((e) => (
                   <EmisjaCard key={e.id} e={e} badge="Tylko dla Ciebie" prywatna onZapis={() => setInfo(e)} />
                 ))}
               </div>
-              <p className="corpNote ofRisk">Inwestowanie w instrumenty finansowe wiąże się z ryzykiem utraty części lub całości zainwestowanych środków.</p>
+              <Footnote className="ofRisk">Inwestowanie w instrumenty finansowe wiąże się z ryzykiem utraty części lub całości zainwestowanych środków.</Footnote>
             </section>
           )}
 
@@ -108,7 +109,7 @@ export function OfertaV10({
                   <EmisjaCard key={e.id} e={e} badge={e.kind} onZapis={() => setInfo(e)} />
                 ))}
               </div>
-              <p className="corpNote ofRisk">Inwestowanie w instrumenty finansowe wiąże się z ryzykiem utraty części lub całości zainwestowanych środków.</p>
+              <Footnote className="ofRisk">Inwestowanie w instrumenty finansowe wiąże się z ryzykiem utraty części lub całości zainwestowanych środków.</Footnote>
             </section>
           )}
 
@@ -176,9 +177,9 @@ export function OfertaV10({
                   );
                 })}
               </div>
-              <p className="corpNote ofRisk">
+              <Footnote className="ofRisk">
                 Wyniki historyczne nie gwarantują przyszłych. Opłata od wyniku naliczana jest rocznie, zgodnie z umową o zarządzanie. Minimalna wartość portfela dotyczy wartości początkowej.
-              </p>
+              </Footnote>
             </section>
           )}
 

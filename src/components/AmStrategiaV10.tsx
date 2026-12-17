@@ -3,6 +3,7 @@
    w tym samym ukladzie co „Informacja dla inwestora” w Ofercie. */
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { Note } from './Note';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { konta, parseZl, zl, type Konto } from './CashFlowV10';
@@ -103,7 +104,7 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
                   <strong>{S.oplaty.wplywPp.toFixed(2).replace('.', ',').replace('-', '−')} p.p.</strong>
                 </div>
               </div>
-              <p className="ofNote amNote">Stopa zwrotu +{pct(S.ytd, 2)} podana na górze jest już po opłatach.</p>
+              <Note className="amNote">Stopa zwrotu +{pct(S.ytd, 2)} podana na górze jest już po opłatach.</Note>
             </section>
           </div>
 
@@ -300,9 +301,9 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
             ['Kiedy zainwestujemy', 'przy najbliższej wycenie, zwykle 2 dni robocze'],
           ]}
         />
-        <p className="ofNote amNote">
+        <Note className="amNote">
           Środki rozdzielimy zgodnie ze składem strategii: {S.ekspozycja.map((e) => `${e.name.toLowerCase()} ${pct((e.value / S.value) * 100)}`).join(' · ')}. Dopłata nie zmienia poziomu ryzyka ani benchmarku.
-        </p>
+        </Note>
       </Okno>
     );
   return (
@@ -393,7 +394,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
             ['Kiedy', cel === 'glowny' ? 'od razu po wycenie' : 'do 2 dni roboczych'],
           ]}
         />
-        <p className="ofNote amNote">Sprzedamy jednostki proporcjonalnie do składu strategii.</p>
+        <Note className="amNote">Sprzedamy jednostki proporcjonalnie do składu strategii.</Note>
       </Okno>
     );
   return (
@@ -425,9 +426,9 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
         />
       )}
       {!czesciowa && (
-        <p className="ofNote ofNote--warn amNote">
+        <Note tone="warn" className="amNote">
           Wypłata częściowa nie jest dziś możliwa: po wypłacie minimum {pln(S.minWyplata)} wartość strategii spadłaby poniżej {pln(S.minWartosc)}. Możesz wypłacić całość — to zamyka strategię.
-        </p>
+        </Note>
       )}
       <label className={`amCheck ${calosc ? 'is-on' : ''}`}>
         <input type="checkbox" checked={calosc} disabled={!czesciowa} onChange={(e) => setCalosc(e.target.checked)} />

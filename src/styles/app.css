@@ -3971,3 +3971,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
    wtedy tytul odsuwa sie za logo z odstepem 24 px. */
 [data-v12] .screenBar__inner { --sb-inner-w: min(var(--content-w), 100vw - 2 * var(--screen-pad-x) - 10px); }
 [data-v12] .screenBar__title { margin-left: max(0px, calc(var(--header-px) + 112px + 24px - (100vw - var(--sb-inner-w)) / 2)); }
+
+/* Notka z tytulem (komponent Note) — jak .acctRetNote */
+.ofNote > strong { display: block; margin-bottom: 4px; font-weight: 500; color: var(--ink); }
+.ofNote--warn > strong { color: inherit; }
