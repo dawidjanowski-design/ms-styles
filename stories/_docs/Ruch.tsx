@@ -85,7 +85,7 @@ export function CzasyDemo() {
 /* Hover i nacisniecie przycisku — prawdziwe klasy .btn */
 export function PrzyciskDemo() {
   return (
-    <Box title="Przycisk: hover i naciśnięcie" note="Najedź kursorem. Tło przycisku zmienia się w 0,12 s — najkrótszy czas w systemie, bo przycisk ma reagować natychmiast.">
+    <Box title="Przycisk: hover" note="Najedź kursorem. Tło przycisku zmienia się w 0,12 s — najkrótszy czas w systemie, bo przycisk ma reagować natychmiast.">
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="btn btn--primary">
           Wpłać
