@@ -174,7 +174,7 @@ function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolea
 
 /* Nr 12: podsumowanie w jednej karcie, jak u emitenta (VEHIS) — wartosc
    biezaca z wynikiem, 4 + 4 metryki, liczniki i skok do zamknietych pozycji. */
-function SummaryCard({
+export function SummaryCard({
   currency,
   calosc,
   dec,
