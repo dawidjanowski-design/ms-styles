@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMenuAlign } from './menuAlign';
 import { ChevronDown } from '../icons/Feather';
 
 /* Nr 10: filtr rachunkow — wielokrotny wybor. Na przycisku „Wszystkie
@@ -18,6 +19,7 @@ export function AccountFilterV10({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  useMenuAlign(ref, open);
   const all = value.length === options.length;
 
   useEffect(() => {

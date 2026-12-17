@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMenuAlign } from './menuAlign';
 import { ChevronDown, ChevronRight } from '../icons/Feather';
 
 /* Nr 10: wybor okresu — gotowe zakresy po lewej, kalendarz po prawej.
@@ -99,6 +100,7 @@ export function DateRangeV10({ today }: { today: Date }) {
   const [draftFrom, setDraftFrom] = useState<Date | null>(null);
   const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const ref = useRef<HTMLDivElement>(null);
+  useMenuAlign(ref, open);
 
   useEffect(() => {
     if (!open) return;

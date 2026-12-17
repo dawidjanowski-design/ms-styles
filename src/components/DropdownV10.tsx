@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMenuAlign } from './menuAlign';
 import { Check, ChevronDown } from '../icons/Feather';
 
 /* Nr 10: pojedynczy wybor z listy — ten sam przycisk i menu co filtr
@@ -16,6 +17,7 @@ export function DropdownV10({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  useMenuAlign(ref, open);
 
   useEffect(() => {
     if (!open) return;

@@ -3956,3 +3956,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .otBar__right > .btn, .otBar__right > .otMenu, .otBar__right > * > .btn { flex-shrink: 0; }
 .otBar__right { min-width: 0; }
 .otBar .otSearch { min-width: 160px; }
+
+/* Filtr / dropdown / zakres dat: kontener ma szerokosc przycisku, wiec menu otwiera sie pod nim
+   (w wierszach flex bez zmian — tam element i tak jest blokiem o szerokosci przycisku) */
+.acctFilter { display: inline-flex; vertical-align: top; }
