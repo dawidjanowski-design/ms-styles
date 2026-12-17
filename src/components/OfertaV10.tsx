@@ -16,6 +16,7 @@ import {
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
 import { clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
 import { Modal } from './Modal';
+import { AmountInput } from './Inputs';
 import { Potwierdzenie, Rachunki, konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { OfertaCertyfikaty, OfertaFundusze, OfertaObligacje } from './OfertaTabeleV10';
 import { ArrowDown, Check, ChevronRight } from '../icons/Feather';
@@ -402,40 +403,23 @@ function ZapisV10({
                 <div className="corpCard corpShell">
                   <div className="corpShell__inner">
                     <div className="cfForm">
-                      <label className="cfField">
-                        <span className="cfField__label">Kwota</span>
-                        <span className={`cfInput ${zaDuzo || ponizejMin ? 'is-error' : ''}`}>
-                          <input
-                            inputMode="decimal"
-                            placeholder={zl(e.min)}
-                            value={kwota}
-                            onChange={(ev) => setKwota(ev.target.value.replace(/[^\d\s,.]/g, ''))}
-                            onBlur={() => v > 0 && setKwota(zl(v))}
-                            aria-invalid={zaDuzo || ponizejMin}
-                          />
-                          <span className="cfInput__cur">PLN</span>
-                        </span>
-                        {ponizejMin && (
-                          <span className="cfError" role="alert">
-                            Minimalny zapis to {zl(e.min)} PLN.
-                          </span>
-                        )}
-                        {zaDuzo && !ponizejMin && (
-                          <span className="cfError" role="alert">
-                            Na rachunku {k.name} jest {zl(k.free)} PLN wolnej gotówki. Zmniejsz kwotę albo wybierz inny rachunek.
-                          </span>
-                        )}
-                      </label>
-                      <div className="cfChips">
-                        <button type="button" className="cfChip" onClick={() => setKwota(zl(e.min))}>
-                          Minimum — {zl(e.min).replace(',00', '')}
-                        </button>
-                        {k && k.free >= e.min && (
-                          <button type="button" className="cfChip" onClick={() => setKwota(zl(Math.floor(k.free / e.unit) * e.unit))}>
-                            Cała wolna gotówka — {zl(Math.floor(k.free / e.unit) * e.unit).replace(',00', '')}
-                          </button>
-                        )}
-                      </div>
+                      <AmountInput
+                        label="Kwota"
+                        value={kwota}
+                        onChange={setKwota}
+                        placeholder={zl(e.min)}
+                        error={
+                          ponizejMin
+                            ? `Minimalny zapis to ${zl(e.min)} PLN.`
+                            : zaDuzo && `Na rachunku ${k.name} jest ${zl(k.free)} PLN wolnej gotówki. Zmniejsz kwotę albo wybierz inny rachunek.`
+                        }
+                        chips={[
+                          { label: `Minimum — ${zl(e.min).replace(',00', '')}`, value: e.min },
+                          ...(k && k.free >= e.min
+                            ? [{ label: `Cała wolna gotówka — ${zl(Math.floor(k.free / e.unit) * e.unit).replace(',00', '')}`, value: Math.floor(k.free / e.unit) * e.unit }]
+                            : []),
+                        ]}
+                      />
                     </div>
                   </div>
                   <div className="corpShell__foot">

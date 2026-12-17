@@ -18,15 +18,9 @@ export type Konto = { id: string; name: string; number: string; free: number; li
 /* Rachunek bankowy klienta zgloszony w umowie — jedyny cel wyplaty. */
 const BANK = { name: 'mBank', number: '1140 0000 0000 0000 0000 4821' };
 
-export const zl = (v: number) => {
-  const r = Math.round(Math.abs(v) * 100);
-  const int = String(Math.floor(r / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${v < 0 ? '−' : ''}${int},${String(r % 100).padStart(2, '0')}`;
-};
-export const parseZl = (t: string) => {
-  const v = parseFloat(t.replace(/\s/g, '').replace(',', '.'));
-  return Number.isFinite(v) ? v : 0;
-};
+export { zl, parseZl } from './kwota';
+import { zl, parseZl } from './kwota';
+import { AmountInput } from './Inputs';
 /* Numer do wplat: wspolny prefiks domu maklerskiego + koncowka z numeru rachunku. */
 const numerWplat = (nr: string) => {
   const d = nr.replace(/\D/g, '').slice(-6);
@@ -324,21 +318,13 @@ function Wyplata({
                 </div>
               </div>
 
-              <label className="cfField">
-                <span className="cfField__label">Kwota</span>
-                <span className={`cfInput ${zaDuzo ? 'is-error' : ''}`}>
-                  <input
-                    inputMode="decimal"
-                    placeholder="0,00"
-                    value={kwota}
-                    onChange={(e) => setKwota(e.target.value.replace(/[^\d\s,.]/g, ''))}
-                    onBlur={() => v > 0 && setKwota(zl(v))}
-                    aria-invalid={zaDuzo}
-                  />
-                  <span className="cfInput__cur">PLN</span>
-                </span>
-                {zaDuzo && (
-                  <span className="cfError" role="alert">
+              <AmountInput
+                label="Kwota"
+                value={kwota}
+                onChange={setKwota}
+                error={
+                  zaDuzo && (
+                    <>
                     Na rachunku {k.name} jest {zl(k.free)} PLN. Zmniejsz kwotę
                     {inny ? (
                       <>
@@ -352,9 +338,10 @@ function Wyplata({
                     ) : (
                       '.'
                     )}
-                  </span>
-                )}
-              </label>
+                    </>
+                  )
+                }
+              />
               <div className="cfChips">
                 <button type="button" className="cfChip" onClick={() => setKwota(zl(k.free))}>
                   Cała dostępna kwota — {zl(k.free)}

@@ -9,6 +9,7 @@ import { konta, parseZl, zl, type Konto } from './CashFlowV10';
 import { Amount } from './ui';
 import { AmChartV10 } from './AmChartV10';
 import { Modal } from './Modal';
+import { AmountInput } from './Inputs';
 import { AmFlowV10 } from './AmFlowV10';
 import { Check, ChevronRight } from '../icons/Feather';
 
@@ -223,23 +224,7 @@ function Okno({ title, sub, children, foot, hint, onClose }: { title: string; su
 }
 
 function Kwota({ value, onChange, error, hint }: { value: string; onChange: (v: string) => void; error?: string; hint: string }) {
-  const v = parseZl(value);
-  return (
-    <label className="cfField">
-      <span className={`cfInput amInput ${error ? 'is-error' : ''}`}>
-        <input
-          inputMode="decimal"
-          placeholder="0,00"
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/[^\d\s,.]/g, ''))}
-          onBlur={() => v > 0 && onChange(zl(v))}
-          aria-invalid={Boolean(error)}
-        />
-        <span className="cfInput__cur">PLN</span>
-      </span>
-      {error ? <span className="cfError">{error}</span> : <span className="cfField__label">{hint}</span>}
-    </label>
-  );
+  return <AmountInput size="lg" value={value} onChange={onChange} error={error} hint={hint} />;
 }
 
 function Wiersze({ rows }: { rows: [string, string][] }) {
@@ -430,10 +415,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
     >
       <span className="cfField__label">Kwota wypłaty</span>
       {calosc ? (
-        <span className="cfInput amInput is-static">
-          <input value={zl(S.value)} readOnly aria-label="Kwota wypłaty" />
-          <span className="cfInput__cur">PLN</span>
-        </span>
+        <AmountInput size="lg" value={zl(S.value)} readOnly ariaLabel="Kwota wypłaty" />
       ) : (
         <Kwota
           value={kwota}

@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
 import { Pills } from './ui';
-import { ChevronDown, Download, Maximize2, Search, Sliders, X } from '../icons/Feather';
+import { ChevronDown, Download, Maximize2, Sliders, X } from '../icons/Feather';
+import { RangeInput, SearchInput } from './Inputs';
 
 type Col<T> = {
   id: string;
@@ -341,12 +342,7 @@ export function Filtry({ pola, extra, aktywne, wyniki }: { pola: string[]; extra
 }
 
 function Szukaj({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
-  return (
-    <label className="acctSearch otSearch">
-      <Search size={14} className="icon--muted" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-    </label>
-  );
+  return <SearchInput variant="bar" value={value} onChange={onChange} placeholder={placeholder} />;
 }
 
 export function OfertaFundusze() {
@@ -437,18 +433,8 @@ export function OfertaObligacje() {
             wyniki={rows.length}
             extra={
               <div className="otDrawer__extra">
-                <span className="otMore__field">
-                  <span className="cfField__label">Data wykupu</span>
-                  <span className="otRange">
-                    <input placeholder="od" /> <input placeholder="do" />
-                  </span>
-                </span>
-                <span className="otMore__field">
-                  <span className="cfField__label">Oprocentowanie (%)</span>
-                  <span className="otRange">
-                    <input placeholder="od" /> <input placeholder="do" />
-                  </span>
-                </span>
+                <RangeInput label="Data wykupu" />
+                <RangeInput label="Oprocentowanie (%)" />
                 <label className="otCheck">
                   <input type="checkbox" checked={obrot} onChange={(e) => setObrot(e.target.checked)} />
                   Tylko z obrotem na ostatniej sesji
