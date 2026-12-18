@@ -4,6 +4,8 @@
    ZALOZENIA SZKICU (do potwierdzenia): liczba sztuk, kupony serii, wartosci biezace serii,
    kwoty wyplat odsetek, wynik i stopa zwrotu 12M. */
 
+import type { Serie } from './corpV10';
+
 export type SkarbSeries = {
   id: string;
   name: string;
@@ -22,8 +24,6 @@ export const SKARB_SERIES: SkarbSeries[] = [
 export const SKARB_SUMMARY = {
   value: 316398,
   share: '7,5% wartości całego portfela',
-  coupon: '5,10%',
-  rate: '5,24%',
   odsetki12m: 15640,
 };
 
@@ -44,8 +44,8 @@ export const SKARB_INTEREST_12M = [
 ];
 
 export const SKARB_RESULT = {
-  irr: '4,72%',
-  value: '21 820,00 PLN',
+  irr: '+4,72%',
+  value: '+21 820,00 PLN',
   parts: [
     { label: 'Odsetki', value: '+15 640,00 PLN' },
     { label: 'Zmiana wyceny', value: '+6 380,00 PLN' },
@@ -79,4 +79,23 @@ export const SKARB_OPS: SkarbOp[] = [
   { id: 'o4', date: '25.11.2025', type: 'Wypłata odsetek', instrument: 'Skarb Państwa, WZ1131', account: 'Maklerski ·6858', amount: '+2 402,00 PLN', status: 'Rozliczone' },
   { id: 'o5', date: '14.03.2025', type: 'Zakup obligacji', instrument: 'Skarb Państwa, WZ1131', account: 'Maklerski ·6858', amount: '−128 960,00 PLN', negative: true, status: 'Rozliczone' },
   { id: 'o6', date: '07.11.2024', type: 'Zakup obligacji', instrument: 'Skarb Państwa, DS1033', account: 'Maklerski ·6858', amount: '−176 220,00 PLN', negative: true, status: 'Rozliczone' },
+];
+
+/* Te same serie w formacie serii obligacji (Serie) — dla „Pełnej tabeli”
+   wspolnej z Obligacjami korporacyjnymi. Rentownosc do wykupu per seria
+   i wynik 12M per seria: ZALOZENIA SZKICU (sumuja sie do wartosci klasy). */
+
+export const SKARB_SERIE: Serie[] = [
+  {
+    id: 'ds1033', ticker: 'DS1033', name: 'stałokuponowa', issuer: 'Skarb Państwa', cur: 'PLN', count: 180,
+    rate: 5.1, coupon: 6.0, maturity: '25.10.2033', value: 184878, nominal: 180000,
+    interest12m: 10800, result12m: 13900, base: 'stałe', nextCoupon: '25.10.2027',
+    cost: 176220, interestAll: 10800, interestNow: 10800, couponsPerYear: 1,
+  },
+  {
+    id: 'wz1131', ticker: 'WZ1131', name: 'zmiennokuponowa', issuer: 'Skarb Państwa', cur: 'PLN', count: 130,
+    rate: 5.43, coupon: 3.85, maturity: '25.11.2031', value: 131520, nominal: 130000,
+    interest12m: 4840, result12m: 7920, base: 'WIBOR 6M + 0,00', nextCoupon: '25.05.2027',
+    cost: 128960, interestAll: 7342.5, interestNow: 7342.5, couponsPerYear: 2,
+  },
 ];

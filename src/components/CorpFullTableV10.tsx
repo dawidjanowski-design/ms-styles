@@ -61,7 +61,10 @@ export function CorpFullTableV10({
   onOpenSeries,
   flat = false,
   scope,
+  title = 'Obligacje korporacyjne',
 }: {
+  /** nazwa klasy w podtytule */
+  title?: string;
   /** przelaczniki rachunkow i walut z ekranu (nr 12/13) */
   scope?: ReactNode;
   /** nr 12/13: domyslnie serie, w trybie Emitenci same wiersze emitentow */
@@ -196,7 +199,7 @@ export function CorpFullTableV10({
   const serie = serieW(currency);
   const total = serie.reduce((a, s) => a + w(s, 'value', currency), 0);
 
-  const kupon = (s: Serie) => (w(s, 'nominal', currency) * s.coupon) / 400;
+  const kupon = (s: Serie) => (w(s, 'nominal', currency) * s.coupon) / (100 * (s.couponsPerYear ?? 4));
   /* Wynik pozycji. Kwoty w danych sa w PLN — przeliczam je kursem serii
      (wartosc nominalna w wybranej walucie / w PLN).
      zrealizowany = wyplacone odsetki (wszystkie), niezrealizowany = wartosc
@@ -221,7 +224,7 @@ export function CorpFullTableV10({
       { id: 'coupon', label: 'Oprocentowanie', num: true, get: (s) => s.coupon, show: (s) => procent(s.coupon), sub: (s) => s.base ?? 'Stałe' },
       { id: 'rate', label: 'Rentowność', num: true, get: (s) => s.rate, show: (s) => procent(s.rate) },
       { id: 'next', label: 'Najbl. odsetki', num: true, get: (s) => dataKey(s.nextCoupon ?? '99.99.9999'), show: (s) => s.nextCoupon ?? '—' },
-      /* Kwota najblizszej wyplaty: kupon kwartalny od wartosci nominalnej (oprocentowanie / 4). */
+      /* Kwota najblizszej wyplaty: kupon od wartosci nominalnej (oprocentowanie / liczba wyplat w roku, domyslnie 4). */
       { id: 'interest', label: 'Wartość najbl. odsetek', num: true, get: (s) => kupon(s), show: (s) => kwotaDokl(kupon(s)) + ` ${jednostka(currency)}` },
       { id: 'maturity', label: 'Wykup', num: true, get: (s) => dataKey(s.maturity), show: (s) => s.maturity },
       { id: 'nominal', label: 'Wartość nominalna', num: true, get: (s) => w(s, 'nominal', currency), show: (s) => kwota(w(s, 'nominal', currency), currency) },
@@ -425,7 +428,7 @@ export function CorpFullTableV10({
             Struktura portfela
           </h2>
           <span className="ft__sub">
-            Obligacje korporacyjne · {issuers.length} emitentów · {serie.length} serii
+            {title} · {issuers.length} {issuers.length === 1 ? 'emitent' : 'emitentów'} · {serie.length} {serie.length === 1 ? 'seria' : serie.length % 10 >= 2 && serie.length % 10 <= 4 && (serie.length % 100 < 10 || serie.length % 100 >= 20) ? 'serie' : 'serii'}
           </span>
         </div>
         <div className="ft__actions">
@@ -528,7 +531,7 @@ export function CorpFullTableV10({
           </div>
           <div className="corpShell__foot">
             <div className="ftTable">
-              {aggRow('razem', 'Razem', `${issuers.length} emitentów · ${serie.length} serii`, serie, 'total')}
+              {aggRow('razem', 'Razem', `${issuers.length} ${issuers.length === 1 ? 'emitent' : 'emitentów'} · ${serie.length} ${serie.length === 1 ? 'seria' : serie.length % 10 >= 2 && serie.length % 10 <= 4 && (serie.length % 100 < 10 || serie.length % 100 >= 20) ? 'serie' : 'serii'}`, serie, 'total')}
             </div>
           </div>
         </div>

@@ -52,6 +52,8 @@ export type Serie = {
   base?: string;
   /** najblizsza wyplata odsetek */
   nextCoupon?: string;
+  /** liczba wyplat odsetek w roku (domyslnie 4 — kupon kwartalny) */
+  couponsPerYear?: number;
   /** koszt nabycia obecnej pozycji, PLN */
   cost?: number;
   /** wyplacone odsetki od poczatku, takze od sprzedanych juz sztuk, PLN */

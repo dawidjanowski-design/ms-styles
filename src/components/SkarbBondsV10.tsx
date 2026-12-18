@@ -2,8 +2,8 @@
    szkic B05 w Figmie. Bez Struktury emitentow (jeden emitent: Skarb Panstwa),
    bez Zamknietych pozycji i bez przelacznika walut (tylko PLN). */
 
-import { useMemo, useState } from 'react';
-import { ChevronRight, Download } from '../icons/Feather';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -11,6 +11,9 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { ClassSwitch, Tooltip } from './CorpBondsV10';
+import { CorpFullTableV10 } from './CorpFullTableV10';
+import { DateRangeV10 } from './DateRangeV10';
+import { ustawSerie } from '../data/corpMath';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { zl } from './kwota';
 import {
@@ -18,6 +21,7 @@ import {
   SKARB_INTEREST_12M,
   SKARB_OPS,
   SKARB_RESULT,
+  SKARB_SERIE,
   SKARB_SERIES,
   SKARB_SUMMARY,
 } from '../data/skarbV10';
@@ -26,6 +30,11 @@ const TITLE = 'Obligacje skarbowe';
 const KONTA: AccountOption[] = [{ id: 'glowny', name: 'Główny', number: '00-00-006858', meta: '2 serie' }];
 const pln = (v: number) => `${zl(v)} PLN`;
 const NA_START = 5;
+/* Srednie wazone wartoscia — tak samo jak w Pełnej tabeli. */
+const sredniaW = (pole: 'coupon' | 'rate') => {
+  const v = SKARB_SERIE.reduce((a, x) => a + x.value, 0);
+  return `${(SKARB_SERIE.reduce((a, x) => a + x[pole] * x.value, 0) / v).toFixed(2).replace('.', ',')}%`;
+};
 
 function Summary() {
   const s = SKARB_SUMMARY;
@@ -33,8 +42,8 @@ function Summary() {
   const [calosc, dec] = zl(s.value).split(',');
   const stats = [
     { label: 'Wartość nominalna', value: pln(nominal), sub: 'suma nominałów serii' },
-    { label: 'Śr. oprocentowanie (ważone)', value: s.coupon, sub: 'kupony, ważone wartością' },
-    { label: 'Śr. rentowność (ważona)', value: s.rate, sub: 'do wykupu, w skali roku' },
+    { label: 'Śr. oprocentowanie (ważone)', value: sredniaW('coupon'), sub: 'kupony, ważone wartością' },
+    { label: 'Śr. rentowność (ważona)', value: sredniaW('rate'), sub: 'do wykupu, w skali roku' },
     { label: 'Wypłacone odsetki 12M', value: pln(s.odsetki12m), sub: 'ostatnie 12 miesięcy' },
   ];
   return (
@@ -72,18 +81,24 @@ function Summary() {
   );
 }
 
-function Structure() {
+function Structure({ scope }: { scope: ReactNode }) {
   const [miara, setMiara] = useState('Nominał');
+  const [full, setFull] = useState(false);
   const wartosc = miara === 'Wartość';
   const suma = SKARB_SERIES.reduce((a, x) => a + (wartosc ? x.value : x.nominal), 0);
   return (
     <section className="corpSection">
+      <CorpFullTableV10 open={full} currency="PLN" onClose={() => setFull(false)} onOpenIssuer={() => {}} onOpenSeries={() => {}} flat scope={scope} title={TITLE} />
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Struktura portfela</h2>
         </div>
         <div className="corpSection__actions">
           <Pills items={['Nominał', 'Wartość']} value={miara} onChange={setMiara} />
+          <button type="button" className="btn" onClick={() => setFull(true)}>
+            <Maximize2 size={14} />
+            Pełna tabela
+          </button>
         </div>
       </div>
       <div className="corpCard corpShell strV13">
@@ -114,7 +129,7 @@ function Structure() {
           <div className="corpShell__row strV13__foot">
             <span className="corpNote">{SKARB_SERIES.length} serie</span>
             <span className="corpNote strV13__sum">
-              Średnio <strong>{SKARB_SUMMARY.coupon}</strong>
+              Średnio <strong>{sredniaW('coupon')}</strong>
             </span>
             <span className="corpNote strV13__sum strV13__sum--value">
               Suma <strong>{pln(suma)}</strong>
@@ -163,17 +178,25 @@ function InterestBars() {
   );
 }
 
+const OKRESY: Record<string, string> = {
+  '12M': 'XI 2025 – X 2026',
+  '24M': 'XI 2024 – X 2026',
+  'Od początku': 'XI 2024 – X 2026',
+};
+
 function Analysis() {
   const [zakres, setZakres] = useState('Wszystkie pozycje');
+  const [okres, setOkres] = useState('12M');
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="result__titleRow">
           <h2 className="sectionTitle">Analiza portfela</h2>
-          <span className="result__period">XI 2025 – X 2026</span>
+          <span className="result__period">{OKRESY[okres]}</span>
         </div>
         <div className="corpSection__actions">
           <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
+          <Pills items={Object.keys(OKRESY)} value={okres} onChange={setOkres} />
         </div>
       </div>
       <div className="corpWidgets">
@@ -218,9 +241,15 @@ function Flows() {
   return (
     <section className="corpSection">
       <div className="corpSection__head">
-        <div className="result__titleRow">
+        <div className="corpSection__text">
           <h2 className="sectionTitle">Zapadalność i odsetki</h2>
-          <span className="result__period">XI 2026 – X 2027</span>
+        </div>
+        <div className="corpSection__actions">
+          <button type="button" className="selectBtn">
+            Nominał i odsetki
+            <ChevronDown size={14} className="icon--muted" />
+          </button>
+          <DateRangeV10 today={new Date(2026, 10, 20)} />
         </div>
       </div>
       <div className="corpCard">
@@ -346,6 +375,8 @@ function Ops() {
 }
 
 export function SkarbBondsV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
+  /* Pełna tabela (wspolna z korporacyjnymi) czyta serie z corpMath. */
+  ustawSerie(SKARB_SERIE);
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const { holderRef, bar } = useScreenBarV10(
     true,
@@ -375,7 +406,7 @@ export function SkarbBondsV10({ onBack, onOpenClass }: { onBack: () => void; onO
             </div>
           </div>
           <Summary />
-          <Structure />
+          <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Analysis />
           <Flows />
           <Ops />
