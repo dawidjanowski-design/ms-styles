@@ -12,13 +12,25 @@ const MIESIACE = [
   'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień',
 ];
 
-const PRESETS: { label: string; add: (d: Date) => Date }[] = [
-  { label: '7 dni', add: (d) => plusDni(d, 7) },
-  { label: '14 dni', add: (d) => plusDni(d, 14) },
-  { label: '30 dni', add: (d) => plusDni(d, 30) },
-  { label: '3 miesiące', add: (d) => plusMies(d, 3) },
-  { label: '6 miesięcy', add: (d) => plusMies(d, 6) },
-  { label: '12 miesięcy', add: (d) => plusMies(d, 12) },
+type Preset = { label: string; range: (today: Date, start: Date) => [Date, Date] };
+
+/* W przod — przeplywy i zapadalnosc (od dnia stanu portfela). */
+const PRESETS: Preset[] = [
+  { label: '7 dni', range: (d) => [d, plusDni(d, 7)] },
+  { label: '14 dni', range: (d) => [d, plusDni(d, 14)] },
+  { label: '30 dni', range: (d) => [d, plusDni(d, 30)] },
+  { label: '3 miesiące', range: (d) => [d, plusMies(d, 3)] },
+  { label: '6 miesięcy', range: (d) => [d, plusMies(d, 6)] },
+  { label: '12 miesięcy', range: (d) => [d, plusMies(d, 12)] },
+];
+
+/* Wstecz — historia operacji (do dnia stanu portfela). */
+const PRESETS_WSTECZ: Preset[] = [
+  { label: 'Ten miesiąc', range: (d) => [new Date(d.getFullYear(), d.getMonth(), 1), d] },
+  { label: 'Ten kwartał', range: (d) => [new Date(d.getFullYear(), d.getMonth() - (d.getMonth() % 3), 1), d] },
+  { label: 'Ten rok', range: (d) => [new Date(d.getFullYear(), 0, 1), d] },
+  { label: 'Ostatnie 12 miesięcy', range: (d) => [plusDni(plusMies(d, -12), 1), d] },
+  { label: 'Od początku', range: (d, start) => [start, d] },
 ];
 
 function plusDni(d: Date, n: number) {
@@ -35,7 +47,8 @@ const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 const fmt = (d: Date) =>
   `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 
-type Range = { from: Date; to: Date; preset?: string };
+export type DateRangeValue = { from: Date; to: Date; preset?: string };
+type Range = DateRangeValue;
 
 function Month({
   year,
@@ -43,12 +56,16 @@ function Month({
   range,
   draftFrom,
   onPick,
+  min,
+  max,
 }: {
   year: number;
   month: number;
   range: Range;
   draftFrom: Date | null;
   onPick: (d: Date) => void;
+  min?: Date;
+  max?: Date;
 }) {
   const first = new Date(year, month, 1);
   const offset = (first.getDay() + 6) % 7;
@@ -82,6 +99,7 @@ function Month({
               className={`dateRange__day ${start || end ? 'is-edge' : ''} ${inside ? 'is-in' : ''} ${
                 start && to ? 'is-start' : ''
               } ${end ? 'is-end' : ''}`}
+              disabled={(min && d < min && !sameDay(d, min)) || (max && d > max) || undefined}
               onClick={() => onPick(d)}
             >
               {d.getDate()}
@@ -93,9 +111,27 @@ function Month({
   );
 }
 
-export function DateRangeV10({ today }: { today: Date }) {
+export function DateRangeV10({
+  today,
+  wstecz = false,
+  start = today,
+  value,
+  onChange,
+}: {
+  today: Date;
+  /** zakresy wstecz od dnia stanu (historia) zamiast w przod (przeplywy) */
+  wstecz?: boolean;
+  /** najwczesniejsza dostepna data — „Od początku” */
+  start?: Date;
+  /** sterowanie z zewnatrz (filtr strony) */
+  value?: DateRangeValue;
+  onChange?: (r: DateRangeValue) => void;
+}) {
+  const presets = wstecz ? PRESETS_WSTECZ : PRESETS;
   const [open, setOpen] = useState(false);
-  const [range, setRange] = useState<Range>({ from: today, to: plusMies(today, 12), preset: '12 miesięcy' });
+  const [own, setOwn] = useState<Range>({ from: today, to: plusMies(today, 12), preset: '12 miesięcy' });
+  const range = value ?? own;
+  const setRange = (r: Range) => (onChange ? onChange(r) : setOwn(r));
   const [draft, setDraft] = useState<Range>(range);
   const [draftFrom, setDraftFrom] = useState<Date | null>(null);
   const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -131,11 +167,11 @@ export function DateRangeV10({ today }: { today: Date }) {
     setDraftFrom(null);
   };
 
-  const preset = (p: (typeof PRESETS)[number]) => {
-    const r = { from: today, to: p.add(today), preset: p.label };
-    setDraft(r);
+  const preset = (p: Preset) => {
+    const [from, to] = p.range(today, start);
+    setDraft({ from, to, preset: p.label });
     setDraftFrom(null);
-    setView(new Date(today.getFullYear(), today.getMonth(), 1));
+    setView(new Date(from.getFullYear(), from.getMonth(), 1));
   };
 
   const next = new Date(view.getFullYear(), view.getMonth() + 1, 1);
@@ -157,7 +193,7 @@ export function DateRangeV10({ today }: { today: Date }) {
         <div className="acctFilter__menu dateRange" role="dialog" aria-label="Wybierz okres">
           <div className="dateRange__body">
             <div className="dateRange__presets">
-              {PRESETS.map((p) => (
+              {presets.map((p) => (
                 <button
                   type="button"
                   key={p.label}
@@ -188,8 +224,8 @@ export function DateRangeV10({ today }: { today: Date }) {
                 </button>
               </div>
               <div className="dateRange__months">
-                <Month year={view.getFullYear()} month={view.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} />
-                <Month year={next.getFullYear()} month={next.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} />
+                <Month year={view.getFullYear()} month={view.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={wstecz ? start : undefined} max={wstecz ? today : undefined} />
+                <Month year={next.getFullYear()} month={next.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={wstecz ? start : undefined} max={wstecz ? today : undefined} />
               </div>
             </div>
           </div>

@@ -51,3 +51,14 @@ export const ZakresDat: S = {
     </div>
   ),
 };
+
+/* Historia operacji — zakresy wstecz od dnia stanu, dni po nim i przed
+   poczatkiem historii nieaktywne. */
+export const ZakresDatWstecz: S = {
+  name: 'Zakres dat — historia',
+  render: () => (
+    <div style={{ minHeight: 460 }}>
+      <DateRangeV10 today={new Date(2026, 10, 20)} wstecz start={new Date(2019, 0, 2)} />
+    </div>
+  ),
+};

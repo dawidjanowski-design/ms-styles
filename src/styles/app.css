@@ -2987,6 +2987,7 @@ select.field__control {
 .dateRange__day.is-start { border-radius: 999px 0 0 999px; }
 .dateRange__day.is-end { border-radius: 0 999px 999px 0; }
 .dateRange__day.is-start.is-end { border-radius: 999px; }
+.dateRange__day:disabled { color: var(--muted); opacity: .45; cursor: default; background: none; }
 .dateRange__foot { padding: 10px 6px 2px; margin-top: 8px; }
 .dateRange__sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dateRange__btns { display: flex; gap: 6px; align-items: center; }
