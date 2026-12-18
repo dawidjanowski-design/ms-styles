@@ -252,10 +252,9 @@ export function AccountV10({
 
           {emerytalny && (
             <Note className="acctRetNote" title={`Z ${a.name} nie wypłacisz środków tak jak z rachunku maklerskiego.`}>
-              Zwykła wypłata przed
-              {a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej dla całego rachunku. Dlatego zamiast
-              „Wypłać” jest tu „Wypłata transferowa” — przeniesienie środków do innej instytucji prowadzącej {a.name}, które
-              ulgi nie przerywa. Pełną wypłatę złożysz u opiekuna.</Note>
+              Zwykła wypłata przed{a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej dla całego rachunku.
+              Wypłata transferowa przenosi środki do innej instytucji prowadzącej {a.name} i ulgi nie przerywa. Pełną wypłatę złożysz
+              u opiekuna.</Note>
           )}
 
           {a.limit && (
