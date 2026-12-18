@@ -259,10 +259,13 @@ export function AccountV10({
 
           {a.limit && (
             <section className="corpSection">
+              {/* Jak kazda sekcja wzorca: tytul nad karta, nie w karcie. */}
+              <div className="corpSection__head">
+                <h2 className="sectionTitle">{a.limit.title}</h2>
+              </div>
               <div className="acctCard acctLimit">
                 <div className="acctLimit__top">
                   <span className="acctLimit__text">
-                    <span className="acctLimit__title">{a.limit.title}</span>
                     <span className="acctLimit__sub">{a.limit.sub}</span>
                   </span>
                   <span className="acctLimit__text is-right">
