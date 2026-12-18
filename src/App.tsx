@@ -187,6 +187,7 @@ export default function App() {
           inny niz w pozostalych stylistykach. */}
       {screen.name === 'asset' && styleId === '10' && screen.id === 'skarb' && (
         <SkarbBondsV10
+          client={client}
           onBack={() => setScreen({ name: 'portfel' })}
           onOpenClass={(id) => setScreen({ name: 'asset', id })}
         />
