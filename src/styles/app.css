@@ -4018,3 +4018,5 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .dateRange--wstecz .dateRange__presets { width: 184px; }
 .dateRange--wstecz .dropV10__item { white-space: nowrap; }
 .opsFilters > .opsFilters__row { z-index: 45; }
+.opsSummary .resultStat__label { min-height: 0; }
+.opsSummary__stat--empty { opacity: 0.45; }

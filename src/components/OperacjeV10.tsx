@@ -7,7 +7,7 @@ import { LoadMore } from './LoadMore';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { Download } from '../icons/Feather';
-import { filtruj, operacje, OP_KATEGORIE, OP_OD, OP_RACHUNKI, type Operacja } from '../data/operacjeV10';
+import { filtruj, operacje, podsumowanieOkresu, OP_KATEGORIE, OP_OD, OP_RACHUNKI, type Operacja } from '../data/operacjeV10';
 import type { ClientId } from '../data/clientsV10';
 
 /* Nr 13: Historia operacji (Figma 1156:335, F01).
@@ -34,6 +34,42 @@ export const operacjiLabel = (n: number) =>
   n === 1 ? 'operacja' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'operacje' : 'operacji';
 
 const nazwaRachunku = (id: string) => OP_RACHUNKI.find((r) => r.id === id)?.name ?? id;
+
+const fmt = (d: Date) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+
+/* Podsumowanie okresu — sumy z tego samego zbioru co tabela. Kafelek bez
+   operacji w zakresie zostaje (uklad nie skacze), przygaszony. */
+function Podsumowanie({ rows, zakres }: { rows: Operacja[]; zakres: DateRangeValue }) {
+  const p = podsumowanieOkresu(rows);
+  const kafle = [
+    { label: 'Wpłaty', value: p.wplaty },
+    { label: 'Wypłaty', value: p.wyplaty },
+    { label: 'Odsetki i wykupy', value: p.odsetkiWykupy },
+    { label: 'Prowizje', value: p.prowizje },
+  ];
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Podsumowanie okresu</h2>
+          <p className="corpSection__sub">
+            {fmt(zakres.from)} – {fmt(zakres.to)}
+          </p>
+        </div>
+      </div>
+      <div className="corpCard opsSummary">
+        <div className="resultCard__stats">
+          {kafle.map((k) => (
+            <div className={`resultStat ${k.value === 0 ? 'opsSummary__stat--empty' : ''}`} key={k.label}>
+              <span className="resultStat__label">{k.label}</span>
+              <span className="resultStat__value">{plnZnak(k.value)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function Tabela({ rows }: { rows: Operacja[] }) {
   const [wiecej, setWiecej] = useState(false);
@@ -139,6 +175,7 @@ export function OperacjeV10({ client, onBack }: { client: ClientId; onBack: () =
               )}
             </div>
           </div>
+          <Podsumowanie rows={rows} zakres={zakres} />
           <Tabela key={`${zakres.from.getTime()}-${zakres.to.getTime()}-${konta.join()}-${typ}`} rows={rows} />
         </div>
       </div>
