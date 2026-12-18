@@ -30,6 +30,11 @@ const TITLE = 'Obligacje skarbowe';
 const KONTA: AccountOption[] = [{ id: 'glowny', name: 'Główny', number: '00-00-006858', meta: '2 serie' }];
 const pln = (v: number) => `${zl(v)} PLN`;
 const NA_START = 5;
+/* Najwczesniejsza data wsrod serii (DD.MM.RRRR). */
+const najblizsza = (get: (s: (typeof SKARB_SERIE)[number]) => string | undefined) =>
+  SKARB_SERIE.map(get)
+    .filter((d): d is string => Boolean(d))
+    .sort((a, b) => a.split('.').reverse().join('').localeCompare(b.split('.').reverse().join('')))[0] ?? '—';
 /* Srednie wazone wartoscia — tak samo jak w Pełnej tabeli. */
 const sredniaW = (pole: 'coupon' | 'rate') => {
   const v = SKARB_SERIE.reduce((a, x) => a + x.value, 0);
@@ -95,6 +100,12 @@ function Summary() {
         </span>
         <span className="corpCounter">
           Rachunki<strong>{KONTA.length}</strong>
+        </span>
+        <span className="corpCounter">
+          Najbliższa wypłata odsetek<strong>{najblizsza((x) => x.nextCoupon)}</strong>
+        </span>
+        <span className="corpCounter">
+          Najbliższy wykup<strong>{najblizsza((x) => x.maturity)}</strong>
         </span>
       </div>
     </section>
