@@ -3626,7 +3626,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* ---------- Nr 10–13: rachunki emerytalne (IKE / IKZE) ---------- */
 .acctRetNote { margin: 0; }
-.acctRetNote strong { display: block; margin-bottom: 4px; font-weight: 500; color: var(--ink); }
+.acctRetNote strong { display: block; margin-bottom: 2px; font-weight: 500; }
 .acctLimit { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
 .acctLimit__top { display: flex; justify-content: space-between; gap: 24px; }
 .acctLimit__text { display: flex; flex-direction: column; gap: 2px; }
