@@ -1,3 +1,4 @@
+import { useOpsNav } from './opsNav';
 /* Obligacje skarbowe (nr 13) — ten sam uklad co Obligacje korporacyjne (wzorzec),
    szkic B05 w Figmie. Bez Struktury emitentow (jeden emitent: Skarb Panstwa),
    bez Zamknietych pozycji i bez przelacznika walut (tylko PLN). */
@@ -370,6 +371,8 @@ function Closed() {
 }
 
 function Ops() {
+  const openOps = useOpsNav();
+  const kontaIds = useDane().konta.map((k) => k.id);
   const OPS = useDane().ops;
   const okresy = ['Od początku', ...Array.from(new Set<string>(OPS.map((o: { date: string }) => o.date.slice(-4))))];
   const typy = useMemo(() => ['Wszystkie typy', ...Array.from(new Set<string>(OPS.map((o: { type: string }) => o.type)))], [OPS]);
@@ -423,7 +426,7 @@ function Ops() {
             <span className="corpNote">
               Wyświetlono {Math.min(rows.length, NA_START)} z {rows.length} operacji
             </span>
-            <span className="corpLink">
+            <span className="corpLink" role="link" tabIndex={0} onClick={() => openOps?.(kontaIds)}>
               Zobacz wszystkie w Operacjach
               <ChevronRight size={14} />
             </span>

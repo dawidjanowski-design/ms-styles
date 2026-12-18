@@ -1,3 +1,4 @@
+import { useOpsNav } from './opsNav';
 /* Obligacje korporacyjne w stylistyce nr 10 — wireframe B01 (Figma 1121:2941).
    Osobny komponent, a nie rozgalezienia w AssetDetail: ten ekran ma inny
    uklad sekcji i wlasne dane, wiec mieszanie go z poprzednia wersja
@@ -1042,6 +1043,7 @@ function Closed() {
 /* --------------------------------- operacje --------------------------------- */
 
 function Ops() {
+  const openOps = useOpsNav();
   return (
     <section className="corpSection">
       <div className="corpSection__head">
@@ -1087,7 +1089,7 @@ function Ops() {
         <div className="corpShell__foot">
           <div className="corpSection__foot corpShell__row">
             <span className="corpNote">{CORP_OPS_FOOT}</span>
-            <span className="corpLink">
+            <span className="corpLink" role="link" tabIndex={0} onClick={() => openOps?.([])}>
               Zobacz wszystkie w Operacjach
               <ChevronRight size={14} />
             </span>

@@ -11,6 +11,7 @@ import { PortfolioScreen } from './components/Portfolio';
 import { AssetDetailScreen } from './components/AssetDetail';
 import { CorpBondsV10 } from './components/CorpBondsV10';
 import { OperacjeV10 } from './components/OperacjeV10';
+import { OpsNav } from './components/opsNav';
 import { SkarbBondsV10 } from './components/SkarbBondsV10';
 import { IssuerV10 } from './components/IssuerV10';
 import { SeriesV10 } from './components/SeriesV10';
@@ -55,7 +56,7 @@ type Screen =
   | { name: 'account'; id: string }
   | { name: 'cash'; mode: CashMode; account?: string }
   | { name: 'oferta' }
-  | { name: 'operacje' };
+  | { name: 'operacje'; konta?: string[] };
 
 const KEY = 'ms-style';
 
@@ -132,8 +133,11 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }, [screen]);
 
+  /* Nr 13: linki „Zobacz wszystkie w Operacjach” prowadza do Historii operacji. */
+  const openOps = picked === '13' ? (konta?: string[]) => setScreen({ name: 'operacje', konta }) : null;
+
   return (
-    <>
+    <OpsNav.Provider value={openOps}>
       <AppHeader
         active={screen.name === 'pulpit' ? 'Pulpit' : screen.name === 'oferta' ? 'Oferta' : screen.name === 'operacje' ? 'Operacje' : 'Portfel'}
         styleId={styleId}
@@ -150,7 +154,7 @@ export default function App() {
       />
 
       {screen.name === 'operacje' && (
-        <OperacjeV10 client={client} onBack={() => setScreen({ name: 'portfel' })} />
+        <OperacjeV10 key={(screen.konta ?? []).join()} client={client} konta={screen.konta} onBack={() => setScreen({ name: 'portfel' })} />
       )}
 
       {screen.name === 'pulpit' && (
@@ -352,6 +356,6 @@ export default function App() {
           return przycisk;
         })}
       </div>
-    </>
+    </OpsNav.Provider>
   );
 }

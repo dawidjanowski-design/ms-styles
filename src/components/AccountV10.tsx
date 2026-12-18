@@ -1,3 +1,4 @@
+import { useOpsNav } from './opsNav';
 /* Karta rachunku w stylistyce nr 10 — tresc z wireframe'u 1130:27.
    Sklada sie z tych samych klockow co reszta nr 10: naglowek ekranu jak na
    obligacjach, sekcje z tytulem i kontrolkami nad karta, tabele na cala
@@ -115,6 +116,7 @@ export function AccountV10({
   onOpenIssuer: (issuer: string) => void;
   onOpenSeries: (id: string) => void;
 }) {
+  const openOps = useOpsNav();
   const a = V10_ACCOUNT_DETAIL[id];
   const okresy = useMemo(
     () => ['Od początku', ...Array.from(new Set((V10_ACCOUNT_DETAIL[id]?.transactions ?? []).map((t) => t.date.slice(-4)))).sort().reverse()],
@@ -395,7 +397,7 @@ export function AccountV10({
                   <span className="corpNote">
                     Wyświetlono {Math.min(rows.length, 5)} z {rows.length} operacji
                   </span>
-                  <span className="corpLink">
+                  <span className="corpLink" role="link" tabIndex={0} onClick={() => openOps?.([id])}>
                     Zobacz wszystkie w Operacjach
                     <ChevronRight size={14} />
                   </span>

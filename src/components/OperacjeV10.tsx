@@ -157,10 +157,11 @@ function Tabela({ rows: zStrony, zakres }: { rows: Operacja[]; zakres: DateRange
   );
 }
 
-export function OperacjeV10({ client, onBack }: { client: ClientId; onBack: () => void }) {
+export function OperacjeV10({ client, onBack, konta: naStart }: { client: ClientId; onBack: () => void; konta?: string[] }) {
   const wszystkie = useMemo(() => operacje(client), [client]);
-  const [zakres, setZakres] = useState<DateRangeValue>(DOMYSLNY);
-  const [konta, setKonta] = useState<string[]>(OP_RACHUNKI.map((r) => r.id));
+  /* Z linku „Zobacz wszystkie w Operacjach”: cala historia, rachunki z ekranu, z ktorego przyszedl klient. */
+  const [zakres, setZakres] = useState<DateRangeValue>(naStart ? { from: START, to: DZIS, preset: 'Od początku' } : DOMYSLNY);
+  const [konta, setKonta] = useState<string[]>(naStart?.length ? OP_RACHUNKI.map((r) => r.id).filter((id) => naStart.includes(id)) : OP_RACHUNKI.map((r) => r.id));
   const [typ, setTyp] = useState(WSZYSTKIE);
 
   const kat = OP_KATEGORIE.find((k) => k.label === typ);
