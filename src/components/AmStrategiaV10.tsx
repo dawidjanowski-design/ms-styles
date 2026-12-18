@@ -173,12 +173,7 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
               <h2 className="sectionTitle">Zarządzanie strategią</h2>
             </div>
             <div className="acctCard amCard">
-              <div className="amMgmt">
-                <div>
-                  <span className="amStat__label">Doradca prowadzący</span>
-                  <span className="amMgmt__name">{S.doradca.name}</span>
-                  <span className="amStat__sub">{S.doradca.contact}</span>
-                </div>
+              <div className="amMgmt amMgmt--docs">
                 <div>
                   <span className="amStat__label">Dokumenty</span>
                   {S.dokumenty.map((d) => (
@@ -198,9 +193,6 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
                 <div className="amClose__actions">
                   <button type="button" className="btn amDanger" onClick={() => setOkno('wyplac')}>
                     Zamknij strategię
-                  </button>
-                  <button type="button" className="btn">
-                    Zmień rachunek do wypłat
                   </button>
                 </div>
               </div>

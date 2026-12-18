@@ -3729,6 +3729,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amInfo dd { margin: 0; color: var(--ink); text-align: right; }
 .amMgmt { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 .amMgmt > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.amMgmt--docs { grid-template-columns: 1fr; }
 .amMgmt__name { font-size: 15px; font-weight: 500; color: var(--ink); }
 .amDoc { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
 .amDoc:hover { text-decoration: underline; text-underline-offset: 2px; }
