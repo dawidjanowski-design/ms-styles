@@ -1,0 +1,147 @@
+import { useMemo, useState } from 'react';
+import { Breadcrumbs } from './Breadcrumbs';
+import { AccountFilterV10 } from './AccountFilterV10';
+import { DropdownV10 } from './DropdownV10';
+import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
+import { LoadMore } from './LoadMore';
+import { OpStatus, OpType } from './OpsBitsV10';
+import { useScreenBarV10 } from './ScreenBarV10';
+import { Download } from '../icons/Feather';
+import { filtruj, operacje, OP_KATEGORIE, OP_OD, OP_RACHUNKI, type Operacja } from '../data/operacjeV10';
+import type { ClientId } from '../data/clientsV10';
+
+/* Nr 13: Historia operacji (Figma 1156:335, F01).
+   Filtr strony (zakres dat, rachunki, typ) w naglowku — dotyczy calego
+   ekranu: licznika, podsumowania okresu i tabeli. */
+
+const TITLE = 'Historia operacji';
+const DZIS = new Date(2026, 10, 20);
+const [d0, m0, r0] = OP_OD.split('.').map(Number);
+const START = new Date(r0, m0 - 1, d0);
+const NA_START = 20;
+const WSZYSTKIE = 'Wszystkie typy';
+
+const DOMYSLNY: DateRangeValue = { from: new Date(2026, 8, 1), to: DZIS };
+const klucz = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+/* Grupowanie tysiecy zawsze (tez 4 cyfry: „4 000,00”) — jak na reszcie ekranow. */
+export const plnZnak = (n: number) => {
+  const [int, dec] = Math.abs(n).toFixed(2).split('.');
+  return `${n < 0 ? '−' : n > 0 ? '+' : ''}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${dec} PLN`;
+};
+
+export const operacjiLabel = (n: number) =>
+  n === 1 ? 'operacja' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'operacje' : 'operacji';
+
+const nazwaRachunku = (id: string) => OP_RACHUNKI.find((r) => r.id === id)?.name ?? id;
+
+function Tabela({ rows }: { rows: Operacja[] }) {
+  const [wiecej, setWiecej] = useState(false);
+  const widoczne = wiecej ? rows : rows.slice(0, NA_START);
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Operacje</h2>
+        </div>
+        <div className="corpSection__actions">
+          <button type="button" className="btn">
+            <Download size={14} />
+            Eksport XLS
+          </button>
+        </div>
+      </div>
+      <div className="corpCard corpShell">
+        <div className="corpShell__inner">
+          <div className="opsTable">
+            <div className="opsRow opsRow--hist opsRow--head">
+              <span>Data</span>
+              <span>Rachunek</span>
+              <span>Typ operacji</span>
+              <span>Instrument</span>
+              <span className="is-num">Kwota</span>
+              <span className="is-num">Status</span>
+            </div>
+            {widoczne.map((o) => (
+              <div className="opsRow opsRow--hist" key={o.id}>
+                <span>{o.date}</span>
+                <span>{nazwaRachunku(o.account)}</span>
+                <OpType type={o.type} negative={o.amount < 0} />
+                <span className="opsRow__name">{o.instrument}</span>
+                <span className={`is-num ${o.amount < 0 ? '' : 'is-positive'}`}>{plnZnak(o.amount)}</span>
+                <span className="is-num opsRow__status">
+                  <OpStatus status={o.status} />
+                </span>
+              </div>
+            ))}
+            {rows.length === 0 && <p className="corpNote otEmpty">Brak operacji dla wybranych filtrów.</p>}
+          </div>
+        </div>
+        {rows.length > NA_START && (
+          <div className="corpShell__foot">
+            <LoadMore remaining={rows.length - NA_START} expanded={wiecej} onToggle={() => setWiecej((w) => !w)} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function OperacjeV10({ client, onBack }: { client: ClientId; onBack: () => void }) {
+  const wszystkie = useMemo(() => operacje(client), [client]);
+  const [zakres, setZakres] = useState<DateRangeValue>(DOMYSLNY);
+  const [konta, setKonta] = useState<string[]>(OP_RACHUNKI.map((r) => r.id));
+  const [typ, setTyp] = useState(WSZYSTKIE);
+
+  const kat = OP_KATEGORIE.find((k) => k.label === typ);
+  const rows = filtruj(wszystkie, {
+    from: klucz(zakres.from),
+    to: klucz(zakres.to),
+    accounts: konta,
+    kategorie: kat ? [kat.id] : OP_KATEGORIE.map((k) => k.id),
+  });
+  const zawezone =
+    zakres.from.getTime() !== DOMYSLNY.from.getTime() || zakres.to.getTime() !== DOMYSLNY.to.getTime() || konta.length !== OP_RACHUNKI.length || typ !== WSZYSTKIE;
+  const wyczysc = () => {
+    setZakres(DOMYSLNY);
+    setKonta(OP_RACHUNKI.map((r) => r.id));
+    setTyp(WSZYSTKIE);
+  };
+
+  const { holderRef, bar } = useScreenBarV10(true, TITLE, [konta.length, typ, zakres]);
+
+  return (
+    <div className="screenOuter opsScreen">
+      {bar}
+      <div className="screen">
+        <div className="content content--airy">
+          <Breadcrumbs items={[{ label: 'Portfel', onClick: onBack }, { label: 'Operacje' }, { label: TITLE }]} />
+          <div className="corpHead">
+            <div className="corpHead__text">
+              <h1 className="corpHead__title">{TITLE}</h1>
+            </div>
+            <div className="acctValue">
+              <span className="acctValue__label">Wynik w zakresie</span>
+              <span className="acctValue__amount">
+                {rows.length} {operacjiLabel(rows.length)}
+              </span>
+            </div>
+          </div>
+          <div className="opsFilters" ref={holderRef}>
+            <div className="opsFilters__row">
+              <DateRangeV10 today={DZIS} wstecz start={START} value={zakres} onChange={setZakres} />
+              <AccountFilterV10 options={OP_RACHUNKI} value={konta} onChange={setKonta} />
+              <DropdownV10 label="Typ operacji" options={[WSZYSTKIE, ...OP_KATEGORIE.map((k) => k.label)]} value={typ} onChange={setTyp} />
+              {zawezone && (
+                <button type="button" className="acctFilter__link opsFilters__clear" onClick={wyczysc}>
+                  Wyczyść filtry
+                </button>
+              )}
+            </div>
+          </div>
+          <Tabela key={`${zakres.from.getTime()}-${zakres.to.getTime()}-${konta.join()}-${typ}`} rows={rows} />
+        </div>
+      </div>
+    </div>
+  );
+}

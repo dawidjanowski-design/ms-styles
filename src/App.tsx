@@ -10,6 +10,7 @@ import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
 import { AssetDetailScreen } from './components/AssetDetail';
 import { CorpBondsV10 } from './components/CorpBondsV10';
+import { OperacjeV10 } from './components/OperacjeV10';
 import { SkarbBondsV10 } from './components/SkarbBondsV10';
 import { IssuerV10 } from './components/IssuerV10';
 import { SeriesV10 } from './components/SeriesV10';
@@ -53,7 +54,8 @@ type Screen =
   | { name: 'series'; id: string }
   | { name: 'account'; id: string }
   | { name: 'cash'; mode: CashMode; account?: string }
-  | { name: 'oferta' };
+  | { name: 'oferta' }
+  | { name: 'operacje' };
 
 const KEY = 'ms-style';
 
@@ -133,7 +135,7 @@ export default function App() {
   return (
     <>
       <AppHeader
-        active={screen.name === 'pulpit' ? 'Pulpit' : screen.name === 'oferta' ? 'Oferta' : 'Portfel'}
+        active={screen.name === 'pulpit' ? 'Pulpit' : screen.name === 'oferta' ? 'Oferta' : screen.name === 'operacje' ? 'Operacje' : 'Portfel'}
         styleId={styleId}
         client={client}
         onClientChange={pickClient}
@@ -142,8 +144,14 @@ export default function App() {
           if (item === 'Portfel') setScreen({ name: 'portfel' });
           /* Nr 12/13: ekran oferty (wireframe'y 647:27). */
           if (item === 'Oferta' && (picked === '12' || picked === '13')) setScreen({ name: 'oferta' });
+          /* Nr 13: Historia operacji (Figma 1156:335). */
+          if (item === 'Operacje' && picked === '13') setScreen({ name: 'operacje' });
         }}
       />
+
+      {screen.name === 'operacje' && (
+        <OperacjeV10 client={client} onBack={() => setScreen({ name: 'portfel' })} />
+      )}
 
       {screen.name === 'pulpit' && (
         <DashboardScreen

@@ -190,7 +190,7 @@ export function DateRangeV10({
         <ChevronDown size={14} className="acctFilter__chev" />
       </button>
       {open && (
-        <div className="acctFilter__menu dateRange" role="dialog" aria-label="Wybierz okres">
+        <div className={`acctFilter__menu dateRange ${wstecz ? 'dateRange--wstecz' : ''}`} role="dialog" aria-label="Wybierz okres">
           <div className="dateRange__body">
             <div className="dateRange__presets">
               {presets.map((p) => (
