@@ -341,6 +341,40 @@ function Flows() {
   );
 }
 
+/* Archiwum pozycji sprzedanych lub wykupionych — jak we wzorcu; klient nie ma
+   jeszcze zamknietych skarbowych, wiec naglowki zostaja, a w miejscu wierszy pusty stan. */
+function Closed() {
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Zamknięte pozycje</h2>
+        </div>
+        <button type="button" className="selectBtn">
+          Od początku
+          <ChevronDown size={14} className="icon--muted" />
+        </button>
+      </div>
+      <div className="corpCard corpShell">
+        <div className="corpShell__inner">
+          <div className="closedTable">
+            <div className="closedRow closedRow--head">
+              <span>Emitent i seria</span>
+              <span>Okres inwestycji</span>
+              <span>Oprocentowanie</span>
+              <span className="is-num">Zainwestowano</span>
+              <span className="is-num">Otrzymano</span>
+              <span className="is-num">Wynik</span>
+              <span className="is-num">Stopa zwrotu</span>
+            </div>
+            <p className="corpNote otEmpty">Nie masz jeszcze sprzedanych ani wykupionych obligacji skarbowych.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Ops() {
   const okresy = ['Od początku', '2026', '2025', '2024'];
   const typy = useMemo(() => ['Wszystkie typy', ...Array.from(new Set(SKARB_OPS.map((o) => o.type)))], []);
@@ -440,6 +474,7 @@ export function SkarbBondsV10({ onBack, onOpenClass }: { onBack: () => void; onO
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Analysis />
           <Flows />
+          <Closed />
           <Ops />
         </div>
       </div>
