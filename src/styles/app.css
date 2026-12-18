@@ -4015,3 +4015,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .dateRange--wstecz .dateRange__presets { width: 184px; }
 .dateRange--wstecz .dropV10__item { white-space: nowrap; }
 .opsSummary__stat--empty { opacity: 0.45; }
+
+/* AM: przelacznik benchmarku w naglowku sekcji „Kurs strategii” */
+.amBmToggle { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; }
+.amBmToggle__label { font-size: 13px; color: var(--muted); }

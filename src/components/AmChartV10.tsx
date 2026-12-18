@@ -8,6 +8,7 @@
    z naglowkiem strategii (+4,92%). */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Switch } from './Checkbox';
 import { Pills } from './ui';
 
 export const AM_OKRESY = ['1M', '3M', '6M', 'YTD', '1R', '3L', 'Inne'] as const;
@@ -163,6 +164,11 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
       <div className="corpSection__head">
         <h2 className="sectionTitle">Kurs strategii</h2>
         <div className="corpSection__actions">
+          {/* Benchmark — przelacznik nad wykresem (zasada: sterowanie sekcji w naglowku); legenda dziala tak samo. */}
+          <span className="amBmToggle">
+            <span className="amBmToggle__label">Benchmark</span>
+            <Switch checked={bmOn} onChange={setBmOn} label="Pokaż benchmark na wykresie" />
+          </span>
           <Pills
             items={AM_OKRESY}
             value={okres}
