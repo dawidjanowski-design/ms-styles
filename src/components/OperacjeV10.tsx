@@ -80,7 +80,23 @@ const GRUPY: { label: string; kat?: OpKategoria[] }[] = [
   { label: 'Odsetki i wykupy', kat: ['odsetki', 'wykup'] },
 ];
 
-function Tabela({ rows: zStrony }: { rows: Operacja[] }) {
+/* Eksport — CSV z filtrem strony (bez zawezenia tabeli, jak w Figmie F03).
+   Srednik i BOM: Excel w polskich ustawieniach otwiera bez kreatora. */
+function eksportCsv(rows: Operacja[], zakres: DateRangeValue) {
+  const pole = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const linie = [
+    ['Data', 'Rachunek', 'Typ operacji', 'Instrument', 'Kwota', 'Waluta', 'Status'],
+    ...rows.map((o) => [o.date, nazwaRachunku(o.account), o.type, o.instrument, o.amount.toFixed(2).replace('.', ','), o.cur, o.status]),
+  ].map((r) => r.map(pole).join(';'));
+  const blob = new Blob(['\ufeff' + linie.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `operacje_${fmt(zakres.from)}-${fmt(zakres.to)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function Tabela({ rows: zStrony, zakres }: { rows: Operacja[]; zakres: DateRangeValue }) {
   const [wiecej, setWiecej] = useState(false);
   const [grupa, setGrupa] = useState(GRUPY[0].label);
   const g = GRUPY.find((x) => x.label === grupa);
@@ -99,9 +115,9 @@ function Tabela({ rows: zStrony }: { rows: Operacja[] }) {
         </div>
         <div className="corpSection__actions">
           <DropdownV10 label="Zakres tabeli" options={GRUPY.map((x) => x.label)} value={grupa} onChange={(v) => { setGrupa(v); setWiecej(false); }} />
-          <button type="button" className="btn">
+          <button type="button" className="btn" disabled={zStrony.length === 0} onClick={() => eksportCsv(zStrony, zakres)}>
             <Download size={14} />
-            Eksport XLS
+            Eksport CSV
           </button>
         </div>
       </div>
@@ -194,7 +210,7 @@ export function OperacjeV10({ client, onBack }: { client: ClientId; onBack: () =
             </div>
           </div>
           <Podsumowanie rows={rows} zakres={zakres} />
-          <Tabela key={`${zakres.from.getTime()}-${zakres.to.getTime()}-${konta.join()}-${typ}`} rows={rows} />
+          <Tabela key={`${zakres.from.getTime()}-${zakres.to.getTime()}-${konta.join()}-${typ}`} rows={rows} zakres={zakres} />
         </div>
       </div>
     </div>
