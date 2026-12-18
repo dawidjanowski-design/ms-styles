@@ -221,32 +221,30 @@ export function AccountV10({
                   </button>
                 </div>
               </div>
-              <div className="acctCard okiTr">
-                <div className="okiTr__top">
-                  <span className="okiTr__text">
-                    <span className="okiTr__title">{transferOn ? 'Funkcja włączona' : 'Funkcja wyłączona'}</span>
-                    <span className="okiTr__sub">
-                      {transferOn
-                        ? 'Nadwyżkę gotówki ponad ustalony próg przenosimy z OKI na rachunek Główny. Środki, których nie wykorzystasz na zapisy, wracają tam, skąd możesz nimi swobodnie dysponować.'
-                        : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przelej”.'}
-                    </span>
-                  </span>
+              <div className="corpCard corpShell">
+                <div className="corpShell__inner okiTr">
+                  <p className="okiTr__sub">
+                    {transferOn
+                      ? 'Nadwyżkę gotówki ponad ustalony próg przenosimy z OKI na rachunek Główny. Środki, których nie wykorzystasz na zapisy, wracają tam, skąd możesz nimi swobodnie dysponować.'
+                      : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przelej”.'}
+                  </p>
+                  <div className={`resultCard__stats okiTr__stats ${transferOn ? '' : 'is-off'}`}>
+                    {a.transfer.facts.map((f) => (
+                      <div className="resultStat" key={f.label}>
+                        <span className="resultStat__label">{f.label}</span>
+                        <span className="resultStat__value">{f.value}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <dl className={`ikzeFacts okiTr__facts ${transferOn ? '' : 'is-off'}`}>
-                  {a.transfer.facts.map((f) => (
-                    <div key={f.label}>
-                      <dt>{f.label}</dt>
-                      <dd>{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="okiTr__foot">
-                  <span className="okiTr__last">{transferOn ? `Ostatni transfer · ${a.transfer.last}` : `Ostatni transfer · ${a.transfer.last} (przed wyłączeniem)`}</span>
-                  <span className="okiTr__actions">
-                    <button type="button" className="btn btn--ghost">
+                <div className="corpShell__foot">
+                  <div className="corpSection__foot corpShell__row">
+                    <span className="corpNote">Ostatni transfer {a.transfer.last}</span>
+                    <span className="corpLink" role="link" tabIndex={0}>
                       Szczegóły transferu
-                    </button>
-                  </span>
+                      <ChevronRight size={14} />
+                    </span>
+                  </div>
                 </div>
               </div>
             </section>
