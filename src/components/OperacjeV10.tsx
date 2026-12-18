@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Breadcrumbs } from './Breadcrumbs';
+import { Amount } from './ui';
 import { AccountFilterV10 } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
@@ -37,35 +38,40 @@ const nazwaRachunku = (id: string) => OP_RACHUNKI.find((r) => r.id === id)?.name
 
 const fmt = (d: Date) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
 
-/* Podsumowanie okresu — sumy z tego samego zbioru co tabela. Kafelek bez
-   operacji w zakresie zostaje (uklad nie skacze), przygaszony. */
+/* Podsumowanie okresu — jak karta wyniku na ekranach Obligacji: wynik
+   w zakresie (liczba operacji) i cztery kafle z tego samego zbioru co tabela.
+   Kafel bez operacji w zakresie zostaje (uklad nie skacze), przygaszony. */
 function Podsumowanie({ rows, zakres }: { rows: Operacja[]; zakres: DateRangeValue }) {
   const p = podsumowanieOkresu(rows);
+  const ile = (k: OpKategoria[]) => rows.filter((o) => k.includes(o.kategoria)).length;
   const kafle = [
-    { label: 'Wpłaty', value: p.wplaty },
-    { label: 'Wypłaty', value: p.wyplaty },
-    { label: 'Odsetki i wykupy', value: p.odsetkiWykupy },
-    { label: 'Prowizje', value: p.prowizje },
+    { label: 'Wpłaty', value: p.wplaty, n: ile(['wplata']) },
+    { label: 'Wypłaty', value: p.wyplaty, n: ile(['wyplata']) },
+    { label: 'Odsetki i wykupy', value: p.odsetkiWykupy, n: ile(['odsetki', 'wykup']) },
+    { label: 'Prowizje', value: p.prowizje, n: ile(['prowizja']) },
   ];
   return (
-    <section className="corpSection">
-      <div className="corpSection__head">
-        <div className="corpSection__text">
-          <h2 className="sectionTitle">Podsumowanie okresu</h2>
-          <p className="corpSection__sub">
-            {fmt(zakres.from)} – {fmt(zakres.to)}
-          </p>
+    <section className="resultCard">
+      <div className="resultCard__lead">
+        <span className="resultCard__caption">Wynik w zakresie</span>
+        <div className="resultCard__amountRow">
+          <Amount int={String(rows.length)} dec={` ${operacjiLabel(rows.length)}`} className="resultCard__amount" />
         </div>
+        <span className="resultCard__note resultCard__note--left">
+          {fmt(zakres.from)} – {fmt(zakres.to)}
+        </span>
       </div>
-      <div className="corpCard opsSummary">
-        <div className="resultCard__stats">
-          {kafle.map((k) => (
-            <div className={`resultStat ${k.value === 0 ? 'opsSummary__stat--empty' : ''}`} key={k.label}>
-              <span className="resultStat__label">{k.label}</span>
-              <span className="resultStat__value">{plnZnak(k.value)}</span>
-            </div>
-          ))}
-        </div>
+      <div className="divider" />
+      <div className="resultCard__stats">
+        {kafle.map((k) => (
+          <div className={`resultStat ${k.n === 0 ? 'opsSummary__stat--empty' : ''}`} key={k.label}>
+            <span className="resultStat__label">{k.label}</span>
+            <span className="resultStat__value">{plnZnak(k.value)}</span>
+            <span className="resultStat__sub">
+              {k.n} {operacjiLabel(k.n)}
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -187,27 +193,21 @@ export function OperacjeV10({ client, onBack, konta: naStart }: { client: Client
       <div className="screen">
         <div className="content content--airy">
           <Breadcrumbs items={[{ label: 'Portfel', onClick: onBack }, { label: 'Operacje' }, { label: TITLE }]} />
-          <div className="corpHead">
+          <div className="corpHead corpHead--center">
             <div className="corpHead__text">
               <h1 className="corpHead__title">{TITLE}</h1>
             </div>
-            <div className="acctValue">
-              <span className="acctValue__label">Wynik w zakresie</span>
-              <span className="acctValue__amount">
-                {rows.length} {operacjiLabel(rows.length)}
-              </span>
-            </div>
-          </div>
-          <div className="opsFilters" ref={holderRef}>
-            <div className="opsFilters__row">
-              <DateRangeV10 today={DZIS} wstecz start={START} value={zakres} onChange={setZakres} />
-              <AccountFilterV10 options={OP_RACHUNKI} value={konta} onChange={setKonta} />
-              <DropdownV10 label="Typ operacji" options={[WSZYSTKIE, ...OP_KATEGORIE.map((k) => k.label)]} value={typ} onChange={setTyp} />
-              {zawezone && (
-                <button type="button" className="acctFilter__link opsFilters__clear" onClick={wyczysc}>
-                  Wyczyść filtry
-                </button>
-              )}
+            <div className="corpHead__dock" ref={holderRef}>
+              <div className="corpHead__scope">
+                {zawezone && (
+                  <button type="button" className="acctFilter__link" onClick={wyczysc}>
+                    Wyczyść filtry
+                  </button>
+                )}
+                <DateRangeV10 today={DZIS} wstecz start={START} value={zakres} onChange={setZakres} />
+                <AccountFilterV10 options={OP_RACHUNKI} value={konta} onChange={setKonta} />
+                <DropdownV10 label="Typ operacji" options={[WSZYSTKIE, ...OP_KATEGORIE.map((k) => k.label)]} value={typ} onChange={setTyp} />
+              </div>
             </div>
           </div>
           <Podsumowanie rows={rows} zakres={zakres} />

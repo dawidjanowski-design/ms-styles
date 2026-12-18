@@ -4011,12 +4011,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .skarbScreen .corpSpark__bar.is-zero { background: var(--shell-line); }
 
 /* ---- Historia operacji (nr 13) ---- */
-.opsFilters { display: flex; }
-.opsFilters__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.opsFilters__clear { margin-left: 4px; }
 .opsRow.opsRow--hist { grid-template-columns: 100px 90px minmax(0, 1.3fr) minmax(0, 2fr) 150px 150px; }
 .dateRange--wstecz .dateRange__presets { width: 184px; }
 .dateRange--wstecz .dropV10__item { white-space: nowrap; }
-.opsFilters > .opsFilters__row { z-index: 45; }
-.opsSummary .resultStat__label { min-height: 0; }
 .opsSummary__stat--empty { opacity: 0.45; }
