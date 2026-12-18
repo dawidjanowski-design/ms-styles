@@ -3627,15 +3627,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* ---------- Nr 10–13: rachunki emerytalne (IKE / IKZE) ---------- */
 .acctRetNote { margin: 0; }
 .acctRetNote strong { display: block; margin-bottom: 2px; font-weight: 500; }
-.acctLimit { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
-.acctLimit__top { display: flex; justify-content: space-between; gap: 24px; }
-.acctLimit__text { display: flex; flex-direction: column; gap: 2px; }
-.acctLimit__text.is-right { align-items: flex-end; text-align: right; }
-.acctLimit__title { font-size: 15px; font-weight: 500; color: var(--ink); }
-.acctLimit__value { font-size: 15px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.acctLimit { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.acctLimit__row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.acctLimit__value { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.acctLimit__of { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
 .acctLimit__sub { font-size: 13px; color: var(--muted); }
+.acctLimit__left { flex: none; font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
 .acctLimit__bar { display: block; height: 6px; border-radius: 999px; background: var(--shell-bg); overflow: hidden; }
-.acctLimit__bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+.acctLimit__bar span { display: block; height: 100%; border-radius: inherit; background: var(--progress-fill); }
 .acctOpened { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
 .acctOpened__title { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); }
 .acctOpened__text { margin: 0; font-size: 13px; line-height: 20px; color: var(--muted); }

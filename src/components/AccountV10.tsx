@@ -267,12 +267,6 @@ export function AccountV10({
             </section>
           )}
 
-          {emerytalny && !zamkniete.includes(`wyplata-${id}`) && (
-            <Note tone="warn" className="acctRetNote" onClose={() => zamknijNotke(`wyplata-${id}`)} title={`Wypłata przed${a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej.`}>
-              Wypłata transferowa przenosi środki do innej instytucji prowadzącej {a.name} bez utraty ulgi. Pełną wypłatę złożysz u opiekuna.
-            </Note>
-          )}
-
           {a.limit && (
             <section className="corpSection">
               {/* Jak kazda sekcja wzorca: tytul nad karta, nie w karcie. */}
@@ -280,21 +274,30 @@ export function AccountV10({
                 <h2 className="sectionTitle">{a.limit.title}</h2>
               </div>
               <div className="acctCard acctLimit">
-                <div className="acctLimit__top">
-                  <span className="acctLimit__text">
-                    <span className="acctLimit__sub">{a.limit.sub}</span>
+                <div className="acctLimit__row">
+                  <span className="acctLimit__value">
+                    {a.limit.value.split(' z ')[0]}
+                    <span className="acctLimit__of"> z {a.limit.value.split(' z ')[1]}</span>
                   </span>
-                  <span className="acctLimit__text is-right">
-                    <span className="acctLimit__value">{a.limit.value}</span>
-                    <span className="acctLimit__sub">{a.limit.left}</span>
-                  </span>
+                  <span className="acctLimit__sub">{Math.round(a.limit.progress * 100)}% wykorzystane</span>
                 </div>
                 <span className="acctLimit__bar" role="progressbar" aria-valuenow={Math.round(a.limit.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
                   <span style={{ width: `${Math.min(100, a.limit.progress * 100)}%` }} />
                 </span>
+                <div className="acctLimit__row">
+                  <span className="acctLimit__sub">{a.limit.sub}</span>
+                  <span className="acctLimit__left">{a.limit.left.replace(/^pozostało/, 'Pozostało')}</span>
+                </div>
               </div>
             </section>
           )}
+
+          {emerytalny && !zamkniete.includes(`wyplata-${id}`) && (
+            <Note tone="warn" className="acctRetNote" onClose={() => zamknijNotke(`wyplata-${id}`)} title={`Wypłata przed${a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej.`}>
+              Wypłata transferowa przenosi środki do innej instytucji prowadzącej {a.name} bez utraty ulgi. Pełną wypłatę złożysz u opiekuna.
+            </Note>
+          )}
+
 
           {a.opened && (
             <section className="corpSection">
