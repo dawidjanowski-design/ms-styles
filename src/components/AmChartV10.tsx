@@ -191,12 +191,16 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
           </div>
           {bmOn && (
             <div className="amChartHead__side">
-              <span>
-                Benchmark <strong>{pct(opis.bm)}</strong>
-              </span>
-              <span>
-                Różnica <strong className={opis.st - opis.bm >= 0 ? 'is-pos' : 'is-neg'}>{pp(opis.st - opis.bm)}</strong>
-              </span>
+              <div className="amChartHead__main">
+                <span className="amStat__label">Benchmark</span>
+                <span className="amChartHead__val amChartHead__val--side">{pct(opis.bm)}</span>
+                <span className="amStat__sub">{benchmark}</span>
+              </div>
+              <div className="amChartHead__main">
+                <span className="amStat__label">Różnica</span>
+                <span className={`amChartHead__val amChartHead__val--side ${opis.st - opis.bm >= 0 ? 'is-pos' : 'is-neg'}`}>{pp(opis.st - opis.bm)}</span>
+                <span className="amStat__sub">{opis.od}</span>
+              </div>
             </div>
           )}
         </div>

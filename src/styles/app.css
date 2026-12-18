@@ -3756,13 +3756,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* ---------- Nr 10–13: interaktywny wykres strategii AM ---------- */
 .amChartCard { gap: 12px; }
-.amChartHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 64px; }
+.amChartHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; min-height: 64px; }
 .amChartHead__main { display: flex; flex-direction: column; gap: 2px; }
 .amChartHead__val { font-size: 28px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .amChartHead__val.is-pos, .amChartHead strong.is-pos { color: #046816; }
 .amChartHead__val.is-neg, .amChartHead strong.is-neg { color: #b42318; }
-.amChartHead__side { display: flex; gap: 24px; font-size: 13px; color: var(--muted); }
-.amChartHead__side strong { margin-left: 6px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.amChartHead__side { display: flex; gap: 48px; }
+.amChartHead__side .amChartHead__main { align-items: flex-end; text-align: right; }
+.amChartHead__val--side { color: var(--ink); }
 .amChartBox { position: relative; width: 100%; }
 .amChart2 { display: block; width: 100%; height: 280px; cursor: crosshair; touch-action: pan-y; user-select: none; outline: none; }
 .amChart2:focus-visible { box-shadow: 0 0 0 2px var(--ink); border-radius: 8px; }
