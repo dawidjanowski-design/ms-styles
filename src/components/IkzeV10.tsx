@@ -51,14 +51,14 @@ export function IkzeV10({ onBack, onOpen }: { onBack: () => void; onOpen: () => 
                 IKZE to drugi rachunek emerytalny obok IKE. Wpłaty odliczysz od podstawy opodatkowania już w rocznym PIT —
                 korzyść podatkową masz od razu, a nie dopiero przy wypłacie.
               </p>
-              <dl className="ikzeFacts">
+              <div className="resultCard__stats ikzeIntro__stats">
                 {FAKTY.map((f) => (
-                  <div key={f.label}>
-                    <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
+                  <div className="resultStat" key={f.label}>
+                    <span className="resultStat__label">{f.label}</span>
+                    <span className="resultStat__value">{f.value}</span>
                   </div>
                 ))}
-              </dl>
+              </div>
               <div className="ikzeIntro__actions">
                 <button type="button" className="btn btn--primary" onClick={onOpen}>
                   Otwórz rachunek IKZE
