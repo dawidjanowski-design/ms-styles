@@ -10,7 +10,7 @@ import { Breadcrumbs } from './Breadcrumbs';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
-import { ClassSwitch, Tooltip } from './CorpBondsV10';
+import { ClassSwitch, FlowsLegend, Tooltip } from './CorpBondsV10';
 import { CorpFullTableV10 } from './CorpFullTableV10';
 import { DateRangeV10 } from './DateRangeV10';
 import { ustawSerie } from '../data/corpMath';
@@ -269,16 +269,7 @@ function Flows() {
         </div>
       </div>
       <div className="corpCard">
-        <div className="corpLegend">
-          <span className="corpLegend__item">
-            <span className="corpLegend__dot" style={{ background: 'var(--c-corp)' }} />
-            Wartość nominalna
-          </span>
-          <span className="corpLegend__item">
-            <span className="corpLegend__dot" style={{ background: 'var(--c-interest, var(--c-corp-soft))' }} />
-            Odsetki
-          </span>
-        </div>
+        <FlowsLegend />
         <div className="corpFlows" onMouseLeave={() => setHot(null)}>
           {hot !== null && (
             <Tooltip at={((hot + 0.5) / FL.length) * 100}>
