@@ -103,7 +103,21 @@ function Select({ label }: { label: string }) {
    kreska liczniki skladu i najblizsze zdarzenia. */
 /* Chevron przy tytule: lista klas aktywow z kwotami. Wlasny ekran ma na razie
    tylko ta klasa — pozostale sa przygaszone. */
-function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolean }) {
+export function ClassSwitch({
+  onBack,
+  compact,
+  current = 'corp',
+  title = CORP_HEAD.title,
+  onOpenClass,
+}: {
+  onBack: () => void;
+  compact?: boolean;
+  /** klasa tego ekranu (corp / skarb) */
+  current?: string;
+  title?: string;
+  /** przejscie na ekran innej klasy z wlasnym widokiem */
+  onOpenClass?: (id: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -123,13 +137,13 @@ function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolea
       {/* Ten sam przelacznik w pasku przy przewijaniu — mniejszy, bez h1. */}
       {compact ? (
         <button type="button" className="classSw__btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {CORP_HEAD.title}
+          {title}
           <ChevronDown size={14} className="corpHead__chev" />
         </button>
       ) : (
         <h1 className="corpHead__title">
           <button type="button" className="classSw__btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-            {CORP_HEAD.title}
+            {title}
             <ChevronDown size={18} className="corpHead__chev" />
           </button>
         </h1>
@@ -137,7 +151,7 @@ function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolea
       {open && (
         <div className="classSw__menu" role="group" aria-label="Klasy aktywów">
           {klasy.map((k) => {
-            const cur = k.id === 'corp';
+            const cur = k.id === current;
             const name = V10_NAMES[k.id] ?? META[k.id].name;
             return (
               <button
@@ -145,8 +159,11 @@ function ClassSwitch({ onBack, compact }: { onBack: () => void; compact?: boolea
                 key={k.id}
                 className={`classSw__item ${cur ? 'is-active' : ''}`}
                 aria-current={cur ? 'page' : undefined}
-                disabled={!cur && !DETAIL_ASSETS.has(k.id)}
-                onClick={() => setOpen(false)}
+                disabled={!cur && !(DETAIL_ASSETS.has(k.id) && onOpenClass)}
+                onClick={() => {
+                  setOpen(false);
+                  if (!cur) onOpenClass?.(k.id);
+                }}
               >
                 <span className="classSw__bar" style={{ background: META[k.id].colors['2'].card }} />
                 <span className="classSw__name">{name}</span>
@@ -1153,7 +1170,10 @@ export function CorpBondsV10({
   onOpenSeries,
   variant,
   client,
+  onOpenClass,
 }: {
+  /** przejscie na ekran innej klasy (np. Obligacje skarbowe) z przelacznika przy tytule */
+  onOpenClass?: (id: string) => void;
   currency: Currency;
   onCurrencyChange: (c: Currency) => void;
   onBack: () => void;
@@ -1177,7 +1197,7 @@ export function CorpBondsV10({
   const v12 = variant === '12' || variant === '13';
   const { holderRef, bar } = useScreenBarV10(
     true,
-    <ClassSwitch onBack={onBack} compact />,
+    <ClassSwitch onBack={onBack} compact onOpenClass={onOpenClass} />,
     [currency, konta.length],
   );
   const udzialTekst =
@@ -1208,11 +1228,11 @@ export function CorpBondsV10({
               /* Nr 12: sam tytul z przelacznikiem klasy — kwota i sklad
                  sa w karcie podsumowania. */
               <div className="corpHead__text">
-                <ClassSwitch onBack={onBack} />
+                <ClassSwitch onBack={onBack} onOpenClass={onOpenClass} />
               </div>
             ) : (
             <div className="corpHead__text">
-              <ClassSwitch onBack={onBack} />
+              <ClassSwitch onBack={onBack} onOpenClass={onOpenClass} />
               <div className="corpHead__amountRow">
                 <Amount int={calosc} dec={`,${dec}`} />
                 {!p.pusto && <span className="resultCard__rate">+8%</span>}

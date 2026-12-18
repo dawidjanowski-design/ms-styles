@@ -3996,3 +3996,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .acctSwitch__menu { left: 0; right: auto; width: 280px; }
 .acctSwitch__chev { transition: transform 160ms var(--ease); }
 .acctSwitch__chev.is-open { transform: rotate(180deg); }
+
+/* Obligacje skarbowe: wykresy w kolorze klasy (jak na Portfelu), odsetki bez zmian. */
+.skarbScreen .corpFlows,
+.skarbScreen .corpLegend,
+.skarbScreen .corpSpark { --c-corp: var(--c-skarb); --c-corp-soft: #d3d8f4; }

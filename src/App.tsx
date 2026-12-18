@@ -10,6 +10,7 @@ import { AppHeader } from './components/ui';
 import { PortfolioScreen } from './components/Portfolio';
 import { AssetDetailScreen } from './components/AssetDetail';
 import { CorpBondsV10 } from './components/CorpBondsV10';
+import { SkarbBondsV10 } from './components/SkarbBondsV10';
 import { IssuerV10 } from './components/IssuerV10';
 import { SeriesV10 } from './components/SeriesV10';
 import { AccountV10 } from './components/AccountV10';
@@ -184,8 +185,15 @@ export default function App() {
       )}
       {/* Nr 10 ma wlasny ekran obligacji korporacyjnych — uklad sekcji jest
           inny niz w pozostalych stylistykach. */}
-      {screen.name === 'asset' && styleId === '10' && (
+      {screen.name === 'asset' && styleId === '10' && screen.id === 'skarb' && (
+        <SkarbBondsV10
+          onBack={() => setScreen({ name: 'portfel' })}
+          onOpenClass={(id) => setScreen({ name: 'asset', id })}
+        />
+      )}
+      {screen.name === 'asset' && styleId === '10' && screen.id !== 'skarb' && (
         <CorpBondsV10
+          onOpenClass={(id) => setScreen({ name: 'asset', id })}
           currency={currency}
           onCurrencyChange={setCurrency}
           onBack={() => setScreen({ name: 'portfel' })}
