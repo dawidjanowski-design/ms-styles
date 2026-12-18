@@ -210,21 +210,27 @@ export function AccountV10({
             <section className="corpSection">
               <div className="corpSection__head">
                 <h2 className="sectionTitle">Automatyczny transfer nadwyżki</h2>
+                {/* Sterowanie sekcji w naglowku (zasada nr 13), nie w karcie. */}
+                <div className="corpSection__actions">
+                  <span className="amBmToggle">
+                    <span className="amBmToggle__label">{transferOn ? 'Włączony' : 'Wyłączony'}</span>
+                    <Switch checked={transferOn} onChange={setTransferOn} label="Automatyczny transfer nadwyżki" />
+                  </span>
+                  <button type="button" className="btn">
+                    Zmień ustawienia transferu
+                  </button>
+                </div>
               </div>
               <div className="acctCard okiTr">
                 <div className="okiTr__top">
                   <span className="okiTr__text">
-                    <span className="okiTr__title">
-                      {transferOn ? 'Funkcja włączona' : 'Funkcja wyłączona'}
-                      <span className={`okiTr__badge ${transferOn ? 'is-on' : ''}`}>{transferOn ? 'działa' : 'nie działa'}</span>
-                    </span>
+                    <span className="okiTr__title">{transferOn ? 'Funkcja włączona' : 'Funkcja wyłączona'}</span>
                     <span className="okiTr__sub">
                       {transferOn
                         ? 'Nadwyżkę gotówki ponad ustalony próg przenosimy z OKI na rachunek Główny. Środki, których nie wykorzystasz na zapisy, wracają tam, skąd możesz nimi swobodnie dysponować.'
                         : 'Możemy automatycznie przenosić nadwyżkę gotówki ponad ustalony próg z OKI na rachunek Główny. Dziś musisz robić to ręcznie przez „Przelej”.'}
                     </span>
                   </span>
-                  <Switch checked={transferOn} onChange={setTransferOn} label="Automatyczny transfer nadwyżki" />
                 </div>
                 <dl className={`ikzeFacts okiTr__facts ${transferOn ? '' : 'is-off'}`}>
                   {a.transfer.facts.map((f) => (
@@ -237,9 +243,6 @@ export function AccountV10({
                 <div className="okiTr__foot">
                   <span className="okiTr__last">{transferOn ? `Ostatni transfer · ${a.transfer.last}` : `Ostatni transfer · ${a.transfer.last} (przed wyłączeniem)`}</span>
                   <span className="okiTr__actions">
-                    <button type="button" className="btn">
-                      Zmień ustawienia transferu
-                    </button>
                     <button type="button" className="btn btn--ghost">
                       Szczegóły transferu
                     </button>
