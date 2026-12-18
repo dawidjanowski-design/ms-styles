@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AppHeader } from '../../src/components/ui';
 import { PortfolioScreen } from '../../src/components/Portfolio';
 import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
+import { OperacjeV10 } from '../../src/components/OperacjeV10';
 import { CURRENCIES, type Currency } from '../../src/data/currencies';
 
 /**
@@ -35,4 +36,15 @@ export const ObligacjeKorporacyjne: StoryObj = {
       </>
     );
   },
+};
+
+/** Historia operacji (Figma 1156:335): filtr strony w nagłówku, podsumowanie okresu, tabela z filtrem lokalnym i eksportem CSV. */
+export const HistoriaOperacji: StoryObj = {
+  name: 'Historia operacji',
+  render: () => (
+    <>
+      <AppHeader active="Operacje" styleId="10" client="dj" />
+      <OperacjeV10 client="dj" onBack={() => {}} />
+    </>
+  ),
 };

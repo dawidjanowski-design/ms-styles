@@ -129,7 +129,11 @@ export function DateRangeV10({
 }) {
   const presets = wstecz ? PRESETS_WSTECZ : PRESETS;
   const [open, setOpen] = useState(false);
-  const [own, setOwn] = useState<Range>({ from: today, to: plusMies(today, 12), preset: '12 miesięcy' });
+  const [own, setOwn] = useState<Range>(() => {
+    const p = wstecz ? PRESETS_WSTECZ[3] : PRESETS[5];
+    const [from, to] = p.range(today, start);
+    return { from, to, preset: p.label };
+  });
   const range = value ?? own;
   const setRange = (r: Range) => (onChange ? onChange(r) : setOwn(r));
   const [draft, setDraft] = useState<Range>(range);
