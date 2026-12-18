@@ -123,6 +123,23 @@ export function AccountV10({
     [id]
   );
   const typy = useMemo(() => ['Wszystkie typy', ...Array.from(new Set((V10_ACCOUNT_DETAIL[id]?.transactions ?? []).map((t) => t.type)))], [id]);
+  /* Notka o wyplacie z IKE/IKZE — zamknieta zostaje zamknieta (per rachunek, do wyczyszczenia przegladarki). */
+  const [zamkniete, setZamkniete] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ms-notki-zamkniete') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const zamknijNotke = (k: string) => {
+    const next = [...zamkniete, k];
+    setZamkniete(next);
+    try {
+      localStorage.setItem('ms-notki-zamkniete', JSON.stringify(next));
+    } catch {
+      /* brak storage */
+    }
+  };
   const [okres, setOkres] = useState('Od początku');
   const [typ, setTyp] = useState('Wszystkie typy');
   /* OKI: przelacznik automatycznego transferu (P04 wlaczony / wylaczony) */
@@ -250,8 +267,8 @@ export function AccountV10({
             </section>
           )}
 
-          {emerytalny && (
-            <Note tone="warn" className="acctRetNote" title={`Wypłata przed${a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej.`}>
+          {emerytalny && !zamkniete.includes(`wyplata-${id}`) && (
+            <Note tone="warn" className="acctRetNote" onClose={() => zamknijNotke(`wyplata-${id}`)} title={`Wypłata przed${a.type === 'ike' ? ' 60.' : ' 65.'} rokiem życia oznacza utratę ulgi podatkowej.`}>
               Wypłata transferowa przenosi środki do innej instytucji prowadzącej {a.name} bez utraty ulgi. Pełną wypłatę złożysz u opiekuna.
             </Note>
           )}

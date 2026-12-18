@@ -4015,3 +4015,12 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* AM: przelacznik benchmarku w naglowku sekcji „Kurs strategii” */
 .amBmToggle { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; }
 .amBmToggle__label { font-size: 13px; color: var(--muted); }
+
+/* Notka do zamkniecia: ikona tonu po lewej, tresc, krzyzyk po prawej */
+.ofNote--box { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px; }
+.ofNote__icon { flex: none; display: inline-flex; margin-top: 2px; }
+.ofNote__body { flex: 1; margin: 0; }
+.ofNote__body > strong { display: block; margin-bottom: 2px; font-weight: 500; color: var(--ink); }
+.ofNote--warn .ofNote__body > strong { color: inherit; }
+.ofNote__close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px 0 -4px 8px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; opacity: .7; transition: opacity 160ms var(--ease), background 160ms var(--ease); }
+.ofNote__close:hover { opacity: 1; background: rgba(0,0,0,.05); }

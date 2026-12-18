@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
 import { Alert, Footnote, Note } from '../../src/components/Note';
@@ -67,6 +68,25 @@ export const NotkaZTytulem: S = {
       </Note>
     </Szer>
   ),
+};
+
+/** Notka do zamknięcia — stała informacja na ekranie (zasady wypłaty z IKE/IKZE): ikona tonu i krzyżyk. Zamknięcie zapamiętane per rachunek. */
+export const NotkaDoZamkniecia: S = {
+  name: 'Notka do zamknięcia',
+  render: () => {
+    const [on, setOn] = useState(true);
+    return (
+      <Szer w={720}>
+        {on ? (
+          <Note tone="warn" className="amNote" title="Wypłata przed 60. rokiem życia oznacza utratę ulgi podatkowej." onClose={() => setOn(false)}>
+            Wypłata transferowa przenosi środki do innej instytucji prowadzącej IKE bez utraty ulgi. Pełną wypłatę złożysz u opiekuna.
+          </Note>
+        ) : (
+          <button type="button" className="btn" onClick={() => setOn(true)}>Pokaż ponownie</button>
+        )}
+      </Szer>
+    );
+  },
 };
 
 export const OstrzezenieOZdarzeniu: S = {
