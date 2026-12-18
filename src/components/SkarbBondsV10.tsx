@@ -39,6 +39,8 @@ const sredniaW = (pole: 'coupon' | 'rate') => {
 function Summary() {
   const s = SKARB_SUMMARY;
   const nominal = SKARB_SERIES.reduce((a, x) => a + x.nominal, 0);
+  /* Implikowane miesieczne odsetki: roczne kupony od nominalu przy biezacym oprocentowaniu / 12. */
+  const odsetkiMies = SKARB_SERIE.reduce((a, x) => a + (x.nominal * x.coupon) / 100, 0) / 12;
   const [calosc, dec] = zl(s.value).split(',');
   const stats = [
     { label: 'Wartość nominalna', value: pln(nominal), sub: 'suma nominałów serii' },
@@ -64,6 +66,24 @@ function Summary() {
             <span className="resultStat__sub">{m.sub}</span>
           </div>
         ))}
+      </div>
+      {/* Pozostale parametry z listy DMMS — w jednym wierszu, nie jako kolejne boksy. */}
+      <div className="corpCounters">
+        <span className="corpCounter">
+          Wynik 12M
+          <strong>
+            <TrendValue value={SKARB_RESULT.value} on />
+          </strong>
+        </span>
+        <span className="corpCounter">
+          Stopa zwrotu 12M (IRR)
+          <strong>
+            <TrendValue value={SKARB_RESULT.irr} on />
+          </strong>
+        </span>
+        <span className="corpCounter">
+          Śr. miesięczne odsetki<strong>{pln(odsetkiMies)}</strong>
+        </span>
       </div>
       <div className="divider" />
       <div className="corpCounters">
