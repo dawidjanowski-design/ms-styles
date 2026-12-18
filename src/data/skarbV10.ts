@@ -49,7 +49,7 @@ export const SKARB_RESULT = {
   irr: '+4,72%',
   value: '+22 940,50 PLN',
   parts: [
-    { label: 'Odsetki', value: '+16 760,50 PLN' },
+    { label: 'Odsetki (brutto)', value: '+16 760,50 PLN' },
     { label: 'Zmiana wyceny', value: '+6 380,00 PLN' },
     { label: 'Prowizje', value: '−200,00 PLN', negative: true },
   ],

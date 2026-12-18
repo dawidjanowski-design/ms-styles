@@ -51,7 +51,7 @@ function Summary() {
     { label: 'Wartość nominalna', value: pln(nominal), sub: 'suma nominałów serii' },
     { label: 'Śr. oprocentowanie (ważone)', value: sredniaW('coupon'), sub: 'kupony, ważone wartością' },
     { label: 'Śr. rentowność (ważona)', value: sredniaW('rate'), sub: 'do wykupu, w skali roku' },
-    { label: 'Wypłacone odsetki 12M', value: pln(s.odsetki12m), sub: 'ostatnie 12 miesięcy' },
+    { label: 'Wypłacone odsetki 12M', value: pln(s.odsetki12m), sub: 'ostatnie 12 miesięcy, brutto' },
   ];
   return (
     <section className="resultCard">
@@ -234,7 +234,7 @@ function Analysis() {
         <article className="corpWidget">
           <h3 className="corpWidget__title">Wypłacone odsetki</h3>
           <div className="corpWidget__value">{pln(SKARB_SUMMARY.odsetki12m)}</div>
-          <span className="corpWidget__sub">kupony z {SKARB_SERIES.length} serii</span>
+          <span className="corpWidget__sub">kupony z {SKARB_SERIES.length} serii, przed podatkiem</span>
           <InterestBars />
         </article>
         <article className="corpWidget corpWidget--plain">
