@@ -180,7 +180,7 @@ function InterestBars() {
             onBlur={() => setHot(null)}
             aria-label={`${b.label}: ${b.value ? pln(b.value) : 'brak wypłat'}`}
           >
-            <span className="corpSpark__bar" style={{ height: b.value ? `${Math.max(8, (b.value / max) * 100)}%` : '2px' }} />
+            <span className={`corpSpark__bar ${b.value ? "" : "is-zero"}`} style={{ height: b.value ? `${Math.max(8, (b.value / max) * 100)}%` : "2px" }} />
           </button>
         ))}
       </div>

@@ -4001,3 +4001,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .skarbScreen .corpFlows,
 .skarbScreen .corpLegend,
 .skarbScreen .corpSpark { --c-corp: var(--c-skarb); --c-corp-soft: #d3d8f4; }
+/* Slupki wyplaconych odsetek: wyrazny odcien klasy (45%), pelny kolor przy najechaniu. */
+.skarbScreen .corpSpark__bar { background: color-mix(in srgb, var(--c-skarb) 45%, #ffffff); }
+.skarbScreen .corpSpark__slot:hover .corpSpark__bar,
+.skarbScreen .corpSpark__slot.is-hot .corpSpark__bar { background: var(--c-skarb); }
+.skarbScreen .corpSpark__bar.is-zero { background: var(--shell-line); }
