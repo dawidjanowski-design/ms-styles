@@ -7,7 +7,7 @@ import { LoadMore } from './LoadMore';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { Download } from '../icons/Feather';
-import { filtruj, operacje, podsumowanieOkresu, OP_KATEGORIE, OP_OD, OP_RACHUNKI, type Operacja } from '../data/operacjeV10';
+import { filtruj, operacje, podsumowanieOkresu, OP_KATEGORIE, OP_OD, OP_RACHUNKI, type OpKategoria, type Operacja } from '../data/operacjeV10';
 import type { ClientId } from '../data/clientsV10';
 
 /* Nr 13: Historia operacji (Figma 1156:335, F01).
@@ -71,16 +71,34 @@ function Podsumowanie({ rows, zakres }: { rows: Operacja[]; zakres: DateRangeVal
   );
 }
 
-function Tabela({ rows }: { rows: Operacja[] }) {
+/* Filtr lokalny tabeli (Figma F03) — zaweza tylko liste; licznik strony
+   i podsumowanie okresu zostaja przy filtrze strony. */
+const GRUPY: { label: string; kat?: OpKategoria[] }[] = [
+  { label: 'Wszystkie operacje' },
+  { label: 'Kupno i sprzedaż', kat: ['kupno', 'sprzedaz'] },
+  { label: 'Wpłaty, wypłaty i transfery', kat: ['wplata', 'wyplata', 'transfer'] },
+  { label: 'Odsetki i wykupy', kat: ['odsetki', 'wykup'] },
+];
+
+function Tabela({ rows: zStrony }: { rows: Operacja[] }) {
   const [wiecej, setWiecej] = useState(false);
+  const [grupa, setGrupa] = useState(GRUPY[0].label);
+  const g = GRUPY.find((x) => x.label === grupa);
+  const rows = g?.kat ? zStrony.filter((o) => g.kat!.includes(o.kategoria)) : zStrony;
   const widoczne = wiecej ? rows : rows.slice(0, NA_START);
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Operacje</h2>
+          {rows.length !== zStrony.length && (
+            <p className="corpSection__sub">
+              {rows.length} z {zStrony.length} {operacjiLabel(zStrony.length)}
+            </p>
+          )}
         </div>
         <div className="corpSection__actions">
+          <DropdownV10 label="Zakres tabeli" options={GRUPY.map((x) => x.label)} value={grupa} onChange={(v) => { setGrupa(v); setWiecej(false); }} />
           <button type="button" className="btn">
             <Download size={14} />
             Eksport XLS
