@@ -3636,9 +3636,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .acctLimit__sub { font-size: 13px; color: var(--muted); }
 .acctLimit__bar { display: block; height: 6px; border-radius: 999px; background: var(--shell-bg); overflow: hidden; }
 .acctLimit__bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
-.acctOpened { display: flex; flex-direction: column; gap: 6px; padding: 22px; }
+.acctOpened { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
 .acctOpened__title { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); }
-.acctOpened__text { margin: 0; font-size: 14px; line-height: 21px; color: var(--muted); }
+.acctOpened__text { margin: 0; font-size: 13px; line-height: 20px; color: var(--muted); }
 .acctOpened__actions { display: flex; gap: 8px; margin-top: 12px; }
 .ikzeIntro { display: flex; flex-direction: column; gap: 12px; padding: 26px; }
 .ikzeIntro__title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }

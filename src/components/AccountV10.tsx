@@ -282,18 +282,16 @@ export function AccountV10({
 
           {a.opened && (
             <section className="corpSection">
-              <div className="acctCard acctOpened">
-                <h2 className="acctOpened__title">{a.opened.title}</h2>
-                <p className="acctOpened__text">{a.opened.text}</p>
-                <div className="acctOpened__actions">
-                  {/* grafitowy „Wpłać” jest juz przy gotowce — tu zwykly przycisk */}
-                  <button type="button" className="btn" onClick={() => onCash?.('wplata')}>
-                    Wpłać
-                  </button>
+              <div className="corpSection__head">
+                <h2 className="sectionTitle">{a.opened.title}</h2>
+                <div className="corpSection__actions">
                   <button type="button" className="btn" onClick={onOferta}>
                     Zobacz ofertę
                   </button>
                 </div>
+              </div>
+              <div className="acctCard acctOpened">
+                <p className="acctOpened__text">{a.opened.text}</p>
               </div>
             </section>
           )}

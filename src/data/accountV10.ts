@@ -246,7 +246,7 @@ export const V10_ACCOUNT_DETAIL: Record<string, V10AccountDetail> = {
     },
     opened: {
       title: 'Rachunek otwarty 17.11.2026',
-      text: 'Pierwsze zlecenia rozliczyliśmy 19.11.2026 — obligacje VEHIS i PragmaGO są już w aktywach. Do limitu na ten rok zostało Ci 2 200,00 PLN.',
+      text: 'Pierwsze zlecenia są rozliczone — obligacje VEHIS i PragmaGO są już w aktywach na rachunku.',
     },
     cash: [
       {
