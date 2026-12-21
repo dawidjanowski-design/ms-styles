@@ -4034,3 +4034,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* Tabela struktury: komorka z druga, szara linia (np. wycena + data wyceny, wykup + czestotliwosc) */
 .seriesRow__cell--stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .seriesRow__cellSub { font-size: 13px; color: var(--muted); }
+
+/* ---- Fundusze Inwestycyjne Otwarte (nr 13) ---- */
+.fioScreen .corpSpark { --c-corp: var(--c-fio); }
