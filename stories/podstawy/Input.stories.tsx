@@ -108,3 +108,16 @@ export const Zakres: S = {
     );
   },
 };
+
+/** Liczba sztuk (`integer`): bez groszy, jednostka w polu po prawej — np. certyfikaty FIZ w żądaniu wykupu. */
+export const LiczbaSztuk: S = {
+  name: 'Liczba sztuk',
+  render: () => {
+    const [v, setV] = useState('');
+    return (
+      <Szer>
+        <AmountInput size="lg" integer currency="szt." placeholder="0" value={v} onChange={setV} hint="Masz 120 szt." chips={[{ label: 'Wszystkie — 120 szt.', value: 120 }]} />
+      </Szer>
+    );
+  },
+};

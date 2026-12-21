@@ -18,6 +18,7 @@ export function AmountInput({
   readOnly,
   chips,
   ariaLabel,
+  integer,
 }: {
   label?: ReactNode;
   value: string;
@@ -30,8 +31,11 @@ export function AmountInput({
   readOnly?: boolean;
   chips?: { label: string; value: number }[];
   ariaLabel?: string;
+  /** liczba sztuk (np. certyfikaty): bez groszy, grupowanie tysiecy */
+  integer?: boolean;
 }) {
   const v = parseZl(value);
+  const fmt = (n: number) => (integer ? zl(Math.floor(n)).split(',')[0] : zl(n));
   const blad = Boolean(error);
   return (
     <>
@@ -39,14 +43,14 @@ export function AmountInput({
         {label && <span className="cfField__label">{label}</span>}
         <span className={`cfInput ${size === 'lg' ? 'amInput' : ''} ${readOnly ? 'is-static' : ''} ${blad ? 'is-error' : ''}`}>
           <input
-            inputMode="decimal"
+            inputMode={integer ? 'numeric' : 'decimal'}
             placeholder={placeholder}
             value={value}
             readOnly={readOnly}
             aria-label={ariaLabel}
             aria-invalid={blad}
-            onChange={(e) => onChange?.(e.target.value.replace(/[^\d\s,.]/g, ''))}
-            onBlur={() => !readOnly && v > 0 && onChange?.(zl(v))}
+            onChange={(e) => onChange?.(e.target.value.replace(integer ? /[^\d\s]/g : /[^\d\s,.]/g, ''))}
+            onBlur={() => !readOnly && v > 0 && onChange?.(fmt(v))}
           />
           <span className="cfInput__cur">{currency}</span>
         </span>
@@ -61,7 +65,7 @@ export function AmountInput({
       {chips && chips.length > 0 && (
         <div className="cfChips">
           {chips.map((c) => (
-            <button key={c.label} type="button" className="cfChip" onClick={() => onChange?.(zl(c.value))}>
+            <button key={c.label} type="button" className="cfChip" onClick={() => onChange?.(fmt(c.value))}>
               {c.label}
             </button>
           ))}
