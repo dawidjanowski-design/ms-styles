@@ -64,7 +64,7 @@ const orderOf = (s: StyleId): '1' | '2' | '3' | '4' | '5' =>
 type HoverProps = { hot: string | null; setHot: (id: string | null) => void };
 
 /** Klasy aktywów, które mają już własny ekran szczegółów. */
-export const DETAIL_ASSETS = new Set(['corp', 'skarb']);
+export const DETAIL_ASSETS = new Set(['corp', 'skarb', 'fiz']);
 
 const dimClass = (id: string, hot: string | null) =>
   hot === null ? '' : hot === id ? 'is-hot' : 'is-dim';

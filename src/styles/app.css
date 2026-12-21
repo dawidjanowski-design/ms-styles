@@ -4023,3 +4023,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .ofNote--warn .ofNote__body > strong { color: inherit; }
 .ofNote__close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px 0 -4px 8px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; opacity: .7; transition: opacity 160ms var(--ease), background 160ms var(--ease); }
 .ofNote__close:hover { opacity: 1; background: rgba(0,0,0,.05); }
+
+/* ---- Fundusze Inwestycyjne Zamkniete (nr 13) ---- */
+.fizScreen .corpSpark { --c-corp: var(--c-fiz); }
+.fizScreen .corpSpark__bar.is-zero { background: var(--shell-line); }
+.fizCell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.fizCell__sub { font-size: 13px; color: var(--muted); }
+.opsRow.fizWin { grid-template-columns: minmax(0, 2.2fr) 1fr 1fr 1fr 1fr; }

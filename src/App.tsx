@@ -12,6 +12,7 @@ import { AssetDetailScreen } from './components/AssetDetail';
 import { CorpBondsV10 } from './components/CorpBondsV10';
 import { OperacjeV10 } from './components/OperacjeV10';
 import { OpsNav } from './components/opsNav';
+import { FizV10 } from './components/FizV10';
 import { SkarbBondsV10 } from './components/SkarbBondsV10';
 import { IssuerV10 } from './components/IssuerV10';
 import { SeriesV10 } from './components/SeriesV10';
@@ -204,7 +205,11 @@ export default function App() {
           onOpenClass={(id) => setScreen({ name: 'asset', id })}
         />
       )}
-      {screen.name === 'asset' && styleId === '10' && screen.id !== 'skarb' && (
+      {/* Nr 13: Fundusze Inwestycyjne Zamkniete (wireframe B07). */}
+      {screen.name === 'asset' && styleId === '10' && screen.id === 'fiz' && (
+        <FizV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={(id) => setScreen({ name: 'asset', id })} />
+      )}
+      {screen.name === 'asset' && styleId === '10' && screen.id !== 'skarb' && screen.id !== 'fiz' && (
         <CorpBondsV10
           onOpenClass={(id) => setScreen({ name: 'asset', id })}
           currency={currency}
