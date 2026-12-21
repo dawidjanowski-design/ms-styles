@@ -28,10 +28,12 @@ export type FizFund = {
   windowRequest: string;
   windowPayout: string;
   frequency: 'co kwartał' | 'co pół roku' | 'raz w roku';
+  /** dochody wyplacone przez fundusz w ostatnich 12 miesiacach, PLN */
+  income12m?: number;
 };
 
 export const FIZ_FUNDS: FizFund[] = [
-  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'seria B', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał' },
+  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'seria B', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał', income12m: 8480.3 },
   { id: 'fok2', name: 'Fundusz Obligacji Korporacyjnych II FIZ', series: 'seria A', account: 'Główny', count: 100, price: 1000, priceDate: '30.09.2026', cost: 100000, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał' },
   { id: 'fods', name: 'Fundusz Obligacji Dużych Spółek FIZ', series: 'seria A', account: 'Główny', count: 50, price: 1000, priceDate: '30.09.2026', cost: 50000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'co pół roku' },
   { id: 'fos', name: 'Fundusz Obligacji Strategicznych FIZ', series: 'seria C', account: 'Główny', count: 80, price: 1250, priceDate: '30.09.2026', cost: 100000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'raz w roku' },

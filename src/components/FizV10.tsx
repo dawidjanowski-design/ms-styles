@@ -2,8 +2,8 @@
    korporacyjnych (wireframe B07 w Figmie). Zamiast serii: fundusze i certyfikaty,
    zamiast zapadalnosci: okna wykupu, zamiast odsetek: dochody wyplacane przez fundusze. */
 
-import { createContext, useContext, useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Download } from '../icons/Feather';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -14,6 +14,7 @@ import { ClassSwitch, Tooltip } from './CorpBondsV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
+import { FizFullTableV10 } from './FizFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
@@ -86,19 +87,25 @@ function Summary() {
   );
 }
 
-function Structure() {
+function Structure({ scope }: { scope: ReactNode }) {
   const [miara, setMiara] = useState('Wartość');
+  const [full, setFull] = useState(false);
   const wynik = miara === 'Wynik';
   const wiersze = [...FIZ_FUNDS].sort((a, b) => fizValue(b) - fizValue(a));
   const suma = wynik ? wartosc - koszt : wartosc;
   return (
     <section className="corpSection">
+      <FizFullTableV10 open={full} onClose={() => setFull(false)} scope={scope} title={TITLE} />
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Struktura portfela</h2>
         </div>
         <div className="corpSection__actions">
           <Pills items={['Wartość', 'Wynik']} value={miara} onChange={setMiara} />
+          <button type="button" className="btn" onClick={() => setFull(true)}>
+            <Maximize2 size={14} />
+            Pełna tabela
+          </button>
         </div>
       </div>
       <div className="corpCard corpShell strV13">
@@ -591,7 +598,7 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             </div>
           </div>
           <Summary />
-          <Structure />
+          <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Analysis />
           <Windows />
           <Closed />
