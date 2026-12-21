@@ -119,13 +119,13 @@ function Structure() {
                     {f.series} · {f.count} szt. · {f.account}
                   </span>
                 </span>
-                <span className="seriesRow__cell fizCell">
+                <span className="seriesRow__cell seriesRow__cell--stack">
                   {pln(f.price)}
-                  <span className="fizCell__sub">{f.priceDate}</span>
+                  <span className="seriesRow__cellSub">{f.priceDate}</span>
                 </span>
-                <span className="seriesRow__cell fizCell">
+                <span className="seriesRow__cell seriesRow__cell--stack">
                   {f.window}
-                  <span className="fizCell__sub">{f.frequency}</span>
+                  <span className="seriesRow__cellSub">{f.frequency}</span>
                 </span>
                 <span className="seriesRow__value">{wynik ? plnZnak(fizValue(f) - f.cost) : pln(fizValue(f))}</span>
                 <span className="seriesRow__chev" aria-hidden="true" />
