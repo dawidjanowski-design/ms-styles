@@ -263,11 +263,6 @@ function Windows() {
             Najbliższe 12 miesięcy
             <ChevronDown size={14} className="icon--muted" />
           </button>
-          {otwarte.length > 0 && (
-            <button type="button" className="btn btn--primary" onClick={() => otworz()}>
-              Złóż żądanie wykupu
-            </button>
-          )}
         </div>
       </div>
       <div className="corpCard corpShell">
@@ -568,7 +563,7 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const [zlozone, setZlozone] = useState<Record<string, number>>({});
   const [okno, setOkno] = useState<{ start?: string } | null>(null);
-  const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fiz" title={TITLE} onOpenClass={onOpenClass} />, [konta.length]);
+  const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fiz" title={TITLE} onOpenClass={onOpenClass} />, [konta.length, Object.keys(zlozone).length]);
   return (
     <ZadaniaCtx.Provider value={{ zlozone, otworz: (id) => setOkno({ start: id }) }}>
     <div className="screenOuter fizScreen">
@@ -589,6 +584,12 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
+                {/* Akcja klasy obok zakresu rachunkow — tylko gdy jest otwarte okno wykupu. */}
+                {FIZ_FUNDS.some((f) => otwarteOkno(f) && !zlozone[f.id]) && (
+                  <button type="button" className="btn btn--primary" onClick={() => setOkno({})}>
+                    Złóż żądanie wykupu
+                  </button>
+                )}
               </div>
             </div>
           </div>
