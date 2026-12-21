@@ -8,6 +8,9 @@ import { Donut } from '../../src/components/AmListaV10';
 import { V10_ALLOCATION } from '../../src/data/portfolio';
 import { CORP_WIDGETS } from '../../src/data/corpV10';
 import { VIEWS } from '../../src/data/currencies';
+import { FundAnalysisV10 } from '../../src/components/FundAnalysisV10';
+import { FIO_ANALIZA } from '../../src/components/FioV10';
+import { FIZ_ANALIZA } from '../../src/components/FizV10';
 
 /**
  * Wykresy z ekranów Portfela, Obligacji i Asset Management. Każdy reaguje na hover
@@ -93,5 +96,25 @@ export const Sklad: S = {
         ]}
       />
     </Karta>
+  ),
+};
+
+/** Analiza funduszy (FIO, FIZ): szeroki wykres zmiany wyceny miesiąc po miesiącu, pod nim jedna karta — stopa zwrotu i wynik z rozbiciem. Okres (12M / 24M / Od początku) i zakres pozycji podmieniają cały komplet: słupki, sumę, stopę zwrotu i wynik. Słupki rosną od osi przy wejściu w widok i po zmianie okresu. Kolory: petrol (FIO), ochra (FIZ) z jaśniejszą drugą serią. */
+export const AnalizaFIO: S = {
+  name: 'Analiza funduszy — FIO',
+  render: () => (
+    <div className="fioScreen" style={{ maxWidth: 1280 }}>
+      <FundAnalysisV10 okresy={FIO_ANALIZA} title="Zmiana wyceny" sub="posiadane jednostki, miesiąc po miesiącu" />
+    </div>
+  ),
+};
+
+/** Ten sam komponent z dwiema seriami: zmiana wyceny certyfikatów (raz na kwartał) i jaśniejsze dochody ułożone na niej; legenda w prawym górnym rogu. */
+export const AnalizaFIZ: S = {
+  name: 'Analiza funduszy — FIZ (dwie serie)',
+  render: () => (
+    <div className="fizScreen" style={{ maxWidth: 1280 }}>
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+    </div>
   ),
 };

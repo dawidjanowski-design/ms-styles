@@ -67,7 +67,7 @@ function okresFiz(range: string, n: number, irr: string, posiadane = false): Fun
     ],
   };
 }
-const OKRESY: Record<FundZakres, Record<string, FundPeriod>> = {
+export const FIZ_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
   'Wszystkie pozycje': {
     '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_RESULT.irr),
     '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR['24M']),
@@ -263,7 +263,7 @@ function Windows() {
 }
 
 /* Zadanie wykupu: fundusz z otwartym oknem i liczba certyfikatow → potwierdzenie → przyjete. */
-function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () => void; onDone: (id: string, n: number) => void }) {
+export function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () => void; onDone: (id: string, n: number) => void }) {
   const { zlozone } = useContext(ZadaniaCtx);
   const lista = FIZ_FUNDS.filter((x) => otwarteOkno(x) && !zlozone[x.id]);
   const [krok, setKrok] = useState<1 | 2 | 3>(1);
@@ -541,7 +541,7 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           </div>
           <Summary />
           <FundAnalysisV10
-            okresy={OKRESY}
+            okresy={FIZ_ANALIZA}
             title="Zmiana wyceny i dochody"
             sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
           />

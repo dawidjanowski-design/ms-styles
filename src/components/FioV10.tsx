@@ -55,7 +55,7 @@ function okresFio(range: string, mies: { label: string; value: number }[], irr: 
 }
 const M24 = [{ label: 'XII 2024', value: 0 }, ...FIO_GAIN_2025, ...FIO_GAIN_12M];
 const MSTART = [...FIO_GAIN_2025, ...FIO_GAIN_12M];
-const OKRESY: Record<FundZakres, Record<string, FundPeriod>> = {
+export const FIO_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
   'Wszystkie pozycje': {
     '12M': okresFio('XII 2025 – XI 2026', FIO_GAIN_12M, FIO_RESULT.irr),
     '24M': okresFio('XII 2024 – XI 2026', M24, FIO_IRR_SINCE_START),
@@ -363,7 +363,7 @@ function Ops() {
 type Pozycja = { key: string; fund: FioFund; account: string; units: number; value: number };
 const POZYCJE: Pozycja[] = FIO_FUNDS.flatMap((f) => f.accounts.map((a) => ({ key: `${f.id}-${a.name}`, fund: f, account: a.name, units: a.units, value: a.value })));
 
-function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDone: (o: FioOrder) => void }) {
+export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDone: (o: FioOrder) => void }) {
   const [krok, setKrok] = useState<1 | 2 | 3>(1);
   const [key, setKey] = useState(POZYCJE[0].key);
   const [kwota, setKwota] = useState('');
@@ -523,7 +523,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           </div>
           <Summary />
           <FundAnalysisV10
-            okresy={OKRESY}
+            okresy={FIO_ANALIZA}
             title="Zmiana wyceny"
             sub="posiadane jednostki, miesiąc po miesiącu"
           />

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { useRef, useState, type ReactElement } from 'react';
 import { Modal } from '../../src/components/Modal';
 import { ArrowDown, Check } from '../../src/icons/Feather';
+import { ZadanieOkno } from '../../src/components/FizV10';
+import { OdkupienieOkno } from '../../src/components/FioV10';
 
 /**
  * Okno na środku ekranu (modal). Tło przyciemnia się, karta wjeżdża od dołu (0,2 s, ease.out).
@@ -139,4 +141,16 @@ export const Potwierdzenie: S = {
       )}
     </Otwieracz>
   ),
+};
+
+/** FIZ — żądanie wykupu (sm, 3 kroki): fundusz z otwartym oknem → liczba certyfikatów (tylko liczby całkowite, chip „Wszystkie”) → potwierdzenie → przyjęte. Otwierany z „Złóż żądanie wykupu” w nagłówku ekranu albo ze statusu okna. */
+export const ZadanieWykupuFIZ: S = {
+  name: 'FIZ — żądanie wykupu',
+  render: () => <Otwieracz label="Złóż żądanie wykupu">{(close) => <ZadanieOkno onClose={close} onDone={() => {}} />}</Otwieracz>,
+};
+
+/** FIO — zlecenie odkupienia (sm, 3 kroki): pozycja fundusz × rachunek → kwota PLN (chip „Wszystkie jednostki”, szacunek jednostek w stopce) → potwierdzenie → przyjęte. Realizacja po najbliższym dniu wyceny. */
+export const OdkupienieFIO: S = {
+  name: 'FIO — zlecenie odkupienia',
+  render: () => <Otwieracz label="Zleć odkupienie">{(close) => <OdkupienieOkno onClose={close} onDone={() => {}} />}</Otwieracz>,
 };
