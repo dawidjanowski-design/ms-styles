@@ -4088,3 +4088,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 [data-v12] .fundChart__slot:hover .fundChart__bar.is-soft,
 [data-v12] .fundChart__slot.is-hot .fundChart__bar.is-soft { background: color-mix(in srgb, var(--fund-bar-soft) 75%, var(--fund-bar-hot)); }
 [data-v12] .fundChart .corpSpark__bar.is-zero { background: var(--shell-line); }
+
+/* Analiza funduszy na waskim ekranie: stopa zwrotu nad wynikiem zamiast obok,
+   legenda pod tytulem, ciasniejsze slupki. */
+@media (max-width: 600px) {
+  .fundResult { grid-template-columns: 1fr; }
+  .fundResult__col:first-child { padding-right: 0; padding-bottom: 20px; }
+  .fundResult__col--parts { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--divider); }
+  .fundAnalysis__head { flex-direction: column; gap: 12px; }
+  .fundChart__bars, .fundChart__axis { gap: 4px; }
+  .fundResult .corpPart__value { white-space: nowrap; }
+}
