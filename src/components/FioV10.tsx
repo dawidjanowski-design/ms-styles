@@ -15,7 +15,7 @@ import { ClassSwitch, Tooltip } from './CorpBondsV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_KONTA, FIO_OPS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_KONTA, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund } from '../data/fioV10';
 
 const TITLE = 'Fundusze Inwestycyjne Otwarte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -64,6 +64,9 @@ function Summary() {
         </span>
         <span className="corpCounter">
           Rachunki<strong>{rachunki.size}</strong>
+        </span>
+        <span className="corpCounter">
+          Zlecenia w realizacji<strong>{FIO_ORDERS.length}</strong>
         </span>
       </div>
     </section>
@@ -119,6 +122,53 @@ function Structure() {
             <span className="corpNote strV13__sum strV13__sum--value">
               Suma <strong>{wyn ? plnZnak(wynik12m) : pln(wartosc)}</strong>
             </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* Zlecenia nabycia i odkupienia zlozone, a jeszcze nie wycenione — jednostki fundusz
+   przydziela po najblizszym dniu wyceny. Sekcja tylko, gdy cos czeka. */
+function Orders() {
+  if (FIO_ORDERS.length === 0) return null;
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Zlecenia w realizacji</h2>
+        </div>
+      </div>
+      <div className="corpCard corpShell">
+        <div className="corpShell__inner">
+          <div className="opsTable">
+            <div className="opsRow opsRow--head">
+              <span>Data</span>
+              <span>Typ zlecenia</span>
+              <span>Fundusz</span>
+              <span className="is-num">Kwota</span>
+              <span className="is-num">Status</span>
+            </div>
+            {FIO_ORDERS.map((o) => (
+              <div className="opsRow" key={o.id}>
+                <span>{o.date}</span>
+                <OpType type={o.type} negative={o.amount.startsWith('−')} />
+                <span className="opsRow__name">
+                  {o.fund}
+                  <span className="opsRow__sub">{o.account}</span>
+                </span>
+                <span className="is-num">{o.amount}</span>
+                <span className="is-num opsRow__status">
+                  <OpStatus status={o.status} />
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="corpShell__foot">
+          <div className="corpSection__foot corpShell__row">
+            <span className="corpNote">Jednostki przydzielimy po najbliższym dniu wyceny</span>
           </div>
         </div>
       </div>
@@ -360,6 +410,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           </div>
           <Summary />
           <Structure />
+          <Orders />
           <Analysis />
           <Closed />
           <Ops />
