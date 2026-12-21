@@ -62,6 +62,10 @@ export const FIZ_INCOME_12M: { label: string; value: number }[] = [
   { label: 'XI 2026', value: 0 },
 ];
 
+/* Zmiana wyceny certyfikatow (12M) — wycena raz na kwartal, wiec zmiana pojawia sie
+   w miesiacach wyceny. ZALOZENIE SZKICU: rozklad 18 000 PLN FOK FIZ na trzy kwartaly. */
+export const FIZ_GAIN_12M: number[] = [0, 0, 0, 5400, 0, 0, 6100, 0, 0, 6500, 0, 0];
+
 export const FIZ_RESULT = {
   value: '+28 640,00 PLN',
   irr: '+7,02%',

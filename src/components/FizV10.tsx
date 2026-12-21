@@ -5,12 +5,12 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { Amount, Pills } from './ui';
-import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
-import { ClassSwitch, Tooltip } from './CorpBondsV10';
+import { ClassSwitch } from './CorpBondsV10';
+import { FundAnalysisV10 } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
@@ -18,7 +18,7 @@ import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
-import { FIZ_CLOSED, FIZ_FUNDS, FIZ_INCOME_12M, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
+import { FIZ_CLOSED, FIZ_FUNDS, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
 
 const TITLE = 'Fundusze Inwestycyjne Zamknięte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -150,99 +150,6 @@ function Structure({ scope }: { scope: ReactNode }) {
             </span>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function IncomeBars() {
-  const [hot, setHot] = useState<number | null>(null);
-  const bars = FIZ_INCOME_12M;
-  const max = Math.max(...bars.map((b) => b.value));
-  return (
-    <div className="corpSpark" onMouseLeave={() => setHot(null)}>
-      {hot !== null && (
-        <Tooltip at={((hot + 0.5) / bars.length) * 100}>
-          <span className="chartTip__title">{bars[hot].label}</span>
-          <span className="chartTip__row">
-            Wypłacone dochody<strong>{bars[hot].value ? pln(bars[hot].value) : 'brak'}</strong>
-          </span>
-        </Tooltip>
-      )}
-      <div className="corpSpark__bars">
-        {bars.map((b, i) => (
-          <button
-            type="button"
-            key={b.label}
-            className={`corpSpark__slot ${hot === i ? 'is-hot' : ''}`}
-            onMouseEnter={() => setHot(i)}
-            onFocus={() => setHot(i)}
-            onBlur={() => setHot(null)}
-            aria-label={`${b.label}: ${b.value ? pln(b.value) : 'brak wypłat'}`}
-          >
-            <span className={`corpSpark__bar ${b.value ? '' : 'is-zero'}`} style={{ height: b.value ? `${Math.max(8, (b.value / max) * 100)}%` : '2px' }} />
-          </button>
-        ))}
-      </div>
-      <div className="corpSpark__axis">
-        <span>{bars[0].label}</span>
-        <span>{bars[bars.length - 1].label}</span>
-      </div>
-    </div>
-  );
-}
-
-const OKRESY: Record<string, string> = {
-  '12M': 'XII 2025 – XI 2026',
-  '24M': 'XII 2024 – XI 2026',
-  'Od początku': 'III 2024 – XI 2026',
-};
-
-function Analysis() {
-  const [zakres, setZakres] = useState('Wszystkie pozycje');
-  const [okres, setOkres] = useState('12M');
-  return (
-    <section className="corpSection">
-      <div className="corpSection__head">
-        <div className="result__titleRow">
-          <h2 className="sectionTitle">Analiza portfela</h2>
-          <span className="result__period">{OKRESY[okres]}</span>
-        </div>
-        <div className="corpSection__actions">
-          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
-          <Pills items={Object.keys(OKRESY)} value={okres} onChange={setOkres} />
-        </div>
-      </div>
-      <div className="corpWidgets">
-        <article className="corpWidget">
-          <h3 className="corpWidget__title">Wypłacone dochody</h3>
-          <div className="corpWidget__value">{pln(dochody12m)}</div>
-          <span className="corpWidget__sub">wypłaty z funduszy na rachunek, przed podatkiem</span>
-          <IncomeBars />
-        </article>
-        <article className="corpWidget corpWidget--plain">
-          <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={FIZ_RESULT.irr} on />
-          </div>
-          <span className="corpWidget__sub">w skali roku</span>
-        </article>
-        <article className="corpWidget">
-          <h3 className="corpWidget__title">Wynik portfela</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={FIZ_RESULT.value} on />
-          </div>
-          <span className="corpWidget__sub">wycena, dochody i wykupy</span>
-          <div className="divider" />
-          <div className="corpWidget__parts">
-            {FIZ_RESULT.parts.map((p) => (
-              <div className="corpPart" key={p.label}>
-                <span className="corpPart__label">{p.label}</span>
-                <span className="corpPart__value">{p.value}</span>
-              </div>
-            ))}
-          </div>
-        </article>
       </div>
     </section>
   );
@@ -592,8 +499,22 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             </div>
           </div>
           <Summary />
+          <FundAnalysisV10
+            okresy={{ '12M': 'XII 2025 – XI 2026', '24M': 'XII 2024 – XI 2026', 'Od początku': 'III 2024 – XI 2026' }}
+            months={FIZ_INCOME_12M.map((m) => m.label)}
+            title="Zmiana wyceny i dochody"
+            value={plnZnak(FIZ_GAIN_12M.reduce((a, v) => a + v, 0) + dochody12m)}
+            sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
+            series={[
+              { name: 'Zmiana wyceny', values: FIZ_GAIN_12M },
+              { name: 'Dochody', values: FIZ_INCOME_12M.map((m) => m.value), soft: true },
+            ]}
+            irr={FIZ_RESULT.irr}
+            result={FIZ_RESULT.value}
+            resultSub="wycena, dochody i wykupy"
+            parts={FIZ_RESULT.parts}
+          />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
-          <Analysis />
           <Windows />
           <Closed />
           <Ops />
