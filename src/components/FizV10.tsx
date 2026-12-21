@@ -10,7 +10,7 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { ClassSwitch } from './CorpBondsV10';
-import { FundAnalysisV10 } from './FundAnalysisV10';
+import { FundAnalysisV10, type FundPeriod } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
@@ -18,7 +18,7 @@ import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
-import { FIZ_CLOSED, FIZ_FUNDS, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
+import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
 
 const TITLE = 'Fundusze Inwestycyjne Zamknięte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -30,7 +30,6 @@ const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && 
 const wartosc = FIZ_FUNDS.reduce((a, f) => a + fizValue(f), 0);
 const koszt = FIZ_FUNDS.reduce((a, f) => a + f.cost, 0);
 const certyfikaty = FIZ_FUNDS.reduce((a, f) => a + f.count, 0);
-const dochody12m = FIZ_INCOME_12M.reduce((a, m) => a + m.value, 0);
 /* Zlozone zadania wykupu (id funduszu -> liczba certyfikatow) — wspolne dla kart ekranu. */
 type Zadania = { zlozone: Record<string, number>; otworz: (id?: string) => void };
 const ZadaniaCtx = createContext<Zadania>({ zlozone: {}, otworz: () => {} });
@@ -38,6 +37,39 @@ const DZIS = '20261120';
 const otwarteOkno = (f: FizFund) => klucz(f.window) === klucz(najblizsze.window) && klucz(f.windowRequest) >= DZIS;
 
 const najblizsze = [...FIZ_FUNDS].sort((a, b) => klucz(a.window).localeCompare(klucz(b.window)))[0];
+
+/* Analiza: miesiace od zakupu (III 2024); okres to ostatnie N miesiecy. Wynik = zmiana
+   wyceny + dochody + zrealizowany przy wykupach (Rockbridge, 11.2026 — w kazdym okresie). */
+const MIESIACE = [
+  ...FIZ_EARLIER,
+  ...FIZ_INCOME_12M.map((m, i) => ({ label: m.label, gain: FIZ_GAIN_12M[i], income: m.value })),
+];
+function okresFiz(range: string, n: number, irr: string): FundPeriod {
+  const mies = MIESIACE.slice(-n);
+  const zmiana = mies.reduce((a, m) => a + m.gain, 0);
+  const doch = mies.reduce((a, m) => a + m.income, 0);
+  return {
+    range,
+    months: mies.map((m) => m.label),
+    series: [
+      { name: 'Zmiana wyceny', values: mies.map((m) => m.gain) },
+      { name: 'Dochody', values: mies.map((m) => m.income), soft: true },
+    ],
+    value: plnZnak(zmiana + doch),
+    irr,
+    result: plnZnak(zmiana + doch + FIZ_REALIZED),
+    parts: [
+      { label: 'Zmiana wyceny certyfikatów', value: plnZnak(zmiana) },
+      { label: 'Dochody wypłacone przez fundusze', value: plnZnak(doch) },
+      { label: 'Zrealizowany przy wykupach', value: plnZnak(FIZ_REALIZED) },
+    ],
+  };
+}
+const OKRESY: Record<string, FundPeriod> = {
+  '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_RESULT.irr),
+  '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR['24M']),
+  'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR['Od początku']),
+};
 
 function Summary() {
   const [calosc, dec] = zl(wartosc).split(',');
@@ -500,19 +532,10 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           </div>
           <Summary />
           <FundAnalysisV10
-            okresy={{ '12M': 'XII 2025 – XI 2026', '24M': 'XII 2024 – XI 2026', 'Od początku': 'III 2024 – XI 2026' }}
-            months={FIZ_INCOME_12M.map((m) => m.label)}
+            okresy={OKRESY}
             title="Zmiana wyceny i dochody"
-            value={plnZnak(FIZ_GAIN_12M.reduce((a, v) => a + v, 0) + dochody12m)}
             sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
-            series={[
-              { name: 'Zmiana wyceny', values: FIZ_GAIN_12M },
-              { name: 'Dochody', values: FIZ_INCOME_12M.map((m) => m.value), soft: true },
-            ]}
-            irr={FIZ_RESULT.irr}
-            result={FIZ_RESULT.value}
             resultSub="wycena, dochody i wykupy"
-            parts={FIZ_RESULT.parts}
           />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Windows />

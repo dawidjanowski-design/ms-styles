@@ -12,13 +12,13 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { ClassSwitch } from './CorpBondsV10';
-import { FundAnalysisV10 } from './FundAnalysisV10';
+import { FundAnalysisV10, type FundPeriod } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_KONTA, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -33,6 +33,29 @@ const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && 
 const wartosc = FIO_FUNDS.reduce((a, f) => a + fioValue(f), 0);
 const wynik12m = FIO_FUNDS.reduce((a, f) => a + f.result12m, 0);
 const rachunki = new Set(FIO_FUNDS.flatMap((f) => f.accounts.map((a) => a.name)));
+
+/* Analiza: 12M z FIO_RESULT; 24M i Od poczatku (pierwsze jednostki w I 2025) skladane
+   z miesiecy — zmiana wyceny + zrealizowany przy odkupieniach. */
+function okresFio(range: string, mies: { label: string; value: number }[], irr: string): FundPeriod {
+  const zmiana = mies.reduce((a, m) => a + m.value, 0);
+  return {
+    range,
+    months: mies.map((m) => m.label),
+    series: [{ name: 'Zmiana wyceny', values: mies.map((m) => m.value) }],
+    value: plnZnak(zmiana),
+    irr,
+    result: plnZnak(zmiana + FIO_REALIZED),
+    parts: [
+      { label: 'Zmiana wyceny jednostek', value: plnZnak(zmiana) },
+      { label: 'Zrealizowany przy odkupieniach', value: plnZnak(FIO_REALIZED) },
+    ],
+  };
+}
+const OKRESY: Record<string, FundPeriod> = {
+  '12M': okresFio('XII 2025 – XI 2026', FIO_GAIN_12M, FIO_RESULT.irr),
+  '24M': okresFio('XII 2024 – XI 2026', [{ label: 'XII 2024', value: 0 }, ...FIO_GAIN_2025, ...FIO_GAIN_12M], FIO_IRR_SINCE_START),
+  'Od początku': okresFio('I 2025 – XI 2026', [...FIO_GAIN_2025, ...FIO_GAIN_12M], FIO_IRR_SINCE_START),
+};
 
 function Summary() {
   const [calosc, dec] = zl(wartosc).split(',');
@@ -489,16 +512,10 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           </div>
           <Summary />
           <FundAnalysisV10
-            okresy={{ '12M': 'XII 2025 – XI 2026', '24M': 'XII 2024 – XI 2026', 'Od początku': 'I 2025 – XI 2026' }}
-            months={FIO_GAIN_12M.map((m) => m.label)}
+            okresy={OKRESY}
             title="Zmiana wyceny"
-            value={plnZnak(wynik12m)}
             sub="posiadane jednostki, miesiąc po miesiącu"
-            series={[{ name: 'Zmiana wyceny', values: FIO_GAIN_12M.map((m) => m.value) }]}
-            irr={FIO_RESULT.irr}
-            result={FIO_RESULT.value}
             resultSub="wycena i odkupienia"
-            parts={FIO_RESULT.parts}
           />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Orders />

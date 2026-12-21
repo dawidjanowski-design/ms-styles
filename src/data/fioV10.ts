@@ -102,3 +102,22 @@ export const FIO_KONTA = [
   { id: 'oki', name: 'OKI', number: '00-00-009120', meta: '1 fundusz' },
   { id: 'ike', name: 'IKE', number: '00-00-007431', meta: '2 fundusze' },
 ];
+
+/* Analiza dla dluzszych okresow. Pierwsze jednostki FIO kupione w I 2025, wiec 24M
+   (od XII 2024) i Od poczatku obejmuja te same miesiace z wynikiem; XII 2024 = 0.
+   ZALOZENIE SZKICU: rozklad zmiany wyceny w 2025 (7 980 PLN) i stopa zwrotu 4,11%. */
+export const FIO_GAIN_2025: { label: string; value: number }[] = [
+  { label: 'I 2025', value: 420 },
+  { label: 'II 2025', value: 560 },
+  { label: 'III 2025', value: 610 },
+  { label: 'IV 2025', value: 690 },
+  { label: 'V 2025', value: 720 },
+  { label: 'VI 2025', value: 650 },
+  { label: 'VII 2025', value: 780 },
+  { label: 'VIII 2025', value: 810 },
+  { label: 'IX 2025', value: 860 },
+  { label: 'X 2025', value: 900 },
+  { label: 'XI 2025', value: 980 },
+];
+export const FIO_IRR_SINCE_START = '+4,11%';
+export const FIO_REALIZED = 3720;

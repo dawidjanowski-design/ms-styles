@@ -4051,7 +4051,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 [data-v12] .fundChart__slot.is-hot .fundChart__bar.is-soft { background: color-mix(in srgb, var(--c-corp) 45%, #ffffff); }
 .fundChart__bar.is-zero { background: var(--shell-line); }
 .fundChart__axis { display: flex; gap: 8px; font-size: 13px; color: var(--muted); }
-.fundChart__axis span { flex: 1; text-align: center; }
+.fundChart__axis span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
 .fundChart__dot { background: color-mix(in srgb, var(--c-corp) 45%, #ffffff); }
 .fundChart__dot.is-soft { background: color-mix(in srgb, var(--c-corp) 20%, #ffffff); }
 .fioScreen .fundChart, .fioScreen .fundChart__dot { --c-corp: var(--c-fio); }

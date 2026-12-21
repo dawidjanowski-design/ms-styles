@@ -12,35 +12,40 @@ import { zl } from './kwota';
 const plnZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${zl(Math.abs(v))} PLN`;
 
 export type FundSeries = { name: string; values: number[]; soft?: boolean };
+/** Jeden okres analizy: zmiana okresu podmienia caly komplet — slupki, sume, stope zwrotu i wynik. */
+export type FundPeriod = {
+  range: string;
+  months: string[];
+  series: FundSeries[];
+  value: string;
+  irr: string;
+  result: string;
+  parts: { label: string; value: string }[];
+};
 
 export function FundAnalysisV10({
   okresy,
-  months,
   title,
-  value,
   sub,
-  series,
-  irr,
-  result,
   resultSub,
-  parts,
 }: {
-  /** pigulki okresu -> zakres w naglowku */
-  okresy: Record<string, string>;
-  /** etykiety slupkow, np. 'XII 2025' */
-  months: string[];
+  /** pigulka okresu -> dane tego okresu */
+  okresy: Record<string, FundPeriod>;
   title: string;
-  value: string;
   sub: string;
-  series: FundSeries[];
-  irr: string;
-  result: string;
   resultSub: string;
-  parts: { label: string; value: string }[];
 }) {
   const [zakres, setZakres] = useState('Wszystkie pozycje');
   const [okres, setOkres] = useState(Object.keys(okresy)[0]);
   const [hot, setHot] = useState<number | null>(null);
+  const { range, months, series, value, irr, result, parts } = okresy[okres];
+  /* Przy dluzszych okresach podpisy tylko co kwartal (I, IV, VII, X), styczen z rokiem. */
+  const podpis = (m: string) => {
+    const [mc, rok] = m.split(' ');
+    if (months.length <= 12) return mc;
+    if (!['I', 'IV', 'VII', 'X'].includes(mc)) return '';
+    return mc === 'I' ? `I ${rok}` : mc;
+  };
   /* Wykres buduje sie, gdy wjedzie w widok, i od nowa po zmianie okresu. */
   const chartRef = useRef<HTMLDivElement>(null);
   const [widac, setWidac] = useState(false);
@@ -59,11 +64,11 @@ export function FundAnalysisV10({
       <div className="corpSection__head">
         <div className="result__titleRow">
           <h2 className="sectionTitle">Analiza portfela</h2>
-          <span className="result__period">{okresy[okres]}</span>
+          <span className="result__period">{range}</span>
         </div>
         <div className="corpSection__actions">
           <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
-          <Pills items={Object.keys(okresy)} value={okres} onChange={setOkres} />
+          <Pills items={Object.keys(okresy)} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
         </div>
       </div>
       <div className="corpWidgets fundAnalysis">
@@ -127,7 +132,7 @@ export function FundAnalysisV10({
             </div>
             <div className="fundChart__axis">
               {months.map((m) => (
-                <span key={m}>{m.split(' ')[0]}</span>
+                <span key={m}>{podpis(m)}</span>
               ))}
             </div>
           </div>

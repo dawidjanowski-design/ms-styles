@@ -95,3 +95,33 @@ export const FIZ_CLOSED = [
 ];
 
 export const FIZ_KONTA = [{ id: 'glowny', name: 'Główny', number: '00-00-006858', meta: '4 fundusze' }];
+
+/* Analiza dla dluzszych okresow — kwartaly wyceny przed XII 2025 (wycena w III, VI i IX, jak w 12M) (od zakupu w III 2024).
+   ZALOZENIE SZKICU: zmiana wyceny i dochody FOK FIZ w poprzednich kwartalach oraz
+   stopy zwrotu 24M 7,35% i od poczatku 7,41%. Wykup Rockbridge (11.2026) miesci sie
+   we wszystkich okresach, wiec zrealizowany wynik jest ten sam. */
+export const FIZ_EARLIER: { label: string; gain: number; income: number }[] = [
+  { label: 'III 2024', gain: 0, income: 0 },
+  { label: 'IV 2024', gain: 0, income: 0 },
+  { label: 'V 2024', gain: 0, income: 0 },
+  { label: 'VI 2024', gain: 2800, income: 2400 },
+  { label: 'VII 2024', gain: 0, income: 0 },
+  { label: 'VIII 2024', gain: 0, income: 0 },
+  { label: 'IX 2024', gain: 3300, income: 2520 },
+  { label: 'X 2024', gain: 0, income: 0 },
+  { label: 'XI 2024', gain: 0, income: 0 },
+  { label: 'XII 2024', gain: 0, income: 0 },
+  { label: 'I 2025', gain: 0, income: 0 },
+  { label: 'II 2025', gain: 0, income: 0 },
+  { label: 'III 2025', gain: 4200, income: 2690.2 },
+  { label: 'IV 2025', gain: 0, income: 0 },
+  { label: 'V 2025', gain: 0, income: 0 },
+  { label: 'VI 2025', gain: 4600, income: 2720.1 },
+  { label: 'VII 2025', gain: 0, income: 0 },
+  { label: 'VIII 2025', gain: 0, income: 0 },
+  { label: 'IX 2025', gain: 4800, income: 2760.3 },
+  { label: 'X 2025', gain: 0, income: 0 },
+  { label: 'XI 2025', gain: 0, income: 0 },
+];
+export const FIZ_IRR = { '24M': '+7,35%', 'Od początku': '+7,41%' } as const;
+export const FIZ_REALIZED = 2159.7;
