@@ -14,7 +14,7 @@ import { ClassSwitch, Tooltip } from './CorpBondsV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
-import { FizFullTableV10 } from './FizFullTableV10';
+import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';

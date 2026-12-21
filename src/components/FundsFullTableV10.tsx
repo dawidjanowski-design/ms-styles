@@ -5,12 +5,13 @@ import { ChevronDown, Download, Sliders, X } from '../icons/Feather';
 import { zl } from './kwota';
 import { FIZ_FUNDS, fizValue, type FizFund } from '../data/fizV10';
 
-/* „Pełna tabela” funduszy zamknietych na calym ekranie — ten sam kontener, naglowek,
+/* „Pełna tabela” funduszy (FIZ, a przez FundsFullTable takze FIO) na calym ekranie — ten sam kontener, naglowek,
    sortowanie, wybor kolumn, eksport i wiersz „Razem” co Pełna tabela obligacji
    (CorpFullTableV10, klasy .ft*), z kolumnami funduszu: certyfikaty, wycena, koszt,
    wynik, dochody i okno wykupu. */
 
-type Col = { id: string; label: string; num?: boolean; w: string; get: (f: FizFund) => string | number; show: (f: FizFund) => string; sub?: (f: FizFund) => string };
+export type FullCol<T> = { id: string; label: string; num?: boolean; w: string; get: (f: T) => string | number; show: (f: T) => string; sub?: (f: T) => string };
+type Col = FullCol<FizFund>;
 
 const dataKey = (d: string) => d.split('.').reverse().join('');
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -36,7 +37,30 @@ const COLS: Col[] = [
 
 const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'fundusze' : 'funduszy'}`;
 
-export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean; onClose: () => void; scope?: ReactNode; title: string }) {
+/* Wspolny kontener pelnej tabeli funduszy (FIZ, FIO): wiersze, kolumny i wiersz „Razem” z ekranu. */
+export function FundsFullTable<T extends { id: string }>({
+  open,
+  onClose,
+  scope,
+  sub,
+  rows,
+  cols,
+  razem,
+  razemSub,
+  file,
+}: {
+  open: boolean;
+  onClose: () => void;
+  scope?: ReactNode;
+  /** podtytul: klasa i liczby */
+  sub: string;
+  rows: T[];
+  cols: FullCol<T>[];
+  razem: Record<string, string>;
+  razemSub: string;
+  /** nazwa pliku eksportu bez rozszerzenia */
+  file: string;
+}) {
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 }>({ col: 'value', dir: -1 });
   const [ukryte, setUkryte] = useState<string[]>([]);
   const [kolMenu, setKolMenu] = useState(false);
@@ -71,30 +95,14 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
   }, [open, onClose]);
 
   if (!open) return null;
-  const widoczne = COLS.filter((c) => !ukryte.includes(c.id));
-  const col = COLS.find((c) => c.id === sort.col) ?? COLS[0];
-  const wiersze = [...FIZ_FUNDS].sort((a, b) => {
+  const widoczne = cols.filter((c) => !ukryte.includes(c.id));
+  const col = cols.find((c) => c.id === sort.col) ?? cols[0];
+  const wiersze = [...rows].sort((a, b) => {
     const x = col.get(a);
     const y = col.get(b);
     return x === y ? 0 : (x > y ? 1 : -1) * sort.dir;
   });
   const sortuj = (id: string) => setSort((s) => (s.col === id ? { col: id, dir: s.dir === 1 ? -1 : 1 } : { col: id, dir: id === 'name' ? 1 : -1 }));
-
-  const S = (f: (x: FizFund) => number) => FIZ_FUNDS.reduce((a, x) => a + f(x), 0);
-  const koszt = S((f) => f.cost);
-  const razem: Record<string, string> = {
-    count: `${S((f) => f.count)} szt.`,
-    price: '—',
-    value: pln(total),
-    cost: pln(koszt),
-    profit: plnZnak(total - koszt),
-    profitP: pct(((total - koszt) / koszt) * 100),
-    income: pln(S((f) => f.income12m ?? 0)),
-    window: [...FIZ_FUNDS].sort((a, b) => dataKey(a.window).localeCompare(dataKey(b.window)))[0].window,
-    request: '—',
-    payout: '—',
-    share: '100,0%',
-  };
 
   const eksport = (format: 'CSV' | 'XLS' | 'XML') => {
     const tabela = [
@@ -119,7 +127,7 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
     const url = URL.createObjectURL(new Blob([tresc], { type: typ }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `struktura-fiz.${format.toLowerCase()}`;
+    a.download = `${file}.${format.toLowerCase()}`;
     a.click();
     URL.revokeObjectURL(url);
     setMenu(false);
@@ -132,9 +140,7 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
           <h2 className="ft__title" id="ftTitle">
             Struktura portfela
           </h2>
-          <span className="ft__sub">
-            {title} · {funduszeOdm(FIZ_FUNDS.length)} · {S((f) => f.count)} certyfikatów
-          </span>
+          <span className="ft__sub">{sub}</span>
         </div>
         <div className="ft__actions">
           {scope}
@@ -145,7 +151,7 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
             </button>
             {kolMenu && (
               <div className="acctFilter__menu ftExport__menu ftCols__menu" role="group" aria-label="Widoczne kolumny">
-                {COLS.slice(1).map((c) => {
+                {cols.slice(1).map((c) => {
                   const on = !ukryte.includes(c.id);
                   return <Checkbox key={c.id} variant="menu" checked={on} onChange={() => setUkryte((u) => (on ? [...u, c.id] : u.filter((x) => x !== c.id)))} label={c.label} />;
                 })}
@@ -217,9 +223,7 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
               <div className="ftRow ftRow--total">
                 <span className="ftRow__name">
                   Razem
-                  <span className="ftRow__sub">
-                    {funduszeOdm(FIZ_FUNDS.length)} · {S((f) => f.count)} certyfikatów
-                  </span>
+                  <span className="ftRow__sub">{razemSub}</span>
                 </span>
                 {widoczne.slice(1).map((c) => (
                   <span className={`ftRow__cell ${c.num ? 'is-num' : ''}`} key={c.id} data-col={c.id}>
@@ -234,4 +238,24 @@ export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean
     </div>,
     document.body,
   );
+}
+
+export function FizFullTableV10({ open, onClose, scope, title }: { open: boolean; onClose: () => void; scope?: ReactNode; title: string }) {
+  const S = (f: (x: FizFund) => number) => FIZ_FUNDS.reduce((a, x) => a + f(x), 0);
+  const koszt = S((f) => f.cost);
+  const opis = `${funduszeOdm(FIZ_FUNDS.length)} · ${S((f) => f.count)} certyfikatów`;
+  const razem: Record<string, string> = {
+    count: `${S((f) => f.count)} szt.`,
+    price: '—',
+    value: pln(total),
+    cost: pln(koszt),
+    profit: plnZnak(total - koszt),
+    profitP: pct(((total - koszt) / koszt) * 100),
+    income: pln(S((f) => f.income12m ?? 0)),
+    window: [...FIZ_FUNDS].sort((a, b) => dataKey(a.window).localeCompare(dataKey(b.window)))[0].window,
+    request: '—',
+    payout: '—',
+    share: '100,0%',
+  };
+  return <FundsFullTable open={open} onClose={onClose} scope={scope} sub={`${title} · ${opis}`} rows={FIZ_FUNDS} cols={COLS} razem={razem} razemSub={opis} file="struktura-fiz" />;
 }
