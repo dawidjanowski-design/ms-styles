@@ -1,0 +1,104 @@
+/* Fundusze Inwestycyjne Otwarte (nr 13) — dane ekranu klasy (wireframe B06 w Figmie).
+
+   Z danych prototypu: wartosc klasy 590 610 PLN i udzial 13,7% (legenda Portfela),
+   Generali Obligacji Uniwersalny 420 610 PLN na Glownym i 50 000 PLN na IKE, Skarbiec
+   Value 70 000 PLN na IKE (accountV10), odkupienie Skarbiec Konserwatywny 18.06.2026
+   +83 720 PLN, nabycia 15.09, 01.07 i 10.04.2026 (accountV10), zlecenie nabycia
+   Quercus Ochrony Kapitalu 19.11 za 12 000 PLN z IKE (cashV10), wynik 12M +24 180 PLN
+   i IRR 12M 4,28% (karta klasy).
+
+   ZALOZENIA SZKICU (do potwierdzenia z DMMS):
+   - Quercus Ochrony Kapitalu na OKI (30 000 PLN) i Investor Obligacji na Glownym
+     (20 000 PLN) — dopelniaja wartosc klasy do 590 610 PLN;
+   - ceny jednostek i liczba jednostek (3 miejsca po przecinku);
+   - wynik 12M = zmiana wyceny posiadanych jednostek 20 460 PLN (rozbita na fundusze)
+     + zrealizowany przy odkupieniu Skarbiec Konserwatywny 3 720 PLN;
+   - jednostki wyceniane codziennie, ostatnia wycena 19.11.2026 (dzien przed stanem). */
+
+export type FioFund = {
+  id: string;
+  name: string;
+  /** fundusz parasolowy / TFI */
+  umbrella: string;
+  accounts: { name: string; units: number; value: number }[];
+  /** wycena jednostki, PLN */
+  price: number;
+  result12m: number;
+};
+
+export const FIO_PRICE_DATE = '19.11.2026';
+
+export const FIO_FUNDS: FioFund[] = [
+  {
+    id: 'generali',
+    name: 'Generali Obligacji Uniwersalny',
+    umbrella: 'Esaliens Parasol FIO',
+    accounts: [
+      { name: 'Główny', units: 4206.1, value: 420610 },
+      { name: 'IKE', units: 500, value: 50000 },
+    ],
+    price: 100,
+    result12m: 16020,
+  },
+  { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900 },
+  { id: 'quercus', name: 'Quercus Ochrony Kapitału', umbrella: 'Quercus Parasolowy SFIO', accounts: [{ name: 'OKI', units: 312.5, value: 30000 }], price: 96, result12m: 1000 },
+  { id: 'investor', name: 'Investor Obligacji', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540 },
+];
+
+export const fioValue = (f: FioFund) => f.accounts.reduce((a, x) => a + x.value, 0);
+export const fioUnits = (f: FioFund) => f.accounts.reduce((a, x) => a + x.units, 0);
+
+export const FIO_SUMMARY = { share: '13,7% wartości całego portfela' };
+
+export const FIO_RESULT = {
+  value: '+24 180,00 PLN',
+  irr: '+4,28%',
+  parts: [
+    { label: 'Zmiana wyceny jednostek', value: '+20 460,00 PLN' },
+    { label: 'Zrealizowany przy odkupieniach', value: '+3 720,00 PLN' },
+  ],
+};
+
+/* Zmiana wyceny posiadanych jednostek miesiac po miesiacu (12M) — do wykresu w Analizie.
+   ZALOZENIE SZKICU: rozklad 20 460 PLN na miesiace (bez wplat i odkupien). */
+export const FIO_GAIN_12M: { label: string; value: number }[] = [
+  { label: 'XII 2025', value: 1720 },
+  { label: 'I 2026', value: 1970 },
+  { label: 'II 2026', value: 1670 },
+  { label: 'III 2026', value: 1490 },
+  { label: 'IV 2026', value: 2130 },
+  { label: 'V 2026', value: 1840 },
+  { label: 'VI 2026', value: 1070 },
+  { label: 'VII 2026', value: 1890 },
+  { label: 'VIII 2026', value: 1940 },
+  { label: 'IX 2026', value: 1910 },
+  { label: 'X 2026', value: 1410 },
+  { label: 'XI 2026', value: 1420 },
+];
+
+export type FioOrder = { id: string; date: string; type: string; fund: string; account: string; amount: string; status: string };
+
+/* Zlecenia zlozone, jeszcze bez wyceny (jednostki przydziela fundusz po dniu wyceny). */
+export const FIO_ORDERS: FioOrder[] = [
+  { id: 'z1', date: '19.11.2026', type: 'Zlecenie nabycia', fund: 'Quercus Ochrony Kapitału', account: 'IKE', amount: '−12 000,00 PLN', status: 'Środki zablokowane' },
+];
+
+export type FioOp = { id: string; date: string; type: string; instrument: string; account: string; amount: string; negative?: boolean; status: string };
+
+export const FIO_OPS: FioOp[] = [
+  { id: 'o1', date: '19.11.2026', type: 'Zlecenie nabycia', instrument: 'Quercus Ochrony Kapitału', account: 'IKE', amount: '−12 000,00 PLN', negative: true, status: 'Środki zablokowane' },
+  { id: 'o2', date: '15.09.2026', type: 'Nabycie jednostek', instrument: 'Generali Obligacji Uniwersalny · 500,000 j.', account: 'Główny', amount: '−50 000,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'o3', date: '01.07.2026', type: 'Nabycie jednostek', instrument: 'Skarbiec Value · 206,186 j.', account: 'IKE', amount: '−30 000,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'o4', date: '18.06.2026', type: 'Odkupienie jednostek', instrument: 'Skarbiec Konserwatywny · 640,000 j.', account: 'Główny', amount: '+83 720,00 PLN', status: 'Rozliczone' },
+  { id: 'o5', date: '10.04.2026', type: 'Nabycie jednostek', instrument: 'Generali Obligacji Uniwersalny · 500,000 j.', account: 'IKE', amount: '−50 000,00 PLN', negative: true, status: 'Rozliczone' },
+];
+
+export const FIO_CLOSED = [
+  { id: 'c1', name: 'Skarbiec Konserwatywny', sub: 'Skarbiec FIO · Główny', period: '01.2025 – 06.2026', periodSub: '1 rok 5 miesięcy', units: '640,000 j.', invested: '80 000,00 PLN', received: '83 720,00 PLN', result: '+3 720,00 PLN', irr: '3,26%' },
+];
+
+export const FIO_KONTA = [
+  { id: 'glowny', name: 'Główny', number: '00-00-006858', meta: '2 fundusze' },
+  { id: 'oki', name: 'OKI', number: '00-00-009120', meta: '1 fundusz' },
+  { id: 'ike', name: 'IKE', number: '00-00-007431', meta: '2 fundusze' },
+];
