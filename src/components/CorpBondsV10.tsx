@@ -18,7 +18,7 @@ import {
   CORP_SERIES_DETAIL,
   CORP_OPS_FILTERS,
   CORP_OPS_FOOT,
-  CORP_WIDGETS,
+  CORP_WIDGETS_OKRES,
   type Metric,
   type Widget,
 } from '../data/corpV10';
@@ -893,13 +893,15 @@ const OKRESY: Record<string, string> = {
 function Widgets() {
   const [okres, setOkres] = useState('12M');
   const [zakres, setZakres] = useState('Wszystkie pozycje');
-  /* Bez pozycji zamknietych odsetki traca czesc z wykupionych serii
-     (48 220 − 12 480); reszta kafelkow liczy juz tylko posiadane. */
-  const widgety = CORP_WIDGETS.map((w) =>
-    w.id === 'odsetki' && zakres === 'Aktualnie posiadane'
-      ? { ...w, value: '35 740,00 PLN', sub: 'bez pozycji zamkniętych' }
-      : w,
-  );
+  /* Okres podmienia wszystkie kafelki (12M miesiecznie, 24M kwartalnie, od poczatku rocznie).
+     Bez pozycji zamknietych odsetki traca czesc z wykupionych serii (12M: 48 220 − 12 480);
+     reszta kafelkow liczy juz tylko posiadane. */
+  const widgety = CORP_WIDGETS_OKRES[okres].map((w) => {
+    if (w.id !== 'odsetki' || zakres !== 'Aktualnie posiadane') return w;
+    const ods = (t: string) => Number(t.replace(/[^\d,]/g, '').replace(',', '.'));
+    const bez = ods(w.value) - ods(w.sub);
+    return { ...w, value: zl(bez), sub: 'bez pozycji zamkniętych' };
+  });
   return (
     <section className="corpSection">
       <div className="corpSection__head">

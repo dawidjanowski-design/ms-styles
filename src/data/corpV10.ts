@@ -386,3 +386,54 @@ export const CORP_SERIES_DETAIL: Record<string, SeriesDetail> = {
     ],
   },
 };
+
+/* Analiza dla dluzszych okresow. Przy 24M slupki sa kwartalne (8), od poczatku roczne
+   (2022 od III), zeby wykres w malym kafelku zostal czytelny; 12M zostaje miesieczne.
+   Kwartaly 12M skladaja sie z miesiecy powyzej (9 040 + 11 580 + 11 620 + 15 980 = 48 220).
+   ZALOZENIE SZKICU: odsetki sprzed XI 2025, zmiana wyceny, prowizje i stopy zwrotu dla
+   24M i od poczatku. */
+const zlote = (v: number) => `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},00 PLN`;
+const kw = (label: string, value: number) => ({ label, value, text: zlote(value) });
+const widgetyOkresu = (o: {
+  odsetki: number; zamkniete: number; bars: Widget['bars']; irr: string; wycena: number; prowizje: number;
+}): Widget[] => {
+  const zl = zlote;
+  return [
+    { id: 'odsetki', title: 'Wypłacone odsetki', value: zl(o.odsetki), sub: `w tym ${zl(o.zamkniete)} z pozycji zamkniętych`, bars: o.bars },
+    { id: 'irr', title: 'Stopa zwrotu (IRR)', value: o.irr, trend: true, sub: 'w skali roku' },
+    {
+      id: 'wynik',
+      title: 'Wynik portfela',
+      value: `+${zl(o.odsetki + o.wycena - o.prowizje)}`,
+      trend: true,
+      sub: 'nominalnie, po prowizjach',
+      parts: [
+        { label: 'Odsetki', value: `+${zl(o.odsetki)}` },
+        { label: 'Zmiana wyceny', value: `+${zl(o.wycena)}` },
+        { label: 'Prowizje', value: `−${zl(o.prowizje)}`, negative: true },
+      ],
+    },
+  ];
+};
+export const CORP_WIDGETS_OKRES: Record<string, Widget[]> = {
+  '12M': CORP_WIDGETS,
+  '24M': widgetyOkresu({
+    odsetki: 89580,
+    zamkniete: 21960,
+    irr: '+7,02%',
+    wycena: 27140,
+    prowizje: 7600,
+    bars: [
+      kw('XI 2024 – I 2025', 9420), kw('II – IV 2025', 10060), kw('V – VII 2025', 10380), kw('VIII – X 2025', 11500),
+      kw('XI 2025 – I 2026', 9040), kw('II – IV 2026', 11580), kw('V – VII 2026', 11620), kw('VIII – X 2026', 15980),
+    ],
+  }),
+  'Od początku': widgetyOkresu({
+    odsetki: 169610,
+    zamkniete: 48330,
+    irr: '+6,84%',
+    wycena: 21480,
+    prowizje: 14200,
+    bars: [kw('2022 (od III)', 18640), kw('2023', 30980), kw('2024', 36720), kw('2025', 41450), kw('2026 (do X)', 41820)],
+  }),
+};
