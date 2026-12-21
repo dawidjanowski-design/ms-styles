@@ -3,8 +3,9 @@
    codzienna), zamiast odsetek: zmiana wyceny, bez okien wykupu (odkupienie w kazdy dzien
    wyceny). */
 
-import { useMemo, useState } from 'react';
-import { ChevronRight, Download } from '../icons/Feather';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ChevronRight, Download, Maximize2 } from '../icons/Feather';
+import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -73,18 +74,47 @@ function Summary() {
   );
 }
 
-function Structure() {
+/* Pelna tabela FIO: wszystkie kolumny funduszu, sortowanie, wybor kolumn, eksport. */
+const pct1 = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
+const FULL_COLS: FullCol<FioFund>[] = [
+  { id: 'name', label: 'Fundusz', w: 'minmax(260px, 1fr)', get: (f) => f.name, show: (f) => f.name, sub: (f) => f.umbrella },
+  { id: 'units', label: 'Jednostki', num: true, w: '130px', get: fioUnits, show: (f) => jedn(fioUnits(f)) },
+  { id: 'price', label: 'Wycena jednostki', num: true, w: '150px', get: (f) => f.price, show: (f) => pln(f.price), sub: () => FIO_PRICE_DATE },
+  { id: 'value', label: 'Wartość bieżąca', num: true, w: '150px', get: fioValue, show: (f) => pln(fioValue(f)) },
+  { id: 'result', label: 'Wynik 12M', num: true, w: '150px', get: (f) => f.result12m, show: (f) => plnZnak(f.result12m) },
+  { id: 'accounts', label: 'Rachunki', w: '140px', get: (f) => f.accounts.map((a) => a.name).join(', '), show: (f) => f.accounts.map((a) => a.name).join(', ') },
+  { id: 'share', label: 'Udział', num: true, w: '72px', get: fioValue, show: (f) => pct1((fioValue(f) / wartosc) * 100) },
+];
+
+function Structure({ scope }: { scope: ReactNode }) {
   const [miara, setMiara] = useState('Wartość');
+  const [full, setFull] = useState(false);
+  const opis = `${funduszeOdm(FIO_FUNDS.length)} · ${rachunki.size} rachunki`;
   const wyn = miara === 'Wynik 12M';
   const wiersze = [...FIO_FUNDS].sort((a, b) => fioValue(b) - fioValue(a));
   return (
     <section className="corpSection">
+      <FundsFullTable
+        open={full}
+        onClose={() => setFull(false)}
+        scope={scope}
+        sub={`${TITLE} · ${opis}`}
+        rows={FIO_FUNDS}
+        cols={FULL_COLS}
+        razem={{ units: '—', price: '—', value: pln(wartosc), result: plnZnak(wynik12m), accounts: [...rachunki].join(', '), share: '100,0%' }}
+        razemSub={opis}
+        file="struktura-fio"
+      />
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Struktura portfela</h2>
         </div>
         <div className="corpSection__actions">
           <Pills items={['Wartość', 'Wynik 12M']} value={miara} onChange={setMiara} />
+          <button type="button" className="btn" onClick={() => setFull(true)}>
+            <Maximize2 size={14} />
+            Pełna tabela
+          </button>
         </div>
       </div>
       <div className="corpCard corpShell strV13">
@@ -409,7 +439,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             </div>
           </div>
           <Summary />
-          <Structure />
+          <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Orders />
           <Analysis />
           <Closed />
