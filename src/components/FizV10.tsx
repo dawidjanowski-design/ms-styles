@@ -82,11 +82,14 @@ export const FIZ_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
 
 function Summary() {
   const [calosc, dec] = zl(wartosc).split(',');
+  const { zlozone } = useContext(ZadaniaCtx);
+  /* Gdy w najblizszym oknie zlozono juz wszystkie zadania, nie zachecamy do zlozenia kolejnego. */
+  const wszystkieZlozone = FIZ_FUNDS.filter((f) => f.window === najblizsze.window).every((f) => zlozone[f.id]);
   const stats = [
     { label: 'Wpłacone', value: pln(koszt), sub: 'koszt nabycia certyfikatów' },
     { label: 'Wynik 12M', value: FIZ_RESULT.value, sub: 'wycena, dochody i wykupy' },
     { label: 'Stopa zwrotu 12M (IRR)', value: FIZ_RESULT.irr, sub: 'ostatnie 12 miesięcy' },
-    { label: 'Najbliższe okno wykupu', value: najblizsze.window, sub: `złóż żądanie do ${najblizsze.windowRequest}` },
+    { label: 'Najbliższe okno wykupu', value: najblizsze.window, sub: wszystkieZlozone ? 'żądania wykupu złożone' : `złóż żądanie do ${najblizsze.windowRequest}` },
   ];
   return (
     <section className="resultCard">
@@ -121,7 +124,7 @@ function Summary() {
           Rachunki<strong>{FIZ_KONTA.length}</strong>
         </span>
         <span className="corpCounter">
-          Żądania wykupu w realizacji<strong>{Object.keys(useContext(ZadaniaCtx).zlozone).length}</strong>
+          Żądania wykupu w realizacji<strong>{Object.keys(zlozone).length}</strong>
         </span>
       </div>
     </section>
