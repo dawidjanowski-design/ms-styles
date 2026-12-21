@@ -4072,3 +4072,19 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   .fundChart__bar { transform: none; }
   .fundChart.is-in .fundChart__bar { animation: none; }
 }
+
+/* Kolory wykresu funduszy: wlasne odcienie zamiast koloru klasy w 45% — jasny turkus
+   i zolty ginely na bialej karcie (kontrast ok. 1,3–1,6:1). Petrol (FIO) i ochra (FIZ)
+   trzymaja rodzine barw klasy, ale slupek odcina sie od tla (ok. 3:1); druga seria FIZ
+   (dochody) wyraznie jasniejsza od pierwszej. */
+.fioScreen { --fund-bar: #2a9aa7; --fund-bar-hot: #13808d; --fund-bar-soft: #a9d8dd; }
+.fizScreen { --fund-bar: #cc9a24; --fund-bar-hot: #a97c12; --fund-bar-soft: #efdcac; }
+[data-v12] .fundChart .fundChart__bar,
+.fundChart__dot { background: var(--fund-bar); }
+[data-v12] .fundChart .fundChart__bar.is-soft,
+.fundChart__dot.is-soft { background: var(--fund-bar-soft); }
+[data-v12] .fundChart__slot:hover .fundChart__bar,
+[data-v12] .fundChart__slot.is-hot .fundChart__bar { background: var(--fund-bar-hot); }
+[data-v12] .fundChart__slot:hover .fundChart__bar.is-soft,
+[data-v12] .fundChart__slot.is-hot .fundChart__bar.is-soft { background: color-mix(in srgb, var(--fund-bar-soft) 75%, var(--fund-bar-hot)); }
+[data-v12] .fundChart .corpSpark__bar.is-zero { background: var(--shell-line); }
