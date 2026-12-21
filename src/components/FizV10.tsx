@@ -273,7 +273,14 @@ function Windows() {
                   <span className="is-num">{f.window}</span>
                   <span className="is-num">do {f.windowPayout}</span>
                   <span className="is-num opsRow__status">
-                    {otwarte ? <span className="opStatus opStatus--pending"><span className="opStatus__dot" aria-hidden="true" />Można złożyć</span> : 'Później'}
+                    {otwarte ? (
+                      <span className="opStatus opStatus--pending">
+                        <span className="opStatus__dot" aria-hidden="true" />
+                        Otwarte do {f.windowRequest.slice(0, 5)}
+                      </span>
+                    ) : (
+                      'Jeszcze nieotwarte'
+                    )}
                   </span>
                 </div>
               );
