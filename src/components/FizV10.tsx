@@ -267,7 +267,8 @@ export function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClos
   const { zlozone } = useContext(ZadaniaCtx);
   const lista = FIZ_FUNDS.filter((x) => otwarteOkno(x) && !zlozone[x.id]);
   const [krok, setKrok] = useState<1 | 2 | 3>(1);
-  const [id, setId] = useState(start && lista.some((x) => x.id === start) ? start : lista[0].id);
+  /* Inicjalizator leniwy: po zlozeniu ostatniego zadania lista jest pusta, a okno jeszcze pokazuje krok 3. */
+  const [id, setId] = useState(() => (start && lista.some((x) => x.id === start) ? start : lista[0].id));
   const [ile, setIle] = useState('');
   const f = FIZ_FUNDS.find((x) => x.id === id) ?? lista[0];
   const n = Math.floor(parseZl(ile));
