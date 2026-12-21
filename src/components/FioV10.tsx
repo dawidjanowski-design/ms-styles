@@ -363,20 +363,30 @@ function Ops() {
 type Pozycja = { key: string; fund: FioFund; account: string; units: number; value: number };
 const POZYCJE: Pozycja[] = FIO_FUNDS.flatMap((f) => f.accounts.map((a) => ({ key: `${f.id}-${a.name}`, fund: f, account: a.name, units: a.units, value: a.value })));
 
-export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDone: (o: FioOrder) => void }) {
+/* Wolna gotowka PLN na rachunkach z FIO (cashV10, stan 20.11.2026) — limit nabycia. */
+const WOLNA: Record<string, number> = { Główny: 77394, IKE: 46237, OKI: 30000 };
+
+/* Jeden formularz dla obu zlecen FIO: odkupienie (limit = wartosc pozycji, chip „Wszystkie
+   jednostki”) i nabycie (limit = wolna gotowka PLN na rachunku). */
+function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabycie'; onClose: () => void; onDone: (o: FioOrder) => void }) {
+  const kup = typ === 'nabycie';
   const [krok, setKrok] = useState<1 | 2 | 3>(1);
   const [key, setKey] = useState(POZYCJE[0].key);
   const [kwota, setKwota] = useState('');
   const p = POZYCJE.find((x) => x.key === key) ?? POZYCJE[0];
   const v = parseZl(kwota);
-  const wszystko = v >= p.value;
-  const blad = v > p.value ? `Na tym rachunku masz ${pln(p.value)} w tym funduszu.` : undefined;
+  const wolna = WOLNA[p.account] ?? 0;
+  const wszystko = !kup && v >= p.value;
+  const blad = kup
+    ? v > wolna ? `Wolna gotówka na rachunku ${p.account}: ${pln(wolna)}.` : undefined
+    : v > p.value ? `Na tym rachunku masz ${pln(p.value)} w tym funduszu.` : undefined;
   const ok = v > 0 && !blad;
   const sub = `Wycena jednostek codziennie · ostatnia z ${FIO_PRICE_DATE}`;
   const rows: [string, string][] = [
     ['Fundusz', p.fund.name],
     ['Rachunek', p.account],
-    ['Kwota odkupienia', wszystko ? `${pln(p.value)} · wszystkie jednostki` : pln(v)],
+    [kup ? 'Kwota nabycia' : 'Kwota odkupienia', wszystko ? `${pln(p.value)} · wszystkie jednostki` : pln(v)],
+    ...(kup ? ([['Płatność', `wolna gotówka na rachunku ${p.account}`]] as [string, string][]) : []),
     ['Jednostki', `ok. ${jedn(wszystko ? p.units : v / p.fund.price)} wg wyceny z ${FIO_PRICE_DATE}`],
     ['Realizacja', 'po najbliższym dniu wyceny'],
   ];
@@ -387,9 +397,11 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
           <span className="cfDone__icon" aria-hidden="true">
             <Check size={22} />
           </span>
-          <h3 className="cfDone__title">Przyjęliśmy zlecenie odkupienia</h3>
+          <h3 className="cfDone__title">{kup ? 'Przyjęliśmy zlecenie nabycia' : 'Przyjęliśmy zlecenie odkupienia'}</h3>
           <p className="cfDone__sub">
-            Fundusz odkupi jednostki po najbliższym dniu wyceny, po cenie z tego dnia. Środki trafią na rachunek {p.account}.
+            {kup
+              ? `Zablokowaliśmy ${pln(v)} na rachunku ${p.account}. Fundusz przydzieli jednostki po najbliższym dniu wyceny, po cenie z tego dnia.`
+              : `Fundusz odkupi jednostki po najbliższym dniu wyceny, po cenie z tego dnia. Środki trafią na rachunek ${p.account}.`}
           </p>
         </div>
       </Modal>
@@ -397,7 +409,7 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
   if (krok === 2)
     return (
       <Modal
-        title="Potwierdź zlecenie odkupienia"
+        title={kup ? 'Potwierdź zlecenie nabycia' : 'Potwierdź zlecenie odkupienia'}
         sub={sub}
         size="sm"
         bodyClassName="formBody"
@@ -411,7 +423,11 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
               type="button"
               className="btn btn--primary"
               onClick={() => {
-                onDone({ id: `n${Date.now()}`, date: '21.12.2026', type: 'Zlecenie odkupienia', fund: p.fund.name, account: p.account, amount: `+${pln(wszystko ? p.value : v)}`, status: 'W rozliczeniu' });
+                onDone(
+                  kup
+                    ? { id: `n${Date.now()}`, date: '21.12.2026', type: 'Zlecenie nabycia', fund: p.fund.name, account: p.account, amount: `−${pln(v)}`, status: 'Środki zablokowane' }
+                    : { id: `n${Date.now()}`, date: '21.12.2026', type: 'Zlecenie odkupienia', fund: p.fund.name, account: p.account, amount: `+${pln(wszystko ? p.value : v)}`, status: 'W rozliczeniu' },
+                );
                 setKrok(3);
               }}
             >
@@ -432,7 +448,7 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
     );
   return (
     <Modal
-      title="Zleć odkupienie"
+      title={kup ? 'Kup jednostki' : 'Zleć odkupienie'}
       sub={sub}
       size="sm"
       bodyClassName="formBody"
@@ -474,7 +490,7 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
           </button>
         ))}
       </div>
-      <span className="cfField__label cfField__label--gap">Kwota odkupienia</span>
+      <span className="cfField__label cfField__label--gap">{kup ? 'Kwota nabycia' : 'Kwota odkupienia'}</span>
       <AmountInput
         size="lg"
         currency="PLN"
@@ -482,18 +498,21 @@ export function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDon
         value={kwota}
         onChange={setKwota}
         error={blad}
-        hint={`Masz ${pln(p.value)} na rachunku ${p.account}`}
-        chips={[{ label: `Wszystkie jednostki — ${pln(p.value)}`, value: p.value }]}
+        hint={kup ? `Wolna gotówka na rachunku ${p.account}: ${pln(wolna)}` : `Masz ${pln(p.value)} na rachunku ${p.account}`}
+        chips={kup ? undefined : [{ label: `Wszystkie jednostki — ${pln(p.value)}`, value: p.value }]}
       />
     </Modal>
   );
 }
 
+export const OdkupienieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="odkupienie" {...p} />;
+export const NabycieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="nabycie" {...p} />;
+
 export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
   const KONTA: AccountOption[] = FIO_KONTA;
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const [nowe, setNowe] = useState<FioOrder[]>([]);
-  const [okno, setOkno] = useState(false);
+  const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
   const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fio" title={TITLE} onOpenClass={onOpenClass} />, [konta.length]);
   return (
     <ZleceniaCtx.Provider value={[...nowe, ...FIO_ORDERS]}>
@@ -515,7 +534,10 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
-                <button type="button" className="btn btn--primary" onClick={() => setOkno(true)}>
+                <button type="button" className="btn" onClick={() => setOkno('nabycie')}>
+                  Kup jednostki
+                </button>
+                <button type="button" className="btn btn--primary" onClick={() => setOkno('odkupienie')}>
                   Zleć odkupienie
                 </button>
               </div>
@@ -533,7 +555,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <Ops />
         </div>
       </div>
-      {okno && <OdkupienieOkno onClose={() => setOkno(false)} onDone={(o) => setNowe((z) => [o, ...z])} />}
+      {okno && <ZlecenieFioOkno typ={okno} onClose={() => setOkno(null)} onDone={(o) => setNowe((z) => [o, ...z])} />}
     </div>
     </ZleceniaCtx.Provider>
   );

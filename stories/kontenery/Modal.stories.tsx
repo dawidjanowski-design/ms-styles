@@ -3,7 +3,7 @@ import { useRef, useState, type ReactElement } from 'react';
 import { Modal } from '../../src/components/Modal';
 import { ArrowDown, Check } from '../../src/icons/Feather';
 import { ZadanieOkno } from '../../src/components/FizV10';
-import { OdkupienieOkno } from '../../src/components/FioV10';
+import { NabycieOkno, OdkupienieOkno } from '../../src/components/FioV10';
 
 /**
  * Okno na środku ekranu (modal). Tło przyciemnia się, karta wjeżdża od dołu (0,2 s, ease.out).
@@ -153,4 +153,10 @@ export const ZadanieWykupuFIZ: S = {
 export const OdkupienieFIO: S = {
   name: 'FIO — zlecenie odkupienia',
   render: () => <Otwieracz label="Zleć odkupienie">{(close) => <OdkupienieOkno onClose={close} onDone={() => {}} />}</Otwieracz>,
+};
+
+/** FIO — zlecenie nabycia: ten sam formularz co odkupienie, limitem jest wolna gotówka PLN na rachunku pozycji; po potwierdzeniu kwota zostaje zablokowana. */
+export const NabycieFIO: S = {
+  name: 'FIO — kup jednostki',
+  render: () => <Otwieracz label="Kup jednostki">{(close) => <NabycieOkno onClose={close} onDone={() => {}} />}</Otwieracz>,
 };
