@@ -1,0 +1,91 @@
+/* Fundusze Inwestycyjne Zamkniete (nr 13) — dane ekranu klasy (wireframe B07 w Figmie).
+
+   Z danych prototypu: 4 fundusze na rachunku Glownym (accountV10: liczba certyfikatow
+   i wycena), wartosc klasy 421 864 PLN, wynik 12M +28 640 PLN i IRR 12M 7,02% (karta
+   klasy w Portfelu), wykup Rockbridge FIZ 19.11.2026 +6 500 EUR = 28 076 PLN (cashV10).
+
+   ZALOZENIA SZKICU (do potwierdzenia z DMMS):
+   - ceny nabycia: FOK FIZ 153 864 PLN, pozostale po cenie emisyjnej (wycena = cena
+     nabycia, wynik 0) — dlatego wynik od zakupu to tylko FOK FIZ (+18 000 PLN);
+   - wynik 12M = zmiana wyceny 18 000 + dochody wyplacone przez fundusz 8 480,30
+     + zrealizowany przy wykupie Rockbridge 500 EUR (2 159,70 PLN po kursie z wykupu);
+   - dochody FOK FIZ wyplacane kwartalnie (31.03, 30.06, 30.09.2026);
+   - wycena certyfikatow raz na kwartal (ostatnia 30.09.2026), okna wykupu w dniach
+     wyceny, zadanie 2 tygodnie przed, wyplata do 15. dnia kolejnego miesiaca. */
+
+export type FizFund = {
+  id: string;
+  name: string;
+  series: string;
+  account: string;
+  count: number;
+  /** wycena certyfikatu, PLN */
+  price: number;
+  priceDate: string;
+  /** koszt nabycia, PLN */
+  cost: number;
+  window: string;
+  windowRequest: string;
+  windowPayout: string;
+  frequency: 'kwartalnie' | 'półrocznie' | 'rocznie';
+};
+
+export const FIZ_FUNDS: FizFund[] = [
+  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'seria B', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'kwartalnie' },
+  { id: 'fok2', name: 'Fundusz Obligacji Korporacyjnych II FIZ', series: 'seria A', account: 'Główny', count: 100, price: 1000, priceDate: '30.09.2026', cost: 100000, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'kwartalnie' },
+  { id: 'fods', name: 'Fundusz Obligacji Dużych Spółek FIZ', series: 'seria A', account: 'Główny', count: 50, price: 1000, priceDate: '30.09.2026', cost: 50000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'półrocznie' },
+  { id: 'fos', name: 'Fundusz Obligacji Strategicznych FIZ', series: 'seria C', account: 'Główny', count: 80, price: 1250, priceDate: '30.09.2026', cost: 100000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'rocznie' },
+];
+
+export const fizValue = (f: FizFund) => Math.round(f.count * f.price * 100) / 100;
+
+export const FIZ_SUMMARY = {
+  share: '9,8% wartości całego portfela',
+  priceDate: '30.09.2026',
+};
+
+/* Dochody wyplacone przez fundusze w ostatnich 12 miesiacach (XII 2025 – XI 2026). */
+export const FIZ_INCOME_12M: { label: string; value: number }[] = [
+  { label: 'XII 2025', value: 0 },
+  { label: 'I 2026', value: 0 },
+  { label: 'II 2026', value: 0 },
+  { label: 'III 2026', value: 2800.1 },
+  { label: 'IV 2026', value: 0 },
+  { label: 'V 2026', value: 0 },
+  { label: 'VI 2026', value: 2840.1 },
+  { label: 'VII 2026', value: 0 },
+  { label: 'VIII 2026', value: 0 },
+  { label: 'IX 2026', value: 2840.1 },
+  { label: 'X 2026', value: 0 },
+  { label: 'XI 2026', value: 0 },
+];
+
+export const FIZ_RESULT = {
+  value: '+28 640,00 PLN',
+  irr: '+7,02%',
+  parts: [
+    { label: 'Zmiana wyceny certyfikatów', value: '+18 000,00 PLN' },
+    { label: 'Dochody wypłacone przez fundusze', value: '+8 480,30 PLN' },
+    { label: 'Zrealizowany przy wykupach', value: '+2 159,70 PLN' },
+  ],
+};
+
+export type FizOp = { id: string; date: string; type: string; instrument: string; account: string; amount: string; negative?: boolean; status: string };
+
+export const FIZ_OPS: FizOp[] = [
+  { id: 'f1', date: '19.11.2026', type: 'Wykup certyfikatów', instrument: 'Rockbridge FIZ · 60 szt.', account: 'Główny', amount: '+6 500,00 EUR', status: 'Rozliczone' },
+  { id: 'f2', date: '30.09.2026', type: 'Wypłata dochodu', instrument: 'Fundusz Obligacji Korporacyjnych FIZ', account: 'Główny', amount: '+2 840,10 PLN', status: 'Rozliczone' },
+  { id: 'f3', date: '20.08.2026', type: 'Nabycie certyfikatów', instrument: 'Fundusz Obligacji Strategicznych FIZ · 80 szt.', account: 'Główny', amount: '−100 000,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'f4', date: '30.06.2026', type: 'Wypłata dochodu', instrument: 'Fundusz Obligacji Korporacyjnych FIZ', account: 'Główny', amount: '+2 840,10 PLN', status: 'Rozliczone' },
+  { id: 'f5', date: '31.03.2026', type: 'Wypłata dochodu', instrument: 'Fundusz Obligacji Korporacyjnych FIZ', account: 'Główny', amount: '+2 800,10 PLN', status: 'Rozliczone' },
+  { id: 'f6', date: '12.03.2026', type: 'Nabycie certyfikatów', instrument: 'Fundusz Obligacji Dużych Spółek FIZ · 50 szt.', account: 'Główny', amount: '−50 000,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'f7', date: '15.01.2026', type: 'Nabycie certyfikatów', instrument: 'Fundusz Obligacji Korporacyjnych II FIZ · 100 szt.', account: 'Główny', amount: '−100 000,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'f8', date: '15.12.2025', type: 'Nabycie certyfikatów', instrument: 'Fundusz Obligacji Korporacyjnych FIZ · 120 szt.', account: 'Główny', amount: '−153 864,00 PLN', negative: true, status: 'Rozliczone' },
+  { id: 'f9', date: '14.03.2024', type: 'Nabycie certyfikatów', instrument: 'Rockbridge FIZ · 60 szt.', account: 'Główny', amount: '−6 000,00 EUR', negative: true, status: 'Rozliczone' },
+];
+
+export const FIZ_CLOSED = [
+  { id: 'c1', name: 'Rockbridge FIZ', sub: 'Główny · wykup certyfikatów', period: '03.2024 – 11.2026', periodSub: '2 lata 8 miesięcy', count: '60 szt.', invested: '6 000,00 EUR', received: '6 500,00 EUR', result: '+500,00 EUR', irr: '3,04%' },
+];
+
+export const FIZ_KONTA = [{ id: 'glowny', name: 'Główny', number: '00-00-006858', meta: '4 fundusze' }];
