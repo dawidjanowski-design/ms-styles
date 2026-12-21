@@ -21,7 +21,8 @@ const TONE: Record<string, 'pending' | 'blocked' | 'done'> = {
   Rozliczone: 'done',
 };
 
-export function OpStatus({ status }: { status: string }) {
+/* label — inny tekst przy tym samym tonie (np. „Złożone · 120 szt.” w tonie „Rozliczone”). */
+export function OpStatus({ status, label }: { status: string; label?: string }) {
   const tone = TONE[status] ?? 'blocked';
   return (
     <span className={`opStatus opStatus--${tone}`}>
@@ -32,7 +33,7 @@ export function OpStatus({ status }: { status: string }) {
       ) : (
         <span className="opStatus__dot" aria-hidden="true" />
       )}
-      {status}
+      {label ?? status}
     </span>
   );
 }

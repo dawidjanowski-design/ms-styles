@@ -2,8 +2,8 @@
    korporacyjnych (wireframe B07 w Figmie). Zamiast serii: fundusze i certyfikaty,
    zamiast zapadalnosci: okna wykupu, zamiast odsetek: dochody wyplacane przez fundusze. */
 
-import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Download } from '../icons/Feather';
+import { createContext, useContext, useMemo, useState } from 'react';
+import { Check, ChevronDown, ChevronRight, Download } from '../icons/Feather';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -13,6 +13,9 @@ import { useScreenBarV10 } from './ScreenBarV10';
 import { ClassSwitch, Tooltip } from './CorpBondsV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
+import { Modal } from './Modal';
+import { AmountInput } from './Inputs';
+import { parseZl } from './kwota';
 import { zl } from './kwota';
 import { FIZ_CLOSED, FIZ_FUNDS, FIZ_INCOME_12M, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
 
@@ -27,6 +30,12 @@ const wartosc = FIZ_FUNDS.reduce((a, f) => a + fizValue(f), 0);
 const koszt = FIZ_FUNDS.reduce((a, f) => a + f.cost, 0);
 const certyfikaty = FIZ_FUNDS.reduce((a, f) => a + f.count, 0);
 const dochody12m = FIZ_INCOME_12M.reduce((a, m) => a + m.value, 0);
+/* Zlozone zadania wykupu (id funduszu -> liczba certyfikatow) — wspolne dla kart ekranu. */
+type Zadania = { zlozone: Record<string, number>; otworz: (id?: string) => void };
+const ZadaniaCtx = createContext<Zadania>({ zlozone: {}, otworz: () => {} });
+const DZIS = '20261120';
+const otwarteOkno = (f: FizFund) => klucz(f.window) === klucz(najblizsze.window) && klucz(f.windowRequest) >= DZIS;
+
 const najblizsze = [...FIZ_FUNDS].sort((a, b) => klucz(a.window).localeCompare(klucz(b.window)))[0];
 
 function Summary() {
@@ -70,7 +79,7 @@ function Summary() {
           Rachunki<strong>{FIZ_KONTA.length}</strong>
         </span>
         <span className="corpCounter">
-          Żądania wykupu w realizacji<strong>0</strong>
+          Żądania wykupu w realizacji<strong>{Object.keys(useContext(ZadaniaCtx).zlozone).length}</strong>
         </span>
       </div>
     </section>
@@ -235,19 +244,31 @@ function Analysis() {
 /* Okna wykupu — w FIZ certyfikaty odkupuje sie tylko w wyznaczone dni wyceny;
    zadanie trzeba zlozyc wczesniej. Zastepuje zapadalnosc z ekranow obligacji. */
 function Windows() {
-  const dzis = '20261120';
+  const { zlozone, otworz } = useContext(ZadaniaCtx);
   const wiersze = [...FIZ_FUNDS].sort((a, b) => klucz(a.window).localeCompare(klucz(b.window)) || fizValue(b) - fizValue(a));
-  const graniczna = klucz(najblizsze.window);
+  const otwarte = FIZ_FUNDS.filter((f) => otwarteOkno(f) && !zlozone[f.id]);
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Okna wykupu</h2>
+          {otwarte.length > 0 && (
+            <p className="corpSection__sub">
+              Wykup {najblizsze.window} · żądania przyjmujemy do {najblizsze.windowRequest}
+            </p>
+          )}
         </div>
-        <button type="button" className="selectBtn">
-          Najbliższe 12 miesięcy
-          <ChevronDown size={14} className="icon--muted" />
-        </button>
+        <div className="corpSection__actions">
+          <button type="button" className="selectBtn">
+            Najbliższe 12 miesięcy
+            <ChevronDown size={14} className="icon--muted" />
+          </button>
+          {otwarte.length > 0 && (
+            <button type="button" className="btn btn--primary" onClick={() => otworz()}>
+              Złóż żądanie wykupu
+            </button>
+          )}
+        </div>
       </div>
       <div className="corpCard corpShell">
         <div className="corpShell__inner">
@@ -260,7 +281,8 @@ function Windows() {
               <span className="is-num">Status</span>
             </div>
             {wiersze.map((f) => {
-              const otwarte = klucz(f.window) === graniczna && klucz(f.windowRequest) >= dzis;
+              const otw = otwarteOkno(f);
+              const z = zlozone[f.id];
               return (
                 <div className="opsRow fizWin" key={f.id}>
                   <span className="opsRow__name">
@@ -273,11 +295,13 @@ function Windows() {
                   <span className="is-num">{f.window}</span>
                   <span className="is-num">{f.windowPayout}</span>
                   <span className="is-num opsRow__status">
-                    {otwarte ? (
-                      <span className="opStatus opStatus--pending">
+                    {z ? (
+                      <OpStatus status="Rozliczone" label={`Złożone · ${z} szt.`} />
+                    ) : otw ? (
+                      <button type="button" className="opStatus opStatus--pending fizWin__open" onClick={() => otworz(f.id)}>
                         <span className="opStatus__dot" aria-hidden="true" />
                         Otwarte do {f.windowRequest.slice(0, 5)}
-                      </span>
+                      </button>
                     ) : (
                       'Jeszcze nieotwarte'
                     )}
@@ -290,14 +314,139 @@ function Windows() {
         <div className="corpShell__foot">
           <div className="corpSection__foot corpShell__row">
             <span className="corpNote">Kwota wykupu = liczba certyfikatów × wycena z dnia wykupu</span>
-            <span className="corpLink" role="link" tabIndex={0}>
-              Złóż żądanie wykupu
-              <ChevronRight size={14} />
-            </span>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/* Zadanie wykupu: fundusz z otwartym oknem i liczba certyfikatow → potwierdzenie → przyjete. */
+function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () => void; onDone: (id: string, n: number) => void }) {
+  const { zlozone } = useContext(ZadaniaCtx);
+  const lista = FIZ_FUNDS.filter((x) => otwarteOkno(x) && !zlozone[x.id]);
+  const [krok, setKrok] = useState<1 | 2 | 3>(1);
+  const [id, setId] = useState(start && lista.some((x) => x.id === start) ? start : lista[0].id);
+  const [ile, setIle] = useState('');
+  const f = FIZ_FUNDS.find((x) => x.id === id) ?? lista[0];
+  const n = Math.floor(parseZl(ile));
+  const blad = n > f.count ? `Masz ${f.count} szt. certyfikatów tego funduszu.` : undefined;
+  const ok = n > 0 && !blad;
+  const sub = `Wykup ${f.window} · żądania do ${f.windowRequest}`;
+  const rows: [string, string][] = [
+    ['Fundusz', f.name],
+    ['Liczba certyfikatów', `${n} szt. z ${f.count}`],
+    ['Szacunkowa kwota', `${pln(n * f.price)} wg wyceny z ${f.priceDate}`],
+    ['Dzień wykupu', f.window],
+    ['Środki na rachunku', `${f.account} · do ${f.windowPayout}`],
+  ];
+  if (krok === 3)
+    return (
+      <Modal title="Żądanie złożone" sub={f.name} size="sm" bodyClassName="amModal__body" onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
+        <div className="cfDone amDone">
+          <span className="cfDone__icon" aria-hidden="true">
+            <Check size={22} />
+          </span>
+          <h3 className="cfDone__title">Przyjęliśmy żądanie wykupu</h3>
+          <p className="cfDone__sub">
+            Fundusz odkupi {n} szt. certyfikatów {f.window} po wycenie z tego dnia. Środki trafią na rachunek {f.account} do {f.windowPayout}.
+          </p>
+        </div>
+      </Modal>
+    );
+  if (krok === 2)
+    return (
+      <Modal
+        title="Potwierdź żądanie wykupu"
+        sub={sub}
+        size="sm"
+        bodyClassName="amModal__body"
+        onClose={onClose}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={() => setKrok(1)}>
+              Wstecz
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                onDone(f.id, n);
+                setKrok(3);
+              }}
+            >
+              Potwierdzam
+            </button>
+          </>
+        }
+      >
+        <div className="cfData amRows">
+          {rows.map(([l, v]) => (
+            <div className="cfData__row cfData__row--plain" key={l}>
+              <span className="cfData__label">{l}</span>
+              <span className="cfData__value">{v}</span>
+            </div>
+          ))}
+        </div>
+      </Modal>
+    );
+  return (
+    <Modal
+      title="Złóż żądanie wykupu"
+      sub={sub}
+      size="sm"
+      bodyClassName="amModal__body"
+      onClose={onClose}
+      hint={n > 0 && !blad ? `Szacunkowo ${pln(n * f.price)} wg wyceny z ${f.priceDate}` : undefined}
+      foot={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Anuluj
+          </button>
+          <button type="button" className="btn btn--primary" aria-disabled={!ok} onClick={() => ok && setKrok(2)}>
+            Dalej
+          </button>
+        </>
+      }
+    >
+      <span className="cfField__label">Fundusz</span>
+      <div className="amRadios">
+        {lista.map((x) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={x.id === f.id}
+            key={x.id}
+            className={`cfAcct amRadio ${x.id === f.id ? 'is-on' : ''}`}
+            onClick={() => {
+              setId(x.id);
+              setIle('');
+            }}
+          >
+            <span className="cfAcct__dot" aria-hidden="true" />
+            <span className="cfAcct__text">
+              <span className="cfAcct__name">{x.name}</span>
+              <span className="cfAcct__sub">
+                {x.count} szt. · wycena {pln(x.price)} z {x.priceDate}
+              </span>
+            </span>
+            <span className="cfAcct__name">{pln(fizValue(x))}</span>
+          </button>
+        ))}
+      </div>
+      <span className="cfField__label amLabel">Liczba certyfikatów</span>
+      <AmountInput
+        size="lg"
+        integer
+        currency="szt."
+        placeholder="0"
+        value={ile}
+        onChange={setIle}
+        error={blad}
+        hint={`Masz ${f.count} szt.`}
+        chips={[{ label: `Wszystkie — ${f.count} szt.`, value: f.count }]}
+      />
+    </Modal>
   );
 }
 
@@ -417,8 +566,11 @@ function Ops() {
 export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
   const KONTA: AccountOption[] = FIZ_KONTA;
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
+  const [zlozone, setZlozone] = useState<Record<string, number>>({});
+  const [okno, setOkno] = useState<{ start?: string } | null>(null);
   const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fiz" title={TITLE} onOpenClass={onOpenClass} />, [konta.length]);
   return (
+    <ZadaniaCtx.Provider value={{ zlozone, otworz: (id) => setOkno({ start: id }) }}>
     <div className="screenOuter fizScreen">
       {bar}
       <div className="screen">
@@ -448,6 +600,8 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <Ops />
         </div>
       </div>
+      {okno && <ZadanieOkno start={okno.start} onClose={() => setOkno(null)} onDone={(id, n) => setZlozone((z) => ({ ...z, [id]: n }))} />}
     </div>
+    </ZadaniaCtx.Provider>
   );
 }
