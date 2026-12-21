@@ -105,6 +105,9 @@ export default function App() {
     }
   };
 
+  /* Przelacznik klasy w naglowku ekranu: Asset Management ma wlasny ekran (lista strategii). */
+  const openClass = (id: string) => setScreen(id === 'am' ? { name: 'am' } : { name: 'asset', id });
+
   useEffect(() => {
     document.documentElement.setAttribute('data-style', styleId);
     document.documentElement.setAttribute('data-variant', picked);
@@ -203,20 +206,20 @@ export default function App() {
         <SkarbBondsV10
           client={client}
           onBack={() => setScreen({ name: 'portfel' })}
-          onOpenClass={(id) => setScreen({ name: 'asset', id })}
+          onOpenClass={openClass}
         />
       )}
       {/* Nr 13: Fundusze Inwestycyjne Zamkniete (wireframe B07). */}
       {screen.name === 'asset' && styleId === '10' && screen.id === 'fiz' && (
-        <FizV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={(id) => setScreen({ name: 'asset', id })} />
+        <FizV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={openClass} />
       )}
       {/* Nr 13: Fundusze Inwestycyjne Otwarte (wireframe B06). */}
       {screen.name === 'asset' && styleId === '10' && screen.id === 'fio' && (
-        <FioV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={(id) => setScreen({ name: 'asset', id })} />
+        <FioV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={openClass} />
       )}
       {screen.name === 'asset' && styleId === '10' && !['skarb', 'fiz', 'fio'].includes(screen.id) && (
         <CorpBondsV10
-          onOpenClass={(id) => setScreen({ name: 'asset', id })}
+          onOpenClass={openClass}
           currency={currency}
           onCurrencyChange={setCurrency}
           onBack={() => setScreen({ name: 'portfel' })}

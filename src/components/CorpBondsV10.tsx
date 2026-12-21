@@ -160,7 +160,7 @@ export function ClassSwitch({
                 key={k.id}
                 className={`classSw__item ${cur ? 'is-active' : ''}`}
                 aria-current={cur ? 'page' : undefined}
-                disabled={!cur && !(DETAIL_ASSETS.has(k.id) && onOpenClass)}
+                disabled={!cur && !((DETAIL_ASSETS.has(k.id) || k.id === 'am') && onOpenClass)}
                 onClick={() => {
                   setOpen(false);
                   if (!cur) onOpenClass?.(k.id);
