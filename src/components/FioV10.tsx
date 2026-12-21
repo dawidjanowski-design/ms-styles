@@ -3,8 +3,8 @@
    codzienna), zamiast odsetek: zmiana wyceny, bez okien wykupu (odkupienie w kazdy dzien
    wyceny). */
 
-import { useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, Download, Maximize2 } from '../icons/Feather';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -15,8 +15,13 @@ import { ClassSwitch } from './CorpBondsV10';
 import { FundAnalysisV10 } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
-import { zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_KONTA, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund } from '../data/fioV10';
+import { Modal } from './Modal';
+import { AmountInput } from './Inputs';
+import { parseZl, zl } from './kwota';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_KONTA, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+
+/* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
+const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
 
 const TITLE = 'Fundusze Inwestycyjne Otwarte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -67,7 +72,7 @@ function Summary() {
           Rachunki<strong>{rachunki.size}</strong>
         </span>
         <span className="corpCounter">
-          Zlecenia w realizacji<strong>{FIO_ORDERS.length}</strong>
+          Zlecenia w realizacji<strong>{useContext(ZleceniaCtx).length}</strong>
         </span>
       </div>
     </section>
@@ -162,7 +167,8 @@ function Structure({ scope }: { scope: ReactNode }) {
 /* Zlecenia nabycia i odkupienia zlozone, a jeszcze nie wycenione — jednostki fundusz
    przydziela po najblizszym dniu wyceny. Sekcja tylko, gdy cos czeka. */
 function Orders() {
-  if (FIO_ORDERS.length === 0) return null;
+  const zlecenia = useContext(ZleceniaCtx);
+  if (zlecenia.length === 0) return null;
   return (
     <section className="corpSection">
       <div className="corpSection__head">
@@ -180,7 +186,7 @@ function Orders() {
               <span className="is-num">Kwota</span>
               <span className="is-num">Status</span>
             </div>
-            {FIO_ORDERS.map((o) => (
+            {zlecenia.map((o) => (
               <div className="opsRow" key={o.id}>
                 <span>{o.date}</span>
                 <OpType type={o.type} negative={o.amount.startsWith('−')} />
@@ -319,11 +325,144 @@ function Ops() {
   );
 }
 
+/* Pozycja = fundusz na konkretnym rachunku (ten sam fundusz moze byc na Glownym i IKE). */
+type Pozycja = { key: string; fund: FioFund; account: string; units: number; value: number };
+const POZYCJE: Pozycja[] = FIO_FUNDS.flatMap((f) => f.accounts.map((a) => ({ key: `${f.id}-${a.name}`, fund: f, account: a.name, units: a.units, value: a.value })));
+
+function OdkupienieOkno({ onClose, onDone }: { onClose: () => void; onDone: (o: FioOrder) => void }) {
+  const [krok, setKrok] = useState<1 | 2 | 3>(1);
+  const [key, setKey] = useState(POZYCJE[0].key);
+  const [kwota, setKwota] = useState('');
+  const p = POZYCJE.find((x) => x.key === key) ?? POZYCJE[0];
+  const v = parseZl(kwota);
+  const wszystko = v >= p.value;
+  const blad = v > p.value ? `Na tym rachunku masz ${pln(p.value)} w tym funduszu.` : undefined;
+  const ok = v > 0 && !blad;
+  const sub = `Wycena jednostek codziennie · ostatnia z ${FIO_PRICE_DATE}`;
+  const rows: [string, string][] = [
+    ['Fundusz', p.fund.name],
+    ['Rachunek', p.account],
+    ['Kwota odkupienia', wszystko ? `${pln(p.value)} · wszystkie jednostki` : pln(v)],
+    ['Jednostki', `ok. ${jedn(wszystko ? p.units : v / p.fund.price)} wg wyceny z ${FIO_PRICE_DATE}`],
+    ['Realizacja', 'po najbliższym dniu wyceny'],
+  ];
+  if (krok === 3)
+    return (
+      <Modal title="Zlecenie złożone" sub={p.fund.name} size="sm" bodyClassName="formBody" onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
+        <div className="cfDone cfDone--modal">
+          <span className="cfDone__icon" aria-hidden="true">
+            <Check size={22} />
+          </span>
+          <h3 className="cfDone__title">Przyjęliśmy zlecenie odkupienia</h3>
+          <p className="cfDone__sub">
+            Fundusz odkupi jednostki po najbliższym dniu wyceny, po cenie z tego dnia. Środki trafią na rachunek {p.account}.
+          </p>
+        </div>
+      </Modal>
+    );
+  if (krok === 2)
+    return (
+      <Modal
+        title="Potwierdź zlecenie odkupienia"
+        sub={sub}
+        size="sm"
+        bodyClassName="formBody"
+        onClose={onClose}
+        foot={
+          <>
+            <button type="button" className="btn" onClick={() => setKrok(1)}>
+              Wstecz
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                onDone({ id: `n${Date.now()}`, date: '21.12.2026', type: 'Zlecenie odkupienia', fund: p.fund.name, account: p.account, amount: `+${pln(wszystko ? p.value : v)}`, status: 'W rozliczeniu' });
+                setKrok(3);
+              }}
+            >
+              Potwierdzam
+            </button>
+          </>
+        }
+      >
+        <div className="cfData cfData--plain">
+          {rows.map(([l, w]) => (
+            <div className="cfData__row cfData__row--plain" key={l}>
+              <span className="cfData__label">{l}</span>
+              <span className="cfData__value">{w}</span>
+            </div>
+          ))}
+        </div>
+      </Modal>
+    );
+  return (
+    <Modal
+      title="Zleć odkupienie"
+      sub={sub}
+      size="sm"
+      bodyClassName="formBody"
+      onClose={onClose}
+      hint={ok ? `Ok. ${jedn(wszystko ? p.units : v / p.fund.price)} wg wyceny z ${FIO_PRICE_DATE}` : undefined}
+      foot={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Anuluj
+          </button>
+          <button type="button" className="btn btn--primary" aria-disabled={!ok} onClick={() => ok && setKrok(2)}>
+            Dalej
+          </button>
+        </>
+      }
+    >
+      <span className="cfField__label">Fundusz</span>
+      <div className="optList">
+        {POZYCJE.map((x) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={x.key === p.key}
+            key={x.key}
+            className={`cfAcct optList__item ${x.key === p.key ? 'is-on' : ''}`}
+            onClick={() => {
+              setKey(x.key);
+              setKwota('');
+            }}
+          >
+            <span className="cfAcct__dot" aria-hidden="true" />
+            <span className="cfAcct__text">
+              <span className="cfAcct__name">{x.fund.name}</span>
+              <span className="cfAcct__sub">
+                {x.account} · {jedn(x.units)}
+              </span>
+            </span>
+            <span className="cfAcct__name">{pln(x.value)}</span>
+          </button>
+        ))}
+      </div>
+      <span className="cfField__label cfField__label--gap">Kwota odkupienia</span>
+      <AmountInput
+        size="lg"
+        currency="PLN"
+        placeholder="0,00"
+        value={kwota}
+        onChange={setKwota}
+        error={blad}
+        hint={`Masz ${pln(p.value)} na rachunku ${p.account}`}
+        chips={[{ label: `Wszystkie jednostki — ${pln(p.value)}`, value: p.value }]}
+      />
+    </Modal>
+  );
+}
+
 export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
   const KONTA: AccountOption[] = FIO_KONTA;
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
+  const [nowe, setNowe] = useState<FioOrder[]>([]);
+  const [okno, setOkno] = useState(false);
   const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fio" title={TITLE} onOpenClass={onOpenClass} />, [konta.length]);
   return (
+    <ZleceniaCtx.Provider value={[...nowe, ...FIO_ORDERS]}>
     <div className="screenOuter fioScreen">
       {bar}
       <div className="screen">
@@ -342,6 +481,9 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
+                <button type="button" className="btn btn--primary" onClick={() => setOkno(true)}>
+                  Zleć odkupienie
+                </button>
               </div>
             </div>
           </div>
@@ -364,6 +506,8 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <Ops />
         </div>
       </div>
+      {okno && <OdkupienieOkno onClose={() => setOkno(false)} onDone={(o) => setNowe((z) => [o, ...z])} />}
     </div>
+    </ZleceniaCtx.Provider>
   );
 }
