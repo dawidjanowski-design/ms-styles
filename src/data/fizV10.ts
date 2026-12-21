@@ -125,3 +125,6 @@ export const FIZ_EARLIER: { label: string; gain: number; income: number }[] = [
 ];
 export const FIZ_IRR = { '24M': '+7,35%', 'Od początku': '+7,41%' } as const;
 export const FIZ_REALIZED = 2159.7;
+/* „Aktualnie posiadane” w Analizie: bez wykupionego Rockbridge FIZ (zrealizowany 2 159,70 PLN).
+   ZALOZENIE SZKICU: stopy zwrotu samych posiadanych certyfikatow. */
+export const FIZ_IRR_HELD = { '12M': '+6,49%', '24M': '+7,03%', 'Od początku': '+7,15%' } as const;

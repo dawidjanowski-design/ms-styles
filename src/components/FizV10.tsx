@@ -10,7 +10,7 @@ import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { ClassSwitch } from './CorpBondsV10';
-import { FundAnalysisV10, type FundPeriod } from './FundAnalysisV10';
+import { FundAnalysisV10, type FundPeriod, type FundZakres } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
@@ -18,7 +18,7 @@ import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
-import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
+import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_IRR_HELD, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
 
 const TITLE = 'Fundusze Inwestycyjne Zamknięte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -44,10 +44,11 @@ const MIESIACE = [
   ...FIZ_EARLIER,
   ...FIZ_INCOME_12M.map((m, i) => ({ label: m.label, gain: FIZ_GAIN_12M[i], income: m.value })),
 ];
-function okresFiz(range: string, n: number, irr: string): FundPeriod {
+function okresFiz(range: string, n: number, irr: string, posiadane = false): FundPeriod {
   const mies = MIESIACE.slice(-n);
   const zmiana = mies.reduce((a, m) => a + m.gain, 0);
   const doch = mies.reduce((a, m) => a + m.income, 0);
+  const zreal = posiadane ? 0 : FIZ_REALIZED;
   return {
     range,
     months: mies.map((m) => m.label),
@@ -57,18 +58,26 @@ function okresFiz(range: string, n: number, irr: string): FundPeriod {
     ],
     value: plnZnak(zmiana + doch),
     irr,
-    result: plnZnak(zmiana + doch + FIZ_REALIZED),
+    result: plnZnak(zmiana + doch + zreal),
+    resultSub: posiadane ? 'posiadane certyfikaty, bez wykupionych' : 'wycena, dochody i wykupy',
     parts: [
       { label: 'Zmiana wyceny certyfikatów', value: plnZnak(zmiana) },
       { label: 'Dochody wypłacone przez fundusze', value: plnZnak(doch) },
-      { label: 'Zrealizowany przy wykupach', value: plnZnak(FIZ_REALIZED) },
+      ...(posiadane ? [] : [{ label: 'Zrealizowany przy wykupach', value: plnZnak(FIZ_REALIZED) }]),
     ],
   };
 }
-const OKRESY: Record<string, FundPeriod> = {
-  '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_RESULT.irr),
-  '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR['24M']),
-  'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR['Od początku']),
+const OKRESY: Record<FundZakres, Record<string, FundPeriod>> = {
+  'Wszystkie pozycje': {
+    '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_RESULT.irr),
+    '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR['24M']),
+    'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR['Od początku']),
+  },
+  'Aktualnie posiadane': {
+    '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_IRR_HELD['12M'], true),
+    '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR_HELD['24M'], true),
+    'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR_HELD['Od początku'], true),
+  },
 };
 
 function Summary() {
@@ -535,7 +544,6 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             okresy={OKRESY}
             title="Zmiana wyceny i dochody"
             sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
-            resultSub="wycena, dochody i wykupy"
           />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Windows />

@@ -21,24 +21,25 @@ export type FundPeriod = {
   irr: string;
   result: string;
   parts: { label: string; value: string }[];
+  /** podpis pod wynikiem, np. „wycena i odkupienia” */
+  resultSub: string;
 };
+export type FundZakres = 'Wszystkie pozycje' | 'Aktualnie posiadane';
 
 export function FundAnalysisV10({
   okresy,
   title,
   sub,
-  resultSub,
 }: {
-  /** pigulka okresu -> dane tego okresu */
-  okresy: Record<string, FundPeriod>;
+  /** zakres pozycji -> pigulka okresu -> dane; „Aktualnie posiadane” bez wyniku z pozycji zamknietych */
+  okresy: Record<FundZakres, Record<string, FundPeriod>>;
   title: string;
   sub: string;
-  resultSub: string;
 }) {
-  const [zakres, setZakres] = useState('Wszystkie pozycje');
-  const [okres, setOkres] = useState(Object.keys(okresy)[0]);
+  const [zakres, setZakres] = useState<FundZakres>('Wszystkie pozycje');
+  const [okres, setOkres] = useState(Object.keys(okresy['Wszystkie pozycje'])[0]);
   const [hot, setHot] = useState<number | null>(null);
-  const { range, months, series, value, irr, result, parts } = okresy[okres];
+  const { range, months, series, value, irr, result, parts, resultSub } = okresy[zakres][okres];
   /* Przy dluzszych okresach podpisy tylko co kwartal (I, IV, VII, X), styczen z rokiem. */
   const podpis = (m: string) => {
     const [mc, rok] = m.split(' ');
@@ -67,8 +68,8 @@ export function FundAnalysisV10({
           <span className="result__period">{range}</span>
         </div>
         <div className="corpSection__actions">
-          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
-          <Pills items={Object.keys(okresy)} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
+          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={(z) => setZakres(z as FundZakres)} />
+          <Pills items={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
         </div>
       </div>
       <div className="corpWidgets fundAnalysis">

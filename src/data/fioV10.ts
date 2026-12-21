@@ -121,3 +121,6 @@ export const FIO_GAIN_2025: { label: string; value: number }[] = [
 ];
 export const FIO_IRR_SINCE_START = '+4,11%';
 export const FIO_REALIZED = 3720;
+/* „Aktualnie posiadane” w Analizie: bez odkupionego Skarbiec Konserwatywny (zrealizowany
+   3 720 PLN). ZALOZENIE SZKICU: stopy zwrotu samych posiadanych jednostek. */
+export const FIO_IRR_HELD = { '12M': '+3,62%', 'dłużej': '+3,63%' } as const;
