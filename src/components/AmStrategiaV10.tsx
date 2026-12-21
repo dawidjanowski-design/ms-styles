@@ -105,7 +105,7 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
                   <strong>{S.oplaty.wplywPp.toFixed(2).replace('.', ',').replace('-', '−')} p.p.</strong>
                 </div>
               </div>
-              <Note className="amNote">Stopa zwrotu +{pct(S.ytd, 2)} podana na górze jest już po opłatach.</Note>
+              <Note className="ofNote--flush">Stopa zwrotu +{pct(S.ytd, 2)} podana na górze jest już po opłatach.</Note>
             </section>
           </div>
 
@@ -211,7 +211,7 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
 
 function Okno({ title, sub, children, foot, hint, onClose }: { title: string; sub: string; children: ReactNode; foot: ReactNode; hint?: ReactNode; onClose: () => void }) {
   return (
-    <Modal title={title} sub={sub} size="sm" bodyClassName="amModal__body" foot={foot} hint={hint} onClose={onClose}>
+    <Modal title={title} sub={sub} size="sm" bodyClassName="formBody" foot={foot} hint={hint} onClose={onClose}>
       {children}
     </Modal>
   );
@@ -223,7 +223,7 @@ function Kwota({ value, onChange, error, hint }: { value: string; onChange: (v: 
 
 function Wiersze({ rows }: { rows: [string, string][] }) {
   return (
-    <div className="cfData amRows">
+    <div className="cfData cfData--plain">
       {rows.map(([l, v]) => (
         <div className="cfData__row cfData__row--plain" key={l}>
           <span className="cfData__label">{l}</span>
@@ -236,7 +236,7 @@ function Wiersze({ rows }: { rows: [string, string][] }) {
 
 function Gotowe({ title, text }: { title: string; text: string }) {
   return (
-    <div className="cfDone amDone">
+    <div className="cfDone cfDone--modal">
       <span className="cfDone__icon" aria-hidden="true">
         <Check size={22} />
       </span>
@@ -294,7 +294,7 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
             ['Kiedy zainwestujemy', 'przy najbliższej wycenie, zwykle 2 dni robocze'],
           ]}
         />
-        <Note className="amNote">
+        <Note className="ofNote--flush">
           Środki rozdzielimy zgodnie ze składem strategii: {S.ekspozycja.map((e) => `${e.name.toLowerCase()} ${pct((e.value / S.value) * 100)}`).join(' · ')}. Dopłata nie zmienia poziomu ryzyka ani benchmarku.
         </Note>
       </Okno>
@@ -318,10 +318,10 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
     >
       <span className="cfField__label">Kwota dopłaty</span>
       <Kwota value={kwota} onChange={setKwota} error={blad} hint={`Minimalna dopłata: ${pln(S.minDoplata)}`} />
-      <span className="cfField__label amLabel">Z którego rachunku</span>
-      <div className="amRadios">
+      <span className="cfField__label cfField__label--gap">Z którego rachunku</span>
+      <div className="optList">
         {lista.map((x) => (
-          <button type="button" role="radio" aria-checked={x.id === k.id} key={x.id} className={`cfAcct amRadio ${x.id === k.id ? 'is-on' : ''}`} onClick={() => setKonto(x.id)}>
+          <button type="button" role="radio" aria-checked={x.id === k.id} key={x.id} className={`cfAcct optList__item ${x.id === k.id ? 'is-on' : ''}`} onClick={() => setKonto(x.id)}>
             <span className="cfAcct__dot" aria-hidden="true" />
             <span className="cfAcct__text">
               <span className="cfAcct__name">{x.name}</span>
@@ -387,7 +387,7 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
             ['Kiedy', cel === 'glowny' ? 'od razu po wycenie' : 'do 2 dni roboczych'],
           ]}
         />
-        <Note className="amNote">Sprzedamy jednostki proporcjonalnie do składu strategii.</Note>
+        <Note className="ofNote--flush">Sprzedamy jednostki proporcjonalnie do składu strategii.</Note>
       </Okno>
     );
   return (
@@ -419,20 +419,20 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
         />
       )}
       {!czesciowa && (
-        <Note tone="warn" className="amNote">
+        <Note tone="warn" className="ofNote--flush">
           Wypłata częściowa nie jest dziś możliwa: po wypłacie minimum {pln(S.minWyplata)} wartość strategii spadłaby poniżej {pln(S.minWartosc)}. Możesz wypłacić całość — to zamyka strategię.
         </Note>
       )}
       <Checkbox variant="card" checked={calosc} disabled={!czesciowa} onChange={setCalosc} label={<>Wypłać całość — {pln(S.value)}</>} sub="Zamyka strategię i sprzedaje wszystkie jednostki" />
-      <span className="cfField__label amLabel">Na który rachunek</span>
-      <div className="amRadios">
+      <span className="cfField__label cfField__label--gap">Na który rachunek</span>
+      <div className="optList">
         {(
           [
             ['glowny', 'Rachunek główny', '00-00-006858', 'od razu po wycenie'],
             ['bank', `${BANK.name} · ${BANK.number}`, 'Rachunek zgłoszony w umowie', 'do 2 dni roboczych'],
           ] as const
         ).map(([id, n, s, t]) => (
-          <button type="button" role="radio" aria-checked={cel === id} key={id} className={`cfAcct amRadio ${cel === id ? 'is-on' : ''}`} onClick={() => setCel(id)}>
+          <button type="button" role="radio" aria-checked={cel === id} key={id} className={`cfAcct optList__item ${cel === id ? 'is-on' : ''}`} onClick={() => setCel(id)}>
             <span className="cfAcct__dot" aria-hidden="true" />
             <span className="cfAcct__text">
               <span className="cfAcct__name">{n}</span>

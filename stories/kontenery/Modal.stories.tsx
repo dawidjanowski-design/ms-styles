@@ -128,7 +128,7 @@ export const Potwierdzenie: S = {
             </button>
           }
         >
-          <div className="cfDone amDone">
+          <div className="cfDone cfDone--modal">
             <span className="cfDone__icon" aria-hidden="true">
               <Check size={22} />
             </span>

@@ -54,7 +54,7 @@ export function Modal({
 
   return (
     <div className="ofModal" role="dialog" aria-modal="true" aria-labelledby={id} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`ofModal__card ${size === 'sm' ? 'amModal' : ''}`} ref={card}>
+      <div className={`ofModal__card ${size === 'sm' ? 'ofModal__card--sm' : ''}`} ref={card}>
         <header className="ofModal__head">
           <div>
             <h2 className="ofModal__title" id={id}>

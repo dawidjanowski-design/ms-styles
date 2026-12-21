@@ -335,8 +335,8 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
   ];
   if (krok === 3)
     return (
-      <Modal title="Żądanie złożone" sub={f.name} size="sm" bodyClassName="amModal__body" onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
-        <div className="cfDone amDone">
+      <Modal title="Żądanie złożone" sub={f.name} size="sm" bodyClassName="formBody" onClose={onClose} foot={<button type="button" className="btn btn--primary" onClick={onClose}>Gotowe</button>}>
+        <div className="cfDone cfDone--modal">
           <span className="cfDone__icon" aria-hidden="true">
             <Check size={22} />
           </span>
@@ -353,7 +353,7 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
         title="Potwierdź żądanie wykupu"
         sub={sub}
         size="sm"
-        bodyClassName="amModal__body"
+        bodyClassName="formBody"
         onClose={onClose}
         foot={
           <>
@@ -373,7 +373,7 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
           </>
         }
       >
-        <div className="cfData amRows">
+        <div className="cfData cfData--plain">
           {rows.map(([l, v]) => (
             <div className="cfData__row cfData__row--plain" key={l}>
               <span className="cfData__label">{l}</span>
@@ -388,7 +388,7 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
       title="Złóż żądanie wykupu"
       sub={sub}
       size="sm"
-      bodyClassName="amModal__body"
+      bodyClassName="formBody"
       onClose={onClose}
       hint={n > 0 && !blad ? `Szacunkowo ${pln(n * f.price)} wg wyceny z ${f.priceDate}` : undefined}
       foot={
@@ -403,14 +403,14 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
       }
     >
       <span className="cfField__label">Fundusz</span>
-      <div className="amRadios">
+      <div className="optList">
         {lista.map((x) => (
           <button
             type="button"
             role="radio"
             aria-checked={x.id === f.id}
             key={x.id}
-            className={`cfAcct amRadio ${x.id === f.id ? 'is-on' : ''}`}
+            className={`cfAcct optList__item ${x.id === f.id ? 'is-on' : ''}`}
             onClick={() => {
               setId(x.id);
               setIle('');
@@ -427,7 +427,7 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
           </button>
         ))}
       </div>
-      <span className="cfField__label amLabel">Liczba certyfikatów</span>
+      <span className="cfField__label cfField__label--gap">Liczba certyfikatów</span>
       <AmountInput
         size="lg"
         integer

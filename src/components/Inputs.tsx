@@ -41,7 +41,7 @@ export function AmountInput({
     <>
       <label className="cfField">
         {label && <span className="cfField__label">{label}</span>}
-        <span className={`cfInput ${size === 'lg' ? 'amInput' : ''} ${readOnly ? 'is-static' : ''} ${blad ? 'is-error' : ''}`}>
+        <span className={`cfInput ${size === 'lg' ? 'cfInput--lg' : ''} ${readOnly ? 'is-static' : ''} ${blad ? 'is-error' : ''}`}>
           <input
             inputMode={integer ? 'numeric' : 'decimal'}
             placeholder={placeholder}

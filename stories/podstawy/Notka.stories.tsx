@@ -40,7 +40,7 @@ export const Przypis: S = {
 export const Notka: S = {
   render: () => (
     <Szer>
-      <Note className="amNote">Sprzedamy jednostki proporcjonalnie do składu strategii.</Note>
+      <Note className="ofNote--flush">Sprzedamy jednostki proporcjonalnie do składu strategii.</Note>
     </Szer>
   ),
 };
@@ -49,7 +49,7 @@ export const NotkaOstrzegawcza: S = {
   name: 'Notka ostrzegawcza',
   render: () => (
     <Szer>
-      <Note tone="warn" className="amNote">
+      <Note tone="warn" className="ofNote--flush">
         Propozycja nabycia trafia maksymalnie do 149 osób, dlatego miejsc jest mniej, a czas na odpowiedź krótszy niż przy emisji publicznej.
       </Note>
     </Szer>
@@ -60,10 +60,10 @@ export const NotkaZTytulem: S = {
   name: 'Notka z tytułem',
   render: () => (
     <Szer w={720}>
-      <Note className="amNote" title="Z IKE nie wypłacisz środków tak jak z rachunku maklerskiego.">
+      <Note className="ofNote--flush" title="Z IKE nie wypłacisz środków tak jak z rachunku maklerskiego.">
         Zwykła wypłata przed 60. rokiem życia oznacza utratę ulgi podatkowej dla całego rachunku. Pełną wypłatę złożysz u opiekuna.
       </Note>
-      <Note tone="warn" className="amNote" title="Wypłata częściowa nie jest dziś możliwa.">
+      <Note tone="warn" className="ofNote--flush" title="Wypłata częściowa nie jest dziś możliwa.">
         Po wypłacie minimum 20 000,00 PLN wartość strategii spadłaby poniżej 150 000,00 PLN. Możesz wypłacić całość — to zamyka strategię.
       </Note>
     </Szer>
@@ -78,7 +78,7 @@ export const NotkaDoZamkniecia: S = {
     return (
       <Szer w={720}>
         {on ? (
-          <Note tone="warn" className="amNote" title="Wypłata przed 60. rokiem życia oznacza utratę ulgi podatkowej." onClose={() => setOn(false)}>
+          <Note tone="warn" className="ofNote--flush" title="Wypłata przed 60. rokiem życia oznacza utratę ulgi podatkowej." onClose={() => setOn(false)}>
             Wypłata transferowa przenosi środki do innej instytucji prowadzącej IKE bez utraty ulgi. Pełną wypłatę złożysz u opiekuna.
           </Note>
         ) : (
