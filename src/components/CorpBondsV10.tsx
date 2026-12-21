@@ -35,7 +35,7 @@ import {
   type Wiersz,
 } from '../data/corpMath';
 import { CURRENCIES, type Currency } from '../data/currencies';
-import { Amount, Pills } from './ui';
+import { Amount, Pills, RollText } from './ui';
 import { CorpFullTableV10 } from './CorpFullTableV10';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { useScreenBarV10 } from './ScreenBarV10';
@@ -927,7 +927,7 @@ function Widgets() {
           >
             <h3 className="corpWidget__title">{w.title}</h3>
             <div className="corpWidget__value">
-              <TrendValue value={w.value} on={Boolean(w.trend)} />
+              <TrendValue value={w.value} on={Boolean(w.trend)} roll />
             </div>
             <span className="corpWidget__sub">{w.sub}</span>
 
@@ -941,7 +941,7 @@ function Widgets() {
                     <div className="corpPart" key={p.label}>
                       <span className="corpPart__label">{p.label}</span>
                       <span className={`corpPart__value ${p.negative ? 'is-negative' : ''}`}>
-                        {p.value}
+                        <RollText text={p.value} />
                       </span>
                     </div>
                   ))}
