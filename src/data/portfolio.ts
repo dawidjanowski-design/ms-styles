@@ -105,7 +105,7 @@ export const ASSETS: AssetClass[] = [
     amount: '590 610',
     amountDecimals: ',00 PLN',
     legendValue: '590 610 PLN',
-    colors: { '1': { chart: '#7e2cb1', chartFoot: '#7e22b6', legend: '#0aa6c8', card: '#ef4444' }, '2': { chart: '#11aebd', legend: '#11aebd', card: '#11aebd' }, '3': { chart: '#dad3fe', chartFoot: '#9b8cfa', legend: '#9b8cfa', card: '#9b8cfa' }, '4': { chart: '#f2ecde', chartFoot: '#e4b212', legend: '#e4b212', card: '#e4b212' } , '5': { chart: '#ef7744', legend: '#cf522e', card: '#ef7744' } },
+    colors: { '1': { chart: '#7e2cb1', chartFoot: '#7e22b6', legend: '#0aa6c8', card: '#ef4444' }, '2': { chart: '#2a9aa7', legend: '#2a9aa7', card: '#2a9aa7' }, '3': { chart: '#dad3fe', chartFoot: '#9b8cfa', legend: '#9b8cfa', card: '#9b8cfa' }, '4': { chart: '#f2ecde', chartFoot: '#e4b212', legend: '#e4b212', card: '#e4b212' } , '5': { chart: '#ef7744', legend: '#cf522e', card: '#ef7744' } },
     rows: [
       { label: 'Fundusze', value: '4' },
       { label: 'Ostatnia wycena', value: '19.11.2026' },
@@ -122,7 +122,7 @@ export const ASSETS: AssetClass[] = [
     amount: '421 864',
     amountDecimals: ',00 PLN',
     legendValue: '421 864 PLN',
-    colors: { '1': { chart: '#ef7744', legend: '#ef4444', card: '#e4b212' }, '2': { chart: '#e4b212', legend: '#e4b212', card: '#e4b212' }, '3': { chart: '#f9eaa7', chartFoot: '#ffdb32', legend: '#ffdb32', card: '#ffdb32' }, '4': { chart: '#f1def2', chartFoot: '#9712e4', legend: '#9712e4', card: '#9712e4' } , '5': { chart: '#e4b212', legend: '#e4b212', card: '#e4b212' } },
+    colors: { '1': { chart: '#ef7744', legend: '#ef4444', card: '#e4b212' }, '2': { chart: '#cc9a24', legend: '#cc9a24', card: '#cc9a24' }, '3': { chart: '#f9eaa7', chartFoot: '#ffdb32', legend: '#ffdb32', card: '#ffdb32' }, '4': { chart: '#f1def2', chartFoot: '#9712e4', legend: '#9712e4', card: '#9712e4' } , '5': { chart: '#e4b212', legend: '#e4b212', card: '#e4b212' } },
     rows: [
       { label: 'Fundusze', value: '4' },
       { label: 'Najbliższe okno wykupu', value: '31.12.2026' },

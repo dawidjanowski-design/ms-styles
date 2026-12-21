@@ -759,8 +759,8 @@
   --c-corp: #046816;
   --c-skarb: #0a21c8;
   --c-am: #b044ef;
-  --c-fio: #11aebd;
-  --c-fiz: #e4b212;
+  --c-fio: #2a9aa7; /* petrol — ten sam co slupki analizy FIO */
+  --c-fiz: #cc9a24; /* ochra — ten sam co slupki analizy FIZ */
   --c-cash: #9ec421;
   --c-cash-bg: #f2f5e3;
 }
