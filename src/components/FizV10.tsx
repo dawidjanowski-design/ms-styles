@@ -291,12 +291,9 @@ function Windows() {
                   <span className="is-num">{f.windowPayout}</span>
                   <span className="is-num opsRow__status">
                     {z ? (
-                      <OpStatus status="Rozliczone" label={`Złożone · ${z} szt.`} />
+                      <OpStatus tone="done" label={`Złożone · ${z} szt.`} />
                     ) : otw ? (
-                      <button type="button" className="opStatus opStatus--pending fizWin__open" onClick={() => otworz(f.id)}>
-                        <span className="opStatus__dot" aria-hidden="true" />
-                        Otwarte do {f.windowRequest.slice(0, 5)}
-                      </button>
+                      <OpStatus tone="pending" label={`Otwarte do ${f.windowRequest.slice(0, 5)}`} onClick={() => otworz(f.id)} />
                     ) : (
                       'Jeszcze nieotwarte'
                     )}

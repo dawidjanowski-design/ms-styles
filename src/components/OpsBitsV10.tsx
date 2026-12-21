@@ -21,11 +21,23 @@ const TONE: Record<string, 'pending' | 'blocked' | 'done'> = {
   Rozliczone: 'done',
 };
 
-/* label — inny tekst przy tym samym tonie (np. „Złożone · 120 szt.” w tonie „Rozliczone”). */
-export function OpStatus({ status, label }: { status: string; label?: string }) {
-  const tone = TONE[status] ?? 'blocked';
-  return (
-    <span className={`opStatus opStatus--${tone}`}>
+/* label — inny tekst przy tonie statusu (np. „Złożone · 120 szt.”); tone — ton bez nazwy statusu
+   z operacji (np. okno wykupu: „Otwarte do 15.12” w tonie oczekujacym); onClick — status
+   prowadzi do akcji (otwiera formularz), wtedy renderuje sie jako przycisk. */
+export function OpStatus({
+  status,
+  label,
+  tone: ton,
+  onClick,
+}: {
+  status?: string;
+  label?: string;
+  tone?: 'pending' | 'blocked' | 'done';
+  onClick?: () => void;
+}) {
+  const tone = ton ?? TONE[status ?? ''] ?? 'blocked';
+  const tresc = (
+    <>
       {tone === 'done' ? (
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -34,6 +46,13 @@ export function OpStatus({ status, label }: { status: string; label?: string }) 
         <span className="opStatus__dot" aria-hidden="true" />
       )}
       {label ?? status}
-    </span>
+    </>
+  );
+  return onClick ? (
+    <button type="button" className={`opStatus opStatus--${tone} opStatus--action`} onClick={onClick}>
+      {tresc}
+    </button>
+  ) : (
+    <span className={`opStatus opStatus--${tone}`}>{tresc}</span>
   );
 }

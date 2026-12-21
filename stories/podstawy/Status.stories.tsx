@@ -24,6 +24,18 @@ export const Wszystkie: S = {
     </div>
   ),
 };
+/** Status z własnym tekstem (`tone` + `label`) i status-akcja (`onClick`) — np. okna wykupu FIZ. */
+export const ZWlasnymTekstem: S = {
+  name: 'Z własnym tekstem i akcją',
+  render: () => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+      <OpStatus tone="pending" label="Otwarte do 15.12" onClick={() => {}} />
+      <OpStatus tone="done" label="Złożone · 120 szt." />
+      <span style={{ fontSize: 13, color: 'var(--muted)' }}>Jeszcze nieotwarte</span>
+    </div>
+  ),
+};
+
 export const TypOperacji: S = {
   name: 'Typ operacji',
   render: () => (

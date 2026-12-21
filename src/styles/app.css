@@ -4030,5 +4030,5 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fizCell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .fizCell__sub { font-size: 13px; color: var(--muted); }
 .opsRow.fizWin { grid-template-columns: minmax(0, 2.2fr) 1fr 1fr 1fr 1fr; }
-.fizWin__open { border: 0; font: inherit; cursor: pointer; }
-.fizWin__open:hover { filter: brightness(0.97); }
+.opStatus--action { border: 0; font-family: inherit; font-size: 13px; font-weight: 400; cursor: pointer; transition: filter 160ms var(--ease); }
+.opStatus--action:hover { filter: brightness(0.96); }
