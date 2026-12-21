@@ -4099,3 +4099,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   .fundChart__bars, .fundChart__axis { gap: 4px; }
   .fundResult .corpPart__value { white-space: nowrap; }
 }
+
+/* Liczba z przewijanymi cyframi w tekscie (RollText) — cyfry tabelaryczne, zeby nie drgala. */
+.rollText { display: inline-flex; white-space: pre; font-variant-numeric: tabular-nums; }

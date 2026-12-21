@@ -25,7 +25,7 @@ import {
   type CashCard,
   type Currency,
 } from '../data/currencies';
-import { Amount, KeyValue, Pills } from './ui';
+import { Amount, KeyValue, Pills, RollText } from './ui';
 import { InTransitDrawer } from './InTransit';
 import { useScreenBarV10 } from './ScreenBarV10';
 import { CashDrawerV10 } from './CashDrawerV10';
@@ -877,16 +877,16 @@ const isDate = (m: Metric) => /^\d{2}\.\d{2}\.\d{4}$/.test(m.value);
 
 /* Nr 10 (review 11f): przy wynikach i stopach zwrotu strzalka zamiast znaku
    +/−. Trojkat w gore zielony, w dol czerwony; liczba zostaje w kolorze tekstu. */
-export function TrendValue({ value, on }: { value: string; on: boolean }) {
+export function TrendValue({ value, on, roll = false }: { value: string; on: boolean; /** przewijane cyfry przy zmianie */ roll?: boolean }) {
   const m = on ? /^\s*([+−-])\s*(.*)$/.exec(value) : null;
-  if (!m) return <>{value}</>;
+  if (!m) return roll ? <RollText text={value} /> : <>{value}</>;
   const up = m[1] === '+';
   return (
     <span className={`trend trend--${up ? 'up' : 'down'}`}>
       <svg className="trend__icon" width={10} height={10} viewBox="0 0 10 10" role="img" aria-label={up ? 'wzrost' : 'spadek'}>
         <path d={up ? 'M5 1.5 9 7.5H1z' : 'M5 8.5 1 2.5h8z'} fill="currentColor" />
       </svg>
-      {m[2]}
+      {roll ? <RollText text={m[2]} /> : m[2]}
     </span>
   );
 }

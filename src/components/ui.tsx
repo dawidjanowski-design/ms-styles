@@ -7,7 +7,7 @@ import { CLIENTS, type ClientId } from '../data/clientsV10';
    a nowy wjezdza z dolu. Znaki bez zmiany stoja w miejscu, wiec przy zmianie
    waluty rusza sie tylko to, co faktycznie jest inne.
    Szerokosc trzymaja cyfry tabelaryczne — bez tego kwota by drgala. */
-function Roll({ text }: { text: string }) {
+export function Roll({ text }: { text: string }) {
   const [state, setState] = useState({ text, prev: text, gen: 0 });
 
   if (state.text !== text) {
@@ -49,6 +49,16 @@ function Roll({ text }: { text: string }) {
         );
       })}
     </>
+  );
+}
+
+/* Liczba w tekscie (stopa zwrotu, wynik, skladniki) z tym samym przewijaniem co kwota
+   — przy zmianie okresu albo zakresu zmienione znaki wjezdzaja od dolu. */
+export function RollText({ text }: { text: string }) {
+  return (
+    <span className="rollText">
+      <Roll text={text} />
+    </span>
   );
 }
 

@@ -3,7 +3,7 @@
    nadpisany na ekranie), druga seria (np. dochody FIZ) w jasnym odcieniu, ulozona na pierwszej. */
 
 import { useEffect, useRef, useState } from 'react';
-import { Pills } from './ui';
+import { Pills, RollText } from './ui';
 import { TrendValue } from './Portfolio';
 import { DropdownV10 } from './DropdownV10';
 import { Tooltip } from './CorpBondsV10';
@@ -77,7 +77,9 @@ export function FundAnalysisV10({
           <div className="fundAnalysis__head">
             <div>
               <h3 className="corpWidget__title">{title}</h3>
-              <div className="corpWidget__value">{value}</div>
+              <div className="corpWidget__value">
+                <RollText text={value} />
+              </div>
               <span className="corpWidget__sub">{sub}</span>
             </div>
             {series.length > 1 && (
@@ -144,14 +146,14 @@ export function FundAnalysisV10({
           <div className="fundResult__col">
             <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
             <div className="corpWidget__value">
-              <TrendValue value={irr} on />
+              <TrendValue value={irr} on roll />
             </div>
             <span className="corpWidget__sub">w skali roku, za wybrany okres</span>
           </div>
           <div className="fundResult__col fundResult__col--parts">
             <h3 className="corpWidget__title">Wynik portfela</h3>
             <div className="corpWidget__value">
-              <TrendValue value={result} on />
+              <TrendValue value={result} on roll />
             </div>
             <span className="corpWidget__sub">{resultSub}</span>
             <div className="divider" />
@@ -159,7 +161,9 @@ export function FundAnalysisV10({
               {parts.map((p) => (
                 <div className="corpPart" key={p.label}>
                   <span className="corpPart__label">{p.label}</span>
-                  <span className="corpPart__value">{p.value}</span>
+                  <span className="corpPart__value">
+                    <RollText text={p.value} />
+                  </span>
                 </div>
               ))}
             </div>
