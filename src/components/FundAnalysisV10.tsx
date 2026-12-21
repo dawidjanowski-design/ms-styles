@@ -2,7 +2,7 @@
    pod nim jedna karta z dwiema kolumnami — stopa zwrotu i wynik portfela. Slupki w kolorze klasy (--c-corp
    nadpisany na ekranie), druga seria (np. dochody FIZ) w jasnym odcieniu, ulozona na pierwszej. */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { DropdownV10 } from './DropdownV10';
@@ -41,6 +41,17 @@ export function FundAnalysisV10({
   const [zakres, setZakres] = useState('Wszystkie pozycje');
   const [okres, setOkres] = useState(Object.keys(okresy)[0]);
   const [hot, setHot] = useState<number | null>(null);
+  /* Wykres buduje sie, gdy wjedzie w widok, i od nowa po zmianie okresu. */
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [widac, setWidac] = useState(false);
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return setWidac(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setWidac(true), io.disconnect()), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const sumy = months.map((_, i) => series.reduce((a, s) => a + Math.max(0, s.values[i]), 0));
   const max = Math.max(...sumy, 1);
   return (
@@ -74,7 +85,7 @@ export function FundAnalysisV10({
               </div>
             )}
           </div>
-          <div className="corpSpark fundChart" onMouseLeave={() => setHot(null)}>
+          <div className={`corpSpark fundChart ${widac ? 'is-in' : ''}`} ref={chartRef} onMouseLeave={() => setHot(null)}>
             {hot !== null && (
               <Tooltip at={((hot + 0.5) / months.length) * 100}>
                 <span className="chartTip__title">{months[hot]}</span>
@@ -86,12 +97,13 @@ export function FundAnalysisV10({
                 ))}
               </Tooltip>
             )}
-            <div className="corpSpark__bars fundChart__bars">
+            <div className="corpSpark__bars fundChart__bars" key={okres}>
               {months.map((m, i) => (
                 <button
                   type="button"
                   key={m}
                   className={`corpSpark__slot fundChart__slot ${hot === i ? 'is-hot' : ''}`}
+                  style={{ ['--i' as string]: i }}
                   onMouseEnter={() => setHot(i)}
                   onFocus={() => setHot(i)}
                   onBlur={() => setHot(null)}

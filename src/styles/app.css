@@ -4060,3 +4060,15 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fundResult__col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .fundResult__col--parts { padding-left: 32px; border-left: 1px solid var(--divider); }
 .fundResult__col:first-child { padding-right: 32px; }
+
+/* Budowanie wykresu funduszy: slupki rosna od osi jeden po drugim (0,5 s, ease.out,
+   co 40 ms), druga seria dorasta na pierwszej. Start, gdy wykres wjedzie w widok,
+   i od nowa po zmianie okresu. */
+.fundChart__bar { transform-origin: 50% 100%; transform: scaleY(0); }
+.fundChart.is-in .fundChart__bar { animation: fundGrow 500ms var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.fundChart.is-in .fundChart__bar.is-soft { animation-delay: calc(var(--i, 0) * 40ms + 220ms); }
+@keyframes fundGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .fundChart__bar { transform: none; }
+  .fundChart.is-in .fundChart__bar { animation: none; }
+}
