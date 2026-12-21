@@ -4037,3 +4037,22 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* ---- Fundusze Inwestycyjne Otwarte (nr 13) ---- */
 .fioScreen .corpSpark { --c-corp: var(--c-fio); }
+
+/* ---- Analiza funduszy (FIO, FIZ): szeroki wykres zmiany wyceny + dwie metryki ---- */
+.fundAnalysis { grid-template-columns: repeat(2, 1fr); }
+.fundAnalysis__wide { grid-column: 1 / -1; }
+.fundAnalysis__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.fundChart { padding-top: 16px; }
+.fundChart__bars { height: 160px; gap: 8px; }
+.fundChart__slot { flex-direction: column-reverse; justify-content: flex-start; align-items: center; gap: 2px; }
+.fundChart__slot .corpSpark__bar { width: min(40px, 100%); }
+[data-v12] .fundChart__bar.is-soft { background: color-mix(in srgb, var(--c-corp) 20%, #ffffff); }
+[data-v12] .fundChart__slot:hover .fundChart__bar.is-soft,
+[data-v12] .fundChart__slot.is-hot .fundChart__bar.is-soft { background: color-mix(in srgb, var(--c-corp) 45%, #ffffff); }
+.fundChart__bar.is-zero { background: var(--shell-line); }
+.fundChart__axis { display: flex; gap: 8px; font-size: 13px; color: var(--muted); }
+.fundChart__axis span { flex: 1; text-align: center; }
+.fundChart__dot { background: color-mix(in srgb, var(--c-corp) 45%, #ffffff); }
+.fundChart__dot.is-soft { background: color-mix(in srgb, var(--c-corp) 20%, #ffffff); }
+.fioScreen .fundChart, .fioScreen .fundChart__dot { --c-corp: var(--c-fio); }
+.fizScreen .fundChart, .fizScreen .fundChart__dot { --c-corp: var(--c-fiz); }

@@ -1,0 +1,149 @@
+/* Analiza portfela funduszy (FIO, FIZ): szeroki wykres zmiany wyceny na cala siatke,
+   pod nim dwie metryki — stopa zwrotu i wynik portfela. Slupki w kolorze klasy (--c-corp
+   nadpisany na ekranie), druga seria (np. dochody FIZ) w jasnym odcieniu, ulozona na pierwszej. */
+
+import { useState } from 'react';
+import { Pills } from './ui';
+import { TrendValue } from './Portfolio';
+import { DropdownV10 } from './DropdownV10';
+import { Tooltip } from './CorpBondsV10';
+import { zl } from './kwota';
+
+const plnZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${zl(Math.abs(v))} PLN`;
+
+export type FundSeries = { name: string; values: number[]; soft?: boolean };
+
+export function FundAnalysisV10({
+  okresy,
+  months,
+  title,
+  value,
+  sub,
+  series,
+  irr,
+  result,
+  resultSub,
+  parts,
+}: {
+  /** pigulki okresu -> zakres w naglowku */
+  okresy: Record<string, string>;
+  /** etykiety slupkow, np. 'XII 2025' */
+  months: string[];
+  title: string;
+  value: string;
+  sub: string;
+  series: FundSeries[];
+  irr: string;
+  result: string;
+  resultSub: string;
+  parts: { label: string; value: string }[];
+}) {
+  const [zakres, setZakres] = useState('Wszystkie pozycje');
+  const [okres, setOkres] = useState(Object.keys(okresy)[0]);
+  const [hot, setHot] = useState<number | null>(null);
+  const sumy = months.map((_, i) => series.reduce((a, s) => a + Math.max(0, s.values[i]), 0));
+  const max = Math.max(...sumy, 1);
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="result__titleRow">
+          <h2 className="sectionTitle">Analiza portfela</h2>
+          <span className="result__period">{okresy[okres]}</span>
+        </div>
+        <div className="corpSection__actions">
+          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
+          <Pills items={Object.keys(okresy)} value={okres} onChange={setOkres} />
+        </div>
+      </div>
+      <div className="corpWidgets fundAnalysis">
+        <article className="corpWidget fundAnalysis__wide">
+          <div className="fundAnalysis__head">
+            <div>
+              <h3 className="corpWidget__title">{title}</h3>
+              <div className="corpWidget__value">{value}</div>
+              <span className="corpWidget__sub">{sub}</span>
+            </div>
+            {series.length > 1 && (
+              <div className="corpLegend">
+                {series.map((s) => (
+                  <span className="corpLegend__item" key={s.name}>
+                    <span className={`corpLegend__dot fundChart__dot ${s.soft ? 'is-soft' : ''}`} />
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="corpSpark fundChart" onMouseLeave={() => setHot(null)}>
+            {hot !== null && (
+              <Tooltip at={((hot + 0.5) / months.length) * 100}>
+                <span className="chartTip__title">{months[hot]}</span>
+                {series.map((s) => (
+                  <span className="chartTip__row" key={s.name}>
+                    {s.name}
+                    <strong>{s.values[hot] ? plnZnak(s.values[hot]) : 'brak'}</strong>
+                  </span>
+                ))}
+              </Tooltip>
+            )}
+            <div className="corpSpark__bars fundChart__bars">
+              {months.map((m, i) => (
+                <button
+                  type="button"
+                  key={m}
+                  className={`corpSpark__slot fundChart__slot ${hot === i ? 'is-hot' : ''}`}
+                  onMouseEnter={() => setHot(i)}
+                  onFocus={() => setHot(i)}
+                  onBlur={() => setHot(null)}
+                  aria-label={`${m}: ${series.map((s) => `${s.name} ${s.values[i] ? plnZnak(s.values[i]) : 'brak'}`).join(', ')}`}
+                >
+                  {sumy[i] === 0 ? (
+                    <span className="corpSpark__bar is-zero" style={{ height: '2px' }} />
+                  ) : (
+                    series.map((s) =>
+                      s.values[i] > 0 ? (
+                        <span
+                          key={s.name}
+                          className={`corpSpark__bar fundChart__bar ${s.soft ? 'is-soft' : ''}`}
+                          style={{ height: `${(s.values[i] / max) * 100}%` }}
+                        />
+                      ) : null,
+                    )
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="fundChart__axis">
+              {months.map((m) => (
+                <span key={m}>{m.split(' ')[0]}</span>
+              ))}
+            </div>
+          </div>
+        </article>
+        <article className="corpWidget corpWidget--plain">
+          <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
+          <div className="corpWidget__value">
+            <TrendValue value={irr} on />
+          </div>
+          <span className="corpWidget__sub">w skali roku</span>
+        </article>
+        <article className="corpWidget">
+          <h3 className="corpWidget__title">Wynik portfela</h3>
+          <div className="corpWidget__value">
+            <TrendValue value={result} on />
+          </div>
+          <span className="corpWidget__sub">{resultSub}</span>
+          <div className="divider" />
+          <div className="corpWidget__parts">
+            {parts.map((p) => (
+              <div className="corpPart" key={p.label}>
+                <span className="corpPart__label">{p.label}</span>
+                <span className="corpPart__value">{p.value}</span>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}

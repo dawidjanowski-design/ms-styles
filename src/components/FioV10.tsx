@@ -7,12 +7,12 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
-import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
 import { useScreenBarV10 } from './ScreenBarV10';
-import { ClassSwitch, Tooltip } from './CorpBondsV10';
+import { ClassSwitch } from './CorpBondsV10';
+import { FundAnalysisV10 } from './FundAnalysisV10';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { zl } from './kwota';
@@ -206,99 +206,6 @@ function Orders() {
   );
 }
 
-function GainBars() {
-  const [hot, setHot] = useState<number | null>(null);
-  const bars = FIO_GAIN_12M;
-  const max = Math.max(...bars.map((b) => b.value));
-  return (
-    <div className="corpSpark" onMouseLeave={() => setHot(null)}>
-      {hot !== null && (
-        <Tooltip at={((hot + 0.5) / bars.length) * 100}>
-          <span className="chartTip__title">{bars[hot].label}</span>
-          <span className="chartTip__row">
-            Zmiana wyceny<strong>{plnZnak(bars[hot].value)}</strong>
-          </span>
-        </Tooltip>
-      )}
-      <div className="corpSpark__bars">
-        {bars.map((b, i) => (
-          <button
-            type="button"
-            key={b.label}
-            className={`corpSpark__slot ${hot === i ? 'is-hot' : ''}`}
-            onMouseEnter={() => setHot(i)}
-            onFocus={() => setHot(i)}
-            onBlur={() => setHot(null)}
-            aria-label={`${b.label}: ${plnZnak(b.value)}`}
-          >
-            <span className="corpSpark__bar" style={{ height: `${Math.max(8, (b.value / max) * 100)}%` }} />
-          </button>
-        ))}
-      </div>
-      <div className="corpSpark__axis">
-        <span>{bars[0].label}</span>
-        <span>{bars[bars.length - 1].label}</span>
-      </div>
-    </div>
-  );
-}
-
-const OKRESY: Record<string, string> = {
-  '12M': 'XII 2025 – XI 2026',
-  '24M': 'XII 2024 – XI 2026',
-  'Od początku': 'I 2025 – XI 2026',
-};
-
-function Analysis() {
-  const [zakres, setZakres] = useState('Wszystkie pozycje');
-  const [okres, setOkres] = useState('12M');
-  return (
-    <section className="corpSection">
-      <div className="corpSection__head">
-        <div className="result__titleRow">
-          <h2 className="sectionTitle">Analiza portfela</h2>
-          <span className="result__period">{OKRESY[okres]}</span>
-        </div>
-        <div className="corpSection__actions">
-          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={setZakres} />
-          <Pills items={Object.keys(OKRESY)} value={okres} onChange={setOkres} />
-        </div>
-      </div>
-      <div className="corpWidgets">
-        <article className="corpWidget">
-          <h3 className="corpWidget__title">Zmiana wyceny</h3>
-          <div className="corpWidget__value">{plnZnak(wynik12m)}</div>
-          <span className="corpWidget__sub">posiadane jednostki, miesiąc po miesiącu</span>
-          <GainBars />
-        </article>
-        <article className="corpWidget corpWidget--plain">
-          <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={FIO_RESULT.irr} on />
-          </div>
-          <span className="corpWidget__sub">w skali roku</span>
-        </article>
-        <article className="corpWidget">
-          <h3 className="corpWidget__title">Wynik portfela</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={FIO_RESULT.value} on />
-          </div>
-          <span className="corpWidget__sub">wycena i odkupienia</span>
-          <div className="divider" />
-          <div className="corpWidget__parts">
-            {FIO_RESULT.parts.map((p) => (
-              <div className="corpPart" key={p.label}>
-                <span className="corpPart__label">{p.label}</span>
-                <span className="corpPart__value">{p.value}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-      </div>
-    </section>
-  );
-}
-
 function Closed() {
   const [okres, setOkres] = useState('Od początku');
   const lata = ['Od początku', ...Array.from(new Set(FIO_CLOSED.map((r) => r.period.slice(-4)))).sort().reverse()];
@@ -439,9 +346,20 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             </div>
           </div>
           <Summary />
+          <FundAnalysisV10
+            okresy={{ '12M': 'XII 2025 – XI 2026', '24M': 'XII 2024 – XI 2026', 'Od początku': 'I 2025 – XI 2026' }}
+            months={FIO_GAIN_12M.map((m) => m.label)}
+            title="Zmiana wyceny"
+            value={plnZnak(wynik12m)}
+            sub="posiadane jednostki, miesiąc po miesiącu"
+            series={[{ name: 'Zmiana wyceny', values: FIO_GAIN_12M.map((m) => m.value) }]}
+            irr={FIO_RESULT.irr}
+            result={FIO_RESULT.value}
+            resultSub="wycena i odkupienia"
+            parts={FIO_RESULT.parts}
+          />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Orders />
-          <Analysis />
           <Closed />
           <Ops />
         </div>
