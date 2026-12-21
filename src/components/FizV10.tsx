@@ -35,7 +35,7 @@ function Summary() {
     { label: 'Wpłacone', value: pln(koszt), sub: 'koszt nabycia certyfikatów' },
     { label: 'Wynik 12M', value: FIZ_RESULT.value, sub: 'wycena, dochody i wykupy' },
     { label: 'Stopa zwrotu 12M (IRR)', value: FIZ_RESULT.irr, sub: 'ostatnie 12 miesięcy' },
-    { label: 'Najbliższe okno wykupu', value: najblizsze.window, sub: `żądanie do ${najblizsze.windowRequest}` },
+    { label: 'Najbliższe okno wykupu', value: najblizsze.window, sub: `złóż żądanie do ${najblizsze.windowRequest}` },
   ];
   return (
     <section className="resultCard">
@@ -98,7 +98,7 @@ function Structure() {
             <div className="seriesRow seriesRow--head">
               <span className="table__th">Fundusz</span>
               <span className="table__th is-right">Wycena certyfikatu</span>
-              <span className="table__th is-right">Okno wykupu</span>
+              <span className="table__th is-right">Najbliższy wykup</span>
               <span className="table__th is-right">{wynik ? 'Wynik od zakupu' : 'Wartość bieżąca'}</span>
               <span />
             </div>
@@ -254,9 +254,9 @@ function Windows() {
           <div className="opsTable">
             <div className="opsRow opsRow--head fizWin">
               <span>Fundusz</span>
-              <span className="is-num">Żądanie wykupu do</span>
+              <span className="is-num">Złóż żądanie do</span>
               <span className="is-num">Dzień wykupu</span>
-              <span className="is-num">Wypłata środków</span>
+              <span className="is-num">Środki na rachunku do</span>
               <span className="is-num">Status</span>
             </div>
             {wiersze.map((f) => {
@@ -271,7 +271,7 @@ function Windows() {
                   </span>
                   <span className="is-num">{f.windowRequest}</span>
                   <span className="is-num">{f.window}</span>
-                  <span className="is-num">do {f.windowPayout}</span>
+                  <span className="is-num">{f.windowPayout}</span>
                   <span className="is-num opsRow__status">
                     {otwarte ? (
                       <span className="opStatus opStatus--pending">
@@ -289,7 +289,7 @@ function Windows() {
         </div>
         <div className="corpShell__foot">
           <div className="corpSection__foot corpShell__row">
-            <span className="corpNote">Wykup po wartości certyfikatu z dnia wykupu</span>
+            <span className="corpNote">Kwota wykupu = liczba certyfikatów × wycena z dnia wykupu</span>
             <span className="corpLink" role="link" tabIndex={0}>
               Złóż żądanie wykupu
               <ChevronRight size={14} />
