@@ -4056,3 +4056,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fundChart__dot.is-soft { background: color-mix(in srgb, var(--c-corp) 20%, #ffffff); }
 .fioScreen .fundChart, .fioScreen .fundChart__dot { --c-corp: var(--c-fio); }
 .fizScreen .fundChart, .fizScreen .fundChart__dot { --c-corp: var(--c-fiz); }
+.fundResult { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.fundResult__col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fundResult__col--parts { padding-left: 32px; border-left: 1px solid var(--divider); }
+.fundResult__col:first-child { padding-right: 32px; }

@@ -1,5 +1,5 @@
 /* Analiza portfela funduszy (FIO, FIZ): szeroki wykres zmiany wyceny na cala siatke,
-   pod nim dwie metryki — stopa zwrotu i wynik portfela. Slupki w kolorze klasy (--c-corp
+   pod nim jedna karta z dwiema kolumnami — stopa zwrotu i wynik portfela. Slupki w kolorze klasy (--c-corp
    nadpisany na ekranie), druga seria (np. dochody FIZ) w jasnym odcieniu, ulozona na pierwszej. */
 
 import { useState } from 'react';
@@ -120,27 +120,31 @@ export function FundAnalysisV10({
             </div>
           </div>
         </article>
-        <article className="corpWidget corpWidget--plain">
-          <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={irr} on />
+        {/* Stopa zwrotu i wynik w jednej karcie: dwie kolumny wyrownane do tej samej linii,
+            bez pustej karty z sama liczba. */}
+        <article className="corpWidget fundAnalysis__wide fundResult">
+          <div className="fundResult__col">
+            <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
+            <div className="corpWidget__value">
+              <TrendValue value={irr} on />
+            </div>
+            <span className="corpWidget__sub">w skali roku, za wybrany okres</span>
           </div>
-          <span className="corpWidget__sub">w skali roku</span>
-        </article>
-        <article className="corpWidget">
-          <h3 className="corpWidget__title">Wynik portfela</h3>
-          <div className="corpWidget__value">
-            <TrendValue value={result} on />
-          </div>
-          <span className="corpWidget__sub">{resultSub}</span>
-          <div className="divider" />
-          <div className="corpWidget__parts">
-            {parts.map((p) => (
-              <div className="corpPart" key={p.label}>
-                <span className="corpPart__label">{p.label}</span>
-                <span className="corpPart__value">{p.value}</span>
-              </div>
-            ))}
+          <div className="fundResult__col fundResult__col--parts">
+            <h3 className="corpWidget__title">Wynik portfela</h3>
+            <div className="corpWidget__value">
+              <TrendValue value={result} on />
+            </div>
+            <span className="corpWidget__sub">{resultSub}</span>
+            <div className="divider" />
+            <div className="corpWidget__parts">
+              {parts.map((p) => (
+                <div className="corpPart" key={p.label}>
+                  <span className="corpPart__label">{p.label}</span>
+                  <span className="corpPart__value">{p.value}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </article>
       </div>
