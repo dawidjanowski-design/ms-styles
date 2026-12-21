@@ -321,17 +321,17 @@ function Flows() {
 /* Archiwum pozycji sprzedanych lub wykupionych — jak we wzorcu; klient nie ma
    jeszcze zamknietych skarbowych, wiec naglowki zostaja, a w miejscu wierszy pusty stan. */
 function Closed() {
-  const closed = useDane().closed;
+  const wszystkie = useDane().closed;
+  const [okres, setOkres] = useState('Od początku');
+  const lata = ['Od początku', ...Array.from(new Set(wszystkie.map((r) => r.period.slice(-4)))).sort().reverse()];
+  const closed = wszystkie.filter((r) => okres === 'Od początku' || r.period.endsWith(okres));
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zamknięte pozycje</h2>
         </div>
-        <button type="button" className="selectBtn">
-          Od początku
-          <ChevronDown size={14} className="icon--muted" />
-        </button>
+        <DropdownV10 label="Okres zamknięcia" options={lata} value={okres} onChange={setOkres} />
       </div>
       <div className="corpCard corpShell">
         <div className="corpShell__inner">

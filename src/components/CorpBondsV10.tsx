@@ -980,13 +980,17 @@ function Flows() {
 /* ----------------------------- zamkniete pozycje ----------------------------- */
 
 function Closed() {
+  /* Okres zamkniecia: od poczatku albo rok zamkniecia pozycji. */
+  const [okres, setOkres] = useState('Od początku');
+  const lata = ['Od początku', ...Array.from(new Set(CORP_CLOSED.map((r) => r.period.slice(-4)))).sort().reverse()];
+  const rows = CORP_CLOSED.filter((r) => okres === 'Od początku' || r.period.endsWith(okres));
   return (
     <section className="corpSection" id="corpClosed">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zamknięte pozycje</h2>
         </div>
-        <Select label="Od początku" />
+        <DropdownV10 label="Okres zamknięcia" options={lata} value={okres} onChange={setOkres} />
       </div>
       <div className="corpCard corpShell">
         <div className="corpShell__inner">
@@ -1000,7 +1004,7 @@ function Closed() {
             <span className="is-num">Wynik</span>
             <span className="is-num">Stopa zwrotu</span>
           </div>
-          {CORP_CLOSED.map((r) => (
+          {rows.map((r) => (
             <div className="closedRow" key={r.id}>
               <span className="closedRow__name">
                 {r.name}

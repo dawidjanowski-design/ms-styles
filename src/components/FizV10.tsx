@@ -3,7 +3,7 @@
    zamiast zapadalnosci: okna wykupu, zamiast odsetek: dochody wyplacane przez fundusze. */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Check, ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
+import { Check, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -265,12 +265,6 @@ function Windows() {
             </p>
           )}
         </div>
-        <div className="corpSection__actions">
-          <button type="button" className="selectBtn">
-            Najbliższe 12 miesięcy
-            <ChevronDown size={14} className="icon--muted" />
-          </button>
-        </div>
       </div>
       <div className="corpCard corpShell">
         <div className="corpShell__inner">
@@ -450,16 +444,16 @@ function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClose: () =
 }
 
 function Closed() {
+  const [okres, setOkres] = useState('Od początku');
+  const lata = ['Od początku', ...Array.from(new Set(FIZ_CLOSED.map((r) => r.period.slice(-4)))).sort().reverse()];
+  const rows = FIZ_CLOSED.filter((r) => okres === 'Od początku' || r.period.endsWith(okres));
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zamknięte pozycje</h2>
         </div>
-        <button type="button" className="selectBtn">
-          Od początku
-          <ChevronDown size={14} className="icon--muted" />
-        </button>
+        <DropdownV10 label="Okres zamknięcia" options={lata} value={okres} onChange={setOkres} />
       </div>
       <div className="corpCard corpShell">
         <div className="corpShell__inner">
@@ -473,7 +467,7 @@ function Closed() {
               <span className="is-num">Wynik</span>
               <span className="is-num">Stopa zwrotu</span>
             </div>
-            {FIZ_CLOSED.map((r) => (
+            {rows.map((r) => (
               <div className="closedRow" key={r.id}>
                 <span className="closedRow__name">
                   {r.name}
