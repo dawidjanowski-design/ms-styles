@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Switch } from './Checkbox';
-import { Pills } from './ui';
+import { Pills, RollText } from './ui';
 
 export const AM_OKRESY = ['1M', '3M', '6M', 'YTD', '1R', '3L', 'Inne'] as const;
 export type AmOkres = (typeof AM_OKRESY)[number];
@@ -158,6 +158,10 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
 
   const tipX = x(i);
   const tipLeft = Math.min(Math.max(tipX, 90), W - 150);
+  /* Przy zmianie okresu liczby w naglowku przewijaja sie jak kwoty; przy przesuwaniu kursora
+     i zaznaczaniu zakresu zmieniaja sie bez animacji, zeby nie migotaly. */
+  const spokoj = hover === null && drag === null;
+  const L = (t: string) => (spokoj ? <RollText text={t} /> : t);
 
   return (
     <section className="corpSection">
@@ -186,19 +190,19 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
         <div className="amChartHead" aria-live="polite">
           <div className="amChartHead__main">
             <span className="amStat__label">{opis.tytul}</span>
-            <span className={`amChartHead__val ${opis.st >= 0 ? 'is-pos' : 'is-neg'}`}>{pct(opis.st)}</span>
+            <span className={`amChartHead__val ${opis.st >= 0 ? 'is-pos' : 'is-neg'}`}>{L(pct(opis.st))}</span>
             <span className="amStat__sub">{opis.od}</span>
           </div>
           {bmOn && (
             <div className="amChartHead__side">
               <div className="amChartHead__main">
                 <span className="amStat__label">Benchmark</span>
-                <span className="amChartHead__val amChartHead__val--side">{pct(opis.bm)}</span>
+                <span className="amChartHead__val amChartHead__val--side">{L(pct(opis.bm))}</span>
                 <span className="amStat__sub">{benchmark}</span>
               </div>
               <div className="amChartHead__main">
                 <span className="amStat__label">Różnica</span>
-                <span className={`amChartHead__val amChartHead__val--side ${opis.st - opis.bm >= 0 ? 'is-pos' : 'is-neg'}`}>{pp(opis.st - opis.bm)}</span>
+                <span className={`amChartHead__val amChartHead__val--side ${opis.st - opis.bm >= 0 ? 'is-pos' : 'is-neg'}`}>{L(pp(opis.st - opis.bm))}</span>
                 <span className="amStat__sub">{opis.od}</span>
               </div>
             </div>

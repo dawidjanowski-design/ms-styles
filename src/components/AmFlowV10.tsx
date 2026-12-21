@@ -8,7 +8,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { szereg } from './AmChartV10';
 import { zl } from './CashFlowV10';
-import { Pills } from './ui';
+import { Pills, RollText } from './ui';
 
 type Op = { d: Date; date: string; label: string; value: number };
 
@@ -147,6 +147,7 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
           </button>
         </div>
       </div>
+      {/* Liczby przewijaja sie przy zmianie okresu; pod kursorem zmieniaja sie bez animacji. */}
       <div className="acctCard amCard amCap">
         <div className="amCap__stats" aria-live="polite">
           <div className="amCap__stat">
@@ -154,21 +155,21 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
               <i className="amCap__key amCap__key--val" />
               Wartość {hover === null ? 'dziś' : `na ${dd(p.d)}`}
             </span>
-            <span className="amCap__num">{pln(p.val)}</span>
+            <span className="amCap__num">{hover === null ? <RollText text={pln(p.val)} /> : pln(p.val)}</span>
           </div>
           <div className="amCap__stat">
             <span className="amStat__label">
               <i className="amCap__key amCap__key--kap" />
               Wpłacone netto
             </span>
-            <span className="amCap__num">{pln(p.kap)}</span>
+            <span className="amCap__num">{hover === null ? <RollText text={pln(p.kap)} /> : pln(p.kap)}</span>
           </div>
           <div className="amCap__stat">
             <span className="amStat__label">
               <i className={`amCap__key amCap__key--area ${wynik < 0 ? 'is-neg' : ''}`} />
               Wynik
             </span>
-            <span className={`amCap__num ${wynik >= 0 ? 'otTone--pos' : 'otTone--neg'}`}>{sgn(wynik)}</span>
+            <span className={`amCap__num ${wynik >= 0 ? 'otTone--pos' : 'otTone--neg'}`}>{hover === null ? <RollText text={sgn(wynik)} /> : sgn(wynik)}</span>
           </div>
           <span className="amCap__hint">{hover === null ? DANE[okres].label : ' '}</span>
         </div>
