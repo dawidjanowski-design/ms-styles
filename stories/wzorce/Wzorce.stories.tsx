@@ -5,6 +5,7 @@ import { PortfolioScreen } from '../../src/components/Portfolio';
 import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
 import { OperacjeV10 } from '../../src/components/OperacjeV10';
 import { FizV10 } from '../../src/components/FizV10';
+import { FioV10 } from '../../src/components/FioV10';
 import { CURRENCIES, type Currency } from '../../src/data/currencies';
 
 /**
@@ -57,6 +58,17 @@ export const FunduszeZamkniete: StoryObj = {
     <>
       <AppHeader active="Portfel" styleId="10" client="dj" />
       <FizV10 onBack={() => {}} />
+    </>
+  ),
+};
+
+/** Fundusze Inwestycyjne Otwarte (wireframe B06): jednostki z wyceną dzienną, zlecenia w realizacji, zmiana wyceny zamiast odsetek. */
+export const FunduszeOtwarte: StoryObj = {
+  name: 'Fundusze Inwestycyjne Otwarte',
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FioV10 onBack={() => {}} />
     </>
   ),
 };
