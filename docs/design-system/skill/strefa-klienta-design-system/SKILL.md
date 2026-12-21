@@ -73,6 +73,7 @@ Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
 - **Sekcja:** `section.corpSection` → `corpSection__head` (tytuł `sectionTitle` po lewej, `corpSection__actions` po prawej: filtry, eksport, przyciski) → karta.
 - **Karta z tabelą:** `corpCard corpShell` → `corpShell__inner` (biała, wiersze) → `corpShell__foot` (szara stopka: licznik po lewej, link po prawej).
 - **Operacje (wzorzec Obligacji):** filtry okresu i typu + „Eksport XLS” w nagłówku; kolumny Data, Typ operacji, Instrument, Kwota, Status; 5 ostatnich; stopka „Wyświetlono X z Y operacji” + „Zobacz wszystkie w Operacjach”.
+- **Fundusze Inwestycyjne Zamknięte (`FizV10`, dane `fizV10.ts`):** układ Obligacji; akcja klasy „Złóż żądanie wykupu” (jedyny grafitowy przycisk) obok zakresu rachunków w `corpHead__scope`, widoczna tylko przy otwartym oknie; struktura funduszy (wycena certyfikatu z datą, najbliższy wykup z częstotliwością); Analiza z wypłaconymi dochodami; „Okna wykupu” zamiast zapadalności — status `OpStatus tone label onClick` („Otwarte do 15.12” otwiera formularz, „Złożone · N szt.”); formularz w `Modal` sm: fundusz → liczba certyfikatów (`AmountInput integer`) → potwierdzenie → przyjęte.
 - **Historia operacji (`OperacjeV10`, dane `operacjeV10.ts`):** nagłówek jak Obligacje (`corpHead--center`): tytuł po lewej, filtr strony w `corpHead__dock` (zakres dat wstecz, rachunki, typ, „Wyczyść filtry”); pod nim karta wyniku (`resultCard`): „Wynik w zakresie” + 4 kafle z tego samego zbioru; tabela z kolumną Rachunek, 20 wierszy + „Załaduj więcej”, filtr lokalny „Zakres tabeli” i „Eksport CSV” w nagłówku sekcji. Linki „Zobacz wszystkie w Operacjach” → `useOpsNav()`.
 - **Kafelki gotówki:** `cashCard` — etykieta + strzałka, kwota, jedna linia, PLN i EUR bez kresek; klik otwiera `CashDrawerV10`.
 - **Wiersz z przejściem:** strzałka jako znak `›` w kolorze `--chev` (jak w strukturze Obligacji); wiersz bez ekranu docelowego bez strzałki.
@@ -95,6 +96,6 @@ Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
 3. Typy (filtruj szum TS2307, TS7026, TS7006, TS2875, TS7053, TS2322, „Property 'key'”):
    `npx tsc --ignoreConfig --noEmit --jsx react-jsx --target es2020 --module esnext --moduleResolution bundler --skipLibCheck --strict --noUnusedLocals src/App.tsx`
 4. Build lokalny esbuild do `/tmp/pv`, zrzut ekranu (Playwright, `localStorage ms-client=dj, ms-style=13`), obejrzyj wynik.
-5. **Regresja wzorców:** zrzuty Portfela, Portfel-aktywa, Portfel-rachunki, Obligacji, Pełnej tabeli i Historii operacji porównane z `docs/design-system/ref/ref-*.png` — musi być 0 px różnicy.
+5. **Regresja wzorców:** zrzuty Portfela, Portfel-aktywa, Portfel-rachunki, Obligacji, Pełnej tabeli, Historii operacji i FIZ porównane z `docs/design-system/ref/ref-*.png` — musi być 0 px różnicy.
 6. Osobny commit na jedną skończoną zmianę, push na `main`, poczekaj na zielony deploy (GitHub Pages: apka i `/storybook/`).
 7. Raport po polsku, krótko: co zmienione, co sprawdzone, czego nie dało się sprawdzić, lista decyzji do podjęcia.

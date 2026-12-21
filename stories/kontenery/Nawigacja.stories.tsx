@@ -12,11 +12,12 @@ const KONTA: AccountOption[] = [
   { id: 'ike', name: 'IKE', number: '00-00-007120', meta: '2 serie' },
 ];
 
-function Ekran() {
+function Ekran({ akcja }: { akcja?: string }) {
+  const tytul = akcja ? 'Fundusze Inwestycyjne Zamknięte' : 'Obligacje korporacyjne';
   const [cur, setCur] = useState<Currency>('Łącznie');
   const [konta, setKonta] = useState(KONTA.map((k) => k.id));
   /* Ten sam hook co na ekranach: pasek wjezdza po przewinieciu, sterowanie ekranu przykleja sie w nim po prawej */
-  const { holderRef, bar } = useScreenBarV10(true, <span className="sbNavTitle">Obligacje korporacyjne</span>, [cur, konta.length]);
+  const { holderRef, bar } = useScreenBarV10(true, <span className="sbNavTitle">{tytul}</span>, [cur, konta.length]);
   return (
     <>
       <AppHeader active="Portfel" styleId="10" client="dj" />
@@ -29,17 +30,23 @@ function Ekran() {
                 Portfel
               </button>
               <ChevronRight size={13} className="crumbs__sep" />
-              <span className="crumbs__current">Obligacje korporacyjne</span>
+              <span className="crumbs__current">{tytul}</span>
             </nav>
             <div className="corpHead">
               <div className="corpHead__text">
-                <h1 className="corpHead__title">Obligacje korporacyjne</h1>
+                <h1 className="corpHead__title">{tytul}</h1>
                 <p className="corpHead__sub">Przewiń w dół, żeby zobaczyć pasek ekranu</p>
               </div>
               <div className="corpHead__dock" ref={holderRef}>
                 <div className="corpHead__scope">
                   <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
-                  <Pills items={CURRENCIES} value={cur} onChange={(v) => setCur(v as Currency)} />
+                  {akcja ? (
+                    <button type="button" className="btn btn--primary">
+                      {akcja}
+                    </button>
+                  ) : (
+                    <Pills items={CURRENCIES} value={cur} onChange={(v) => setCur(v as Currency)} />
+                  )}
                 </div>
               </div>
             </div>
@@ -75,3 +82,6 @@ const meta: Meta = {
 export default meta;
 
 export const Przewijanie: StoryObj = { name: 'Przewijanie', render: () => <Ekran /> };
+
+/** Akcja klasy w nagłówku (jedyny grafitowy przycisk ekranu) obok zakresu rachunków — przykleja się w pasku razem z nim. Np. FIZ: „Złóż żądanie wykupu”, gdy jest otwarte okno. */
+export const ZAkcjaKlasy: StoryObj = { name: 'Z akcją klasy', render: () => <Ekran akcja="Złóż żądanie wykupu" /> };

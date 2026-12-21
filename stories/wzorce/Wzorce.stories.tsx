@@ -4,6 +4,7 @@ import { AppHeader } from '../../src/components/ui';
 import { PortfolioScreen } from '../../src/components/Portfolio';
 import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
 import { OperacjeV10 } from '../../src/components/OperacjeV10';
+import { FizV10 } from '../../src/components/FizV10';
 import { CURRENCIES, type Currency } from '../../src/data/currencies';
 
 /**
@@ -45,6 +46,17 @@ export const HistoriaOperacji: StoryObj = {
     <>
       <AppHeader active="Operacje" styleId="10" client="dj" />
       <OperacjeV10 client="dj" onBack={() => {}} />
+    </>
+  ),
+};
+
+/** Fundusze Inwestycyjne Zamknięte (wireframe B07): akcja klasy „Złóż żądanie wykupu” obok zakresu rachunków, okna wykupu zamiast zapadalności, dochody zamiast odsetek. */
+export const FunduszeZamkniete: StoryObj = {
+  name: 'Fundusze Inwestycyjne Zamknięte',
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FizV10 onBack={() => {}} />
     </>
   ),
 };
