@@ -43,7 +43,8 @@ function Ryzyko({ v }: { v: number }) {
 export function Donut({ seg, onOpen }: { seg: { name: string; value: number }[]; onOpen?: () => void }) {
   const [hot, setHot] = useState<number | null>(null);
   const suma = seg.reduce((a, s) => a + s.value, 0);
-  const R = 62;
+  /* Otwor ~130 px przy 200 px wykresu (takze przy powiekszonym segmencie) — kwota z groszami miesci sie w srodku. */
+  const R = 64;
   const C = 2 * Math.PI * R;
   const PRZERWA = seg.length > 1 ? 2.5 : 0;
   let off = 0;

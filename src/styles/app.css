@@ -3808,10 +3808,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .amRisk__dots i.is-on { background: #5b3fd6; }
 /* wykres kolowy */
 .amPie { display: flex; align-items: center; gap: 28px; }
-.amPie__chart { position: relative; width: 168px; height: 168px; flex: none; }
+.amPie__chart { position: relative; width: 200px; height: 200px; flex: none; }
 .amPie__svg { width: 100%; height: 100%; overflow: visible; }
-.amPie__seg { fill: none; stroke-width: 22; cursor: pointer; outline: none; transition: stroke-width 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
-.amPie__seg.is-hot { stroke-width: 30; }
+.amPie__seg { fill: none; stroke-width: 18; cursor: pointer; outline: none; transition: stroke-width 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+.amPie__seg.is-hot { stroke-width: 24; }
 .amPie__seg.is-dim { opacity: 0.35; }
 .amPie__seg--0 { stroke: #5b3fd6; background: #5b3fd6; }
 .amPie__seg--1 { stroke: #9479ec; background: #9479ec; }
