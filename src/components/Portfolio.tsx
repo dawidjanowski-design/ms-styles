@@ -1,3 +1,4 @@
+import type { OfertaTab } from '../data/ofertaV10';
 import { V10_ACCOUNT_DETAIL, ikze } from '../data/accountV10';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -620,6 +621,7 @@ function AccountsV10({
   linkAll = false,
   onOpenPosition,
   oneAdd = false,
+  onOferta,
 }: {
   styleId: StyleId;
   onOpenAccount: (id: string) => void;
@@ -628,6 +630,8 @@ function AccountsV10({
   groups?: typeof V10_ACCOUNT_GROUPS;
   linkAll?: boolean;
   onOpenPosition?: (asset: string) => void;
+  /** wybor z „Dodaj rachunek” prowadzacy do Oferty (strategia AM) */
+  onOferta?: (tab: OfertaTab) => void;
 }) {
   /* IKZE otwarte w prototypie (ekran P06) dochodzi do rachunkow emerytalnych
      w miejsce kafelka „Otwórz rachunek IKZE”. */
@@ -685,7 +689,7 @@ function AccountsV10({
       {oneAdd && (
         <AddAccountTile
           has={new Set(lista.flatMap((g) => g.accounts.map((a) => a.id)))}
-          onPick={(label) => label === 'IKZE' && onOpenAccount('ikze')}
+          onPick={(label) => (label === 'IKZE' ? onOpenAccount('ikze') : label === 'Strategia Asset Management' ? onOferta?.('am') : undefined)}
         />
       )}
     </div>
@@ -709,6 +713,15 @@ function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: st
 /* Nr 12–13: jeden dlugi kafelek pod kartami klas zamiast osobnego kafelka dla
    kazdej klasy — jak „Dodaj rachunek” w widoku Rachunki. Kazda klase mozna
    dokupic, wiec zadna opcja nie jest wylaczona. */
+/* Klasa → zakladka Oferty (i typ obligacji). */
+export const OFERTA_DLA_KLASY: Record<string, { tab: OfertaTab; typ?: 'Korporacyjne' | 'Skarbowe' }> = {
+  corp: { tab: 'obligacje', typ: 'Korporacyjne' },
+  skarb: { tab: 'obligacje', typ: 'Skarbowe' },
+  fiz: { tab: 'fiz' },
+  fio: { tab: 'fundusze' },
+  am: { tab: 'am' },
+};
+
 function AddAssetTile({ styleId, onPick }: { styleId: StyleId; onPick?: (id: string) => void }) {
   const opcje = V10_LEGEND_ORDER.filter((id) => id !== 'cash').map((id) => ({ label: nameOf(id, styleId), id, off: false }));
   return <AddPickTile title="Dodaj aktywo" opcje={opcje} onPick={(l) => onPick?.(opcje.find((o) => o.label === l)?.id ?? l)} />;
@@ -1337,6 +1350,7 @@ export function PortfolioScreen({
   client = 'dj',
   variant,
   onCash,
+  onOferta,
 }: {
   styleId: StyleId;
   currency: Currency;
@@ -1349,6 +1363,8 @@ export function PortfolioScreen({
   client?: ClientId;
   /** nr 11 — kopia nr 10 z innym ukladem rachunkow */
   variant?: string;
+  /** nr 12–13: „Dodaj aktywo” / „Dodaj rachunek” → Oferta na wlasciwej zakladce */
+  onOferta?: (tab: OfertaTab, typ?: 'Korporacyjne' | 'Skarbowe') => void;
 }) {
   const [view, setView] = useState<string>('Aktywa');
   /* Inny klient niz Dawid = scenariusz z clientsV10: tylko PLN, bez ekranow
@@ -1495,6 +1511,7 @@ export function PortfolioScreen({
                 <AccountsV10
                   styleId={styleId}
                   oneAdd={variant === '12'}
+                  onOferta={onOferta}
                   onOpenAccount={onOpenAccount}
                   groups={(() => {
                     const g = scen ? clientGroups(scen) : V10_ACCOUNT_GROUPS;
@@ -1535,7 +1552,9 @@ export function PortfolioScreen({
                       <AssetAddTile key={`add-${id}`} id={id} styleId={styleId} />
                     ))}
                   {/* Nr 12–13: jeden kafelek „Dodaj aktywo” z lista klas, jak przy rachunkach. */}
-                  {styleId === '10' && currency === 'Łącznie' && variant === '12' && <AddAssetTile styleId={styleId} />}
+                  {styleId === '10' && currency === 'Łącznie' && variant === '12' && (
+                    <AddAssetTile styleId={styleId} onPick={(id) => OFERTA_DLA_KLASY[id] && onOferta?.(OFERTA_DLA_KLASY[id].tab, OFERTA_DLA_KLASY[id].typ)} />
+                  )}
                 </>
               ) : (
                 data.accounts.map((a) => (

@@ -1,5 +1,6 @@
 import { CashFlowV10, type CashMode } from './components/CashFlowV10';
 import { OfertaV10 } from './components/OfertaV10';
+import type { OfertaTab } from './data/ofertaV10';
 import { IkzeV10 } from './components/IkzeV10';
 import { AmStrategiaV10 } from './components/AmStrategiaV10';
 import { AmListaV10 } from './components/AmListaV10';
@@ -57,7 +58,7 @@ type Screen =
   | { name: 'series'; id: string }
   | { name: 'account'; id: string }
   | { name: 'cash'; mode: CashMode; account?: string }
-  | { name: 'oferta' }
+  | { name: 'oferta'; tab?: OfertaTab; typ?: 'Korporacyjne' | 'Skarbowe' }
   | { name: 'operacje'; konta?: string[] };
 
 const KEY = 'ms-style';
@@ -177,14 +178,17 @@ export default function App() {
           onOpenAsset={(id) => setScreen(styleId === '10' && id === 'am' ? { name: 'am' } : { name: 'asset', id })}
           onOpenAccount={(id) => setScreen({ name: 'account', id })}
           onCash={styleId === '10' ? (mode) => setScreen({ name: 'cash', mode }) : undefined}
+          onOferta={(tab, typ) => setScreen({ name: 'oferta', tab, typ })}
           client={client}
           variant={picked === '13' ? '12' : picked}
         />
       )}
       {screen.name === 'oferta' && (
         <OfertaV10
-          key={client}
+          key={`${client}-${screen.tab ?? ''}-${screen.typ ?? ''}`}
           client={client}
+          startTab={screen.tab}
+          startTyp={screen.typ}
           onOpenPortfolio={() => setScreen({ name: 'portfel' })}
           onOpenStrategy={() => setScreen({ name: 'account', id: 'am-konserwatywna' })}
         />
