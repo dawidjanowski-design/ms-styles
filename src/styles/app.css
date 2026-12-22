@@ -4220,3 +4220,12 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   .portfelScreen .summary__pills .pills button[aria-pressed='true'] { color: #161618; }
   .portfelScreen .summary__pills .pills__glide { top: 6px; height: 44px; background: #ffffff; box-shadow: none; }
 }
+
+/* ---------- RWD (telefon): Portfel — ekran ---------- */
+@media (max-width: 767px) {
+  [data-v12] .portfelScreen.screenOuter { padding-left: 0; padding-right: 0; }
+  [data-v12] .portfelScreen .screen { padding: 20px 16px 32px; border-radius: 20px 20px 0 0; border-left: 0; border-right: 0; }
+  [data-v12] .portfelScreen .content { gap: 28px; }
+  /* kwoty nie lamia sie miedzy zlotymi a groszami */
+  [data-v12] .portfelScreen .amount { white-space: nowrap; }
+}
