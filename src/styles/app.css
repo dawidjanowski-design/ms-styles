@@ -4283,3 +4283,11 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .portfelScreen .acctCard { min-width: 0; padding: 20px; }
   [data-v12] .portfelScreen .acctPos__text, [data-v12] .portfelScreen .acctRow > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ---------- RWD (duzy telefon 560–767 px): Portfel — siatki w dwoch kolumnach ----------
+   Na szerszym ekranie karty klas wracaja do dwoch kolumn, a karty gotowki
+   przesuwane palcem pokazuja dwie naraz zamiast jednej rozciagnietej. */
+@media (min-width: 560px) and (max-width: 767px) {
+  :root[data-v12]:not([data-style='makieta']) .portfelScreen .assets__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-v12] .portfelScreen .cash__grid { grid-auto-columns: calc(50% - 30px); }
+}
