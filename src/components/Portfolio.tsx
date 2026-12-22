@@ -693,7 +693,8 @@ function AccountsV10({
 }
 
 /* Nr 12: jedna karta na cala szerokosc pod wszystkimi grupami; klik otwiera
-   liste typow rachunku. OKI i IKE mozna miec tylko po jednym. */
+   liste typow rachunku. Kolejny mozna otworzyc tylko rachunek maklerski i strategie
+   Asset Management — OKI, IKE i IKZE klient ma najwyzej po jednym. */
 function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: string) => void }) {
   const opcje = [
     { label: 'Rachunek maklerski', off: false },
