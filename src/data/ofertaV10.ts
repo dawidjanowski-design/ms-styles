@@ -138,3 +138,133 @@ export const CERTYFIKATY: Certyfikat[] = [
   { fund: 'EQUES AKUMULACJI MAJĄTKU', ticker: 'EAMFIZ', ref: 1530, open: null, close: 1530, min: null, max: null, avg: null, vol: null, wanci: 1512.3, wanciDate: '30.09.2026' },
   { fund: 'EQUES AKCJI SEKTORA PRYWATNEGO', ticker: 'EASPFIZ', ref: 3260, open: 3260, close: 3260, min: 3260, max: 3260, avg: null, vol: 2, wanci: 3198.4, wanciDate: '30.09.2026' },
 ];
+
+/* ---------------- pelne listy do tabel Oferty (ZALOZENIE SZKICU) ----------------
+   W produkcji tabele dostaja cale notowania (Catalyst ~412 serii, ~1 084 funduszy,
+   38 certyfikatow FIZ). Do prototypu dopelniamy reczne wiersze powyzej generowanymi
+   z ziarna — te same przy kazdym wejsciu, zeby sortowanie, strony i eksport mialy na
+   czym dzialac. Nazwy emitentow i funduszy sa przykladowe, kursy losowe w realnych
+   przedzialach (obligacje 95–106% nominalu, kupon 5–11%). */
+const ziarno = (s: number) => () => {
+  s = (s + 0x6d2b79f5) | 0;
+  let t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const zaokr = (v: number, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
+const MIES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+
+const EMITENCI: [string, string, Notowana['type']][] = [
+  ['ATAL', 'ATL', 'Korporacyjne'], ['BEST', 'BST', 'Korporacyjne'], ['CAPITAL PARK', 'CPK', 'Korporacyjne'], ['DEVELIA', 'DVL', 'Korporacyjne'],
+  ['ECHO INVESTMENT', 'ECH', 'Korporacyjne'], ['GHELAMCO INVEST', 'GHE', 'Korporacyjne'], ['KRUK', 'KRU', 'Korporacyjne'], ['MARVIPOL', 'MVP', 'Korporacyjne'],
+  ['MCI CAPITAL', 'MCI', 'Korporacyjne'], ['PCC ROKITA', 'PCR', 'Korporacyjne'], ['PCC EXOL', 'PCX', 'Korporacyjne'], ['ROBYG', 'ROB', 'Korporacyjne'],
+  ['VOTUM', 'VOT', 'Korporacyjne'], ['WIRTUALNA POLSKA', 'WPL', 'Korporacyjne'], ['GRUPA KĘTY', 'KTY', 'Korporacyjne'], ['LPP', 'LPP', 'Korporacyjne'],
+  ['ORLEN', 'PKN', 'Korporacyjne'], ['TAURON', 'TPE', 'Korporacyjne'], ['MURAPOL', 'MUR', 'Korporacyjne'], ['NOVAVIS', 'NVS', 'Korporacyjne'],
+  ['SKARB PAŃSTWA', 'DS', 'Skarbowe'], ['SKARB PAŃSTWA', 'WZ', 'Skarbowe'], ['SKARB PAŃSTWA', 'PS', 'Skarbowe'],
+  ['MIASTO GDYNIA', 'GDY', 'Komunalne'], ['MIASTO POZNAŃ', 'POZ', 'Komunalne'], ['GMINA WROCŁAW', 'WRO', 'Komunalne'],
+  ['PKO BANK HIPOTECZNY', 'PKH', 'Listy zastawne'], ['PEKAO BANK HIPOTECZNY', 'PEH', 'Listy zastawne'], ['MBANK HIPOTECZNY', 'MBH', 'Listy zastawne'],
+];
+
+function dopelnijNotowane(): Notowana[] {
+  const r = ziarno(412);
+  const out: Notowana[] = [];
+  const zajete = new Set(NOTOWANE.map((x) => x.ticker));
+  while (NOTOWANE.length + out.length < 412) {
+    const [issuer, kod, type] = EMITENCI[Math.floor(r() * EMITENCI.length)];
+    const rok = 2027 + Math.floor(r() * 8);
+    const mc = MIES[Math.floor(r() * 12)];
+    const ticker = `${kod}${mc}${String(rok).slice(2)}`;
+    if (zajete.has(ticker)) continue;
+    zajete.add(ticker);
+    const ref = zaokr(95 + r() * 11);
+    const handel = r() < 0.45;
+    const zmiana = (r() - 0.5) * 1.2;
+    const close = handel ? zaokr(ref + zmiana) : ref;
+    const min = handel ? zaokr(Math.min(ref, close) - r() * 0.3) : null;
+    const max = handel ? zaokr(Math.max(ref, close) + r() * 0.3) : null;
+    out.push({
+      issuer,
+      ticker,
+      market: type === 'Skarbowe' ? 'WSE RM CLOB Bonds' : type === 'Korporacyjne' && r() < 0.6 ? 'WSE MTF CLOB Bonds' : 'WSE RM CLOB Bonds',
+      series: type === 'Skarbowe' ? undefined : String.fromCharCode(65 + Math.floor(r() * 20)),
+      type,
+      ref,
+      open: handel ? zaokr(ref + zmiana / 2) : null,
+      close,
+      min,
+      max,
+      avg: handel && min !== null && max !== null ? zaokr((min + max) / 2) : null,
+      vol: handel ? 1 + Math.floor(r() * 400) : null,
+      coupon: type === 'Skarbowe' ? zaokr(4 + r() * 2.5) : r() < 0.1 ? null : zaokr(5 + r() * 6),
+      maturity: `${String(1 + Math.floor(r() * 28)).padStart(2, '0')}.${mc}.${rok}`,
+    });
+  }
+  return out;
+}
+
+const TFI = ['Quercus TFI', 'Skarbiec TFI', 'Investor TFI', 'Esaliens TFI', 'PZU TFI', 'Pekao TFI', 'Santander TFI', 'Goldman Sachs TFI', 'Ipopema TFI', 'Uniqa TFI', 'Rockbridge TFI', 'Franklin Templeton TFI', 'Schroder TFI', 'Allianz TFI'];
+const KATEGORIE: [string, number, number][] = [
+  ['Dłużne skarbowe', 3, 7], ['Dłużne korporacyjne', 4, 9], ['Dłużne krótkoterminowe', 3, 6], ['Dłużne zagraniczne', 2, 9], ['Dłużne high yield', 5, 12],
+  ['Mieszane stabilnego wzrostu', 4, 12], ['Mieszane zrównoważone', 5, 16], ['Akcyjne polskie', -6, 30], ['Akcyjne globalne', -4, 28], ['Akcyjne rynków wschodzących', -10, 26],
+  ['Absolutnej stopy zwrotu', 2, 10], ['Surowcowe', -15, 25],
+];
+const RDZEN = ['Obligacji', 'Dłużny', 'Konserwatywny', 'Stabilnego Wzrostu', 'Zrównoważony', 'Akcji', 'Globalny', 'Dywidendowy', 'Selektywny', 'Aktywnej Alokacji', 'Plus', 'Spółek Wzrostowych', 'Rynku Pieniężnego', 'Strategii'];
+
+function dopelnijFundusze(): Fundusz[] {
+  const r = ziarno(1084);
+  const out: Fundusz[] = [];
+  const nazwy = new Set(FUNDUSZE.map((f) => f.name));
+  while (FUNDUSZE.length + out.length < 1084) {
+    const tfi = TFI[Math.floor(r() * TFI.length)];
+    const [cat, lo, hi] = KATEGORIE[Math.floor(r() * KATEGORIE.length)];
+    const name = `${tfi.replace(/ TFI$/, '')} ${RDZEN[Math.floor(r() * RDZEN.length)]}${r() < 0.35 ? ` ${['II', 'Plus', 'Max', 'Dynamiczny', 'Ostrożny', 'Premium'][Math.floor(r() * 6)]}` : ''}`;
+    if (nazwy.has(name + cat)) continue;
+    nazwy.add(name + cat);
+    const r6 = lo + r() * (hi - lo);
+    out.push({
+      name,
+      tfi,
+      cat,
+      price: zaokr(40 + r() * 360),
+      date: '18.11.2026',
+      r1d: zaokr(r6 / 3 + (r() - 0.5) * 2),
+      r1m: zaokr(r6 / 2 + (r() - 0.5) * 2),
+      r6m: zaokr(r6),
+      min: [100, 500, 1000, 5000][Math.floor(r() * 4)],
+    });
+  }
+  return out;
+}
+
+function dopelnijCertyfikaty(): Certyfikat[] {
+  const r = ziarno(38);
+  const out: Certyfikat[] = [];
+  const baza = ['INVESTOR', 'QUERCUS', 'SKARBIEC', 'IPOPEMA', 'OPERA', 'TRIGON', 'NOBLE', 'PRIVATE EQUITY'];
+  const nazwa = ['NIERUCHOMOŚCI', 'WIERZYTELNOŚCI', 'OBLIGACJI', 'PRIVATE DEBT', 'ENERGETYKI', 'MULTI ASSET'];
+  let i = 0;
+  while (CERTYFIKATY.length + out.length < 38) {
+    const b = baza[Math.floor(r() * baza.length)];
+    const n = nazwa[Math.floor(r() * nazwa.length)];
+    const ref = zaokr(80 + r() * 2900);
+    const handel = r() < 0.25;
+    i++;
+    out.push({
+      fund: `${b} ${n} FIZ`,
+      ticker: `${b.slice(0, 3)}${n.slice(0, 2)}FIZ${i}`,
+      ref,
+      open: handel ? ref : null,
+      close: ref,
+      min: handel ? ref : null,
+      max: handel ? ref : null,
+      avg: null,
+      vol: handel ? 1 + Math.floor(r() * 20) : null,
+      wanci: zaokr(ref * (0.94 + r() * 0.12)),
+      wanciDate: '30.09.2026',
+    });
+  }
+  return out;
+}
+
+export const NOTOWANE_WSZYSTKIE: Notowana[] = [...NOTOWANE, ...dopelnijNotowane()];
+export const FUNDUSZE_WSZYSTKIE: Fundusz[] = [...FUNDUSZE, ...dopelnijFundusze()];
+export const CERTYFIKATY_WSZYSTKIE: Certyfikat[] = [...CERTYFIKATY, ...dopelnijCertyfikaty()];

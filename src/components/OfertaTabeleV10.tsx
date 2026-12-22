@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LoadMore, NA_STRONE } from './LoadMore';
 import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
-import { CERTYFIKATY, FUNDUSZE, NOTOWANE, type Notowana } from '../data/ofertaV10';
+import { CERTYFIKATY_WSZYSTKIE as CERTYFIKATY, FUNDUSZE_WSZYSTKIE as FUNDUSZE, NOTOWANE_WSZYSTKIE as NOTOWANE, type Notowana } from '../data/ofertaV10';
 import { Pills } from './ui';
 import { ChevronDown, Download, Maximize2, Sliders, X } from '../icons/Feather';
 import { RangeInput, SearchInput } from './Inputs';
