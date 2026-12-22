@@ -5,7 +5,7 @@
    Wplata to jeden ekran: wybor rachunku i od razu dane do przelewu (wireframe
    ma to w dwoch krokach). Wyplata konczy sie potwierdzeniem zlecenia. */
 
-import { PickList } from './ChoiceV10';
+import { PickSelect } from './ChoiceV10';
 import { useMemo, useState } from 'react';
 import { V10_ACCOUNT_GROUPS, type V10AccountGroup } from '../data/portfolio';
 import { CLIENTS, clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
@@ -122,9 +122,10 @@ export function Rachunki({
   mode: CashMode;
 }) {
   return (
-    <PickList
-      onPage
+    <PickSelect
       label="Rachunek"
+      search="Szukaj rachunku"
+      empty="Brak rachunków pasujących do"
       value={k.id}
       onChange={wybierz}
       options={lista.map((x) => ({

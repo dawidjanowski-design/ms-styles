@@ -224,7 +224,7 @@ export function PickSelect({
           <span className="pickTile__name">{cur.name}</span>
           {cur.sub && <span className="pickTile__sub">{cur.sub}</span>}
         </span>
-        <span className="pickRow__value">{cur.value}</span>
+        <span className={`pickRow__value ${cur.meta ? 'pickRow__value--meta' : ''}`}>{cur.value}</span>
         <span className="pickSelect__chev" aria-hidden="true">
           <ChevronDown size={16} />
         </span>
@@ -273,7 +273,7 @@ export function PickSelect({
                     <span className="pickTile__name">{o.name}</span>
                     {o.sub && <span className="pickTile__sub">{o.sub}</span>}
                   </span>
-                  <span className="pickRow__value">{o.value}</span>
+                  <span className={`pickRow__value ${o.meta ? 'pickRow__value--meta' : ''}`}>{o.value}</span>
                   <span className="pickSelect__check" aria-hidden="true">
                     {on && <Check size={16} />}
                   </span>
