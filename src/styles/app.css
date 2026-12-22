@@ -4291,3 +4291,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   :root[data-v12]:not([data-style='makieta']) .portfelScreen .assets__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-v12] .portfelScreen .cash__grid { grid-auto-columns: calc(50% - 30px); }
 }
+
+/* ---------- RWD (duzy telefon 560–767 px): Portfel — naglowki sekcji w jednym rzedzie ----------
+   Jest miejsce na tytul i kontrolki obok siebie; przyciski i pigulki maja wlasna szerokosc. */
+@media (min-width: 560px) and (max-width: 767px) {
+  [data-v12] .portfelScreen .cash__head,
+  [data-v12] .portfelScreen .result__head,
+  [data-v12] .portfelScreen .assets__head { flex-direction: row; align-items: center; justify-content: space-between; }
+  [data-v12] .portfelScreen .cash__actions { display: flex; }
+  [data-v12] .portfelScreen .result__head .pills,
+  [data-v12] .portfelScreen .assets__head .pills { display: inline-flex; width: auto; }
+}
