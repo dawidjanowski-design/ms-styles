@@ -4146,3 +4146,23 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .pickRow.is-off { cursor: default; opacity: 0.45; }
 .pickRow.is-off:hover { background: transparent; }
 .pickRow__value { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; transition: color 160ms var(--ease); }
+/* PickSelect (ChoiceV10): lista zwinieta do karty z rozwijaniem w miejscu */
+.pickSelect { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--shell-line); background: var(--card-bg); transition: box-shadow 160ms var(--ease); }
+.pickSelect.is-open { box-shadow: inset 0 0 0 1.5px var(--ink), 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
+.pickSelect__btn, .pickSelect__item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; gap: 16px; width: 100%;
+  padding: 14px 16px; border: 0; background: transparent; font: inherit; text-align: left; color: var(--ink); cursor: pointer;
+}
+.pickSelect__btn { border-radius: 14px; }
+.pickSelect__btn:hover { background: var(--row-hover); }
+.pickSelect.is-open .pickSelect__btn:hover { background: transparent; }
+.pickSelect__chev { display: inline-flex; color: var(--muted); transition: transform 200ms var(--ease); }
+.pickSelect.is-open .pickSelect__chev { transform: rotate(180deg); }
+.pickSelect__menu { padding: 4px; border-top: 1px solid var(--divider); animation: pickSelectIn 180ms var(--ease) both; }
+@keyframes pickSelectIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.pickSelect__item { border-radius: 10px; padding: 12px; }
+.pickSelect__item:hover { background: var(--screen-bg); }
+.pickSelect__item:not(.is-on) .pickRow__value { color: var(--muted); }
+.pickSelect__item.is-off { opacity: 0.45; cursor: default; }
+.pickSelect__check { display: inline-flex; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .pickSelect__menu { animation: none; } }

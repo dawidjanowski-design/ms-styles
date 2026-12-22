@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { Check, ChevronDown } from '../icons/Feather';
 import { Switch } from './Checkbox';
 
 /* Komponenty wyboru w formularzach.
@@ -138,6 +140,60 @@ export function PickList({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/* PickSelect — wybor z listy zwiniety do jednej karty (4+ opcje w oknie, gdy wybor to wstep do kwoty — zlecenia FIO).
+   Zamkniety: karta z wybrana opcja (nazwa, opis, wartosc) i strzalka — formularz jest krotki,
+   a wybor widac jak podsumowanie. Otwarty: lista rozwija sie pod karta w tym samym miejscu
+   (bez warstwy nad oknem, wiec nic sie nie przycina), klik w opcje zwija ja z powrotem. */
+export function PickSelect({ options, value, onChange, label }: { options: PickRow[]; value: string; onChange: (id: string) => void; label: string }) {
+  const [open, setOpen] = useState(false);
+  const cur = options.find((o) => o.id === value) ?? options[0];
+  return (
+    <div className={`pickSelect ${open ? 'is-open' : ''}`}>
+      <button type="button" className="pickSelect__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        <span className="pickRow__text">
+          <span className="pickTile__name">{cur.name}</span>
+          {cur.sub && <span className="pickTile__sub">{cur.sub}</span>}
+        </span>
+        <span className="pickRow__value">{cur.value}</span>
+        <span className="pickSelect__chev" aria-hidden="true">
+          <ChevronDown size={16} />
+        </span>
+      </button>
+      {open && (
+        <div className="pickSelect__menu" role="listbox" aria-label={label}>
+          {options.map((o) => {
+            const on = o.id === value;
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected={on}
+                aria-disabled={o.off}
+                key={o.id}
+                className={`pickSelect__item ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''}`}
+                onClick={() => {
+                  if (o.off) return;
+                  onChange(o.id);
+                  setOpen(false);
+                }}
+              >
+                <span className="pickRow__text">
+                  <span className="pickTile__name">{o.name}</span>
+                  {o.sub && <span className="pickTile__sub">{o.sub}</span>}
+                </span>
+                <span className="pickRow__value">{o.value}</span>
+                <span className="pickSelect__check" aria-hidden="true">
+                  {on && <Check size={16} />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
