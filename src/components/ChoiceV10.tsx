@@ -12,7 +12,7 @@ import { Switch } from './Checkbox';
 
    PickTiles — wybor jednej z 2–3 opcji rownej wagi (np. rachunek docelowy): kafelki
    obok siebie z ikona, nazwa, numerem i stopka z czasem realizacji; wybrany ma ramke
-   1,5 px i znacznik w prawym gornym rogu. Przy 4+ opcjach i przy funduszach — PickList. */
+   1,5 px i znacznik w prawym gornym rogu. Przy 4+ opcjach i przy funduszach — PickSelect. */
 
 export function ToggleCard({
   checked,
@@ -85,9 +85,6 @@ export function PickTiles({ options, value, onChange, label }: { options: PickOp
   );
 }
 
-/* PickList — wybor jednej z wielu opcji z dluzszym opisem (fundusze): wiersze jeden pod
-   drugim, ten sam jezyk co PickTiles — biale tlo, wybrany z ramka 1,5 px, znacznik
-   z ptaszkiem po prawej zamiast kolka radio po lewej; wartosc tuz przed znacznikiem. */
 export type PickRow = {
   id: string;
   name: ReactNode;
@@ -98,52 +95,6 @@ export type PickRow = {
   /** niedostepna (np. brak gotowki do wyplaty) */
   off?: boolean;
 };
-
-export function PickList({
-  options,
-  value,
-  onChange,
-  label,
-  onPage,
-}: {
-  options: PickRow[];
-  value: string;
-  onChange: (id: string) => void;
-  label: string;
-  /** lista wprost na tle ekranu (np. wplata gotowki), nie w oknie — podkladka o ton ciemniejsza */
-  onPage?: boolean;
-}) {
-  return (
-    <div className={`pickList ${onPage ? 'pickList--page' : ''}`} role="radiogroup" aria-label={label}>
-      {options.map((o) => {
-        const on = o.id === value;
-        return (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-disabled={o.off}
-            key={o.id}
-            className={`pickRow ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''}`}
-            onClick={() => !o.off && onChange(o.id)}
-          >
-            <span className="pickRow__text">
-              <span className="pickTile__name">{o.name}</span>
-              {o.sub && <span className="pickTile__sub">{o.sub}</span>}
-            </span>
-            {/* Kolumna wartosci zawsze jest — bez niej znacznik przeskakuje w wierszach bez wartosci. */}
-            <span className={`pickRow__value ${o.meta ? 'pickRow__value--meta' : ''}`}>{o.value}</span>
-            <span className="pickTile__mark" aria-hidden="true">
-              <svg width="10" height="10" viewBox="0 0 12 12">
-                <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /* PickSelect — wybor z listy zwiniety do jednej karty (4+ opcje w oknie, gdy wybor to wstep do kwoty — zlecenia FIO).
    Zamkniety: karta z wybrana opcja (nazwa, opis, wartosc) i strzalka. Otwarty: lista jako
