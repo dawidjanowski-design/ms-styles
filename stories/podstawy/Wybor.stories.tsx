@@ -16,7 +16,9 @@ import { PickList, PickTiles, ToggleCard } from '../../src/components/ChoiceV10'
  * **PickList** — wybór z dłuższej listy lub opcji z długim opisem (fundusze w żądaniu wykupu i zleceniach FIO):
  * wiersze na jednej szarej podkładce z kreskami między nimi, bez ramek (żeby nie udawały pól formularza).
  * Wybrany wiersz wyskakuje jako biała karta z lekkim cieniem i znacznikiem z ptaszkiem po prawej;
- * wartość wybranego grafitowa, pozostałych szara.
+ * wartość wybranego grafitowa, pozostałych szara. Wariant `onPage` (lista wprost na tle ekranu, np. wybór rachunku
+ * przy wpłacie i wypłacie gotówki): podkładka o ton ciemniejsza od tła; opcja niedostępna (`off`) przygaszona,
+ * wartość jako opis (`meta`) zwykłą wagą.
  */
 const meta: Meta = { title: 'Podstawy/Wybór w formularzach', parameters: { layout: 'padded' } };
 export default meta;
@@ -81,7 +83,7 @@ export const Lista: S = {
   render: () => {
     const [v, setV] = useState('gen-g');
     return (
-      <div style={{ width: 560 }}>
+      <div className="corpCard" style={{ width: 560, padding: 20 }}>
         <PickList
           label="Fundusz"
           value={v}
@@ -91,6 +93,29 @@ export const Lista: S = {
             { id: 'gen-i', name: 'Generali Obligacji Uniwersalny', sub: 'IKE · 500,000 j.', value: '50 000,00 PLN' },
             { id: 'skv', name: 'Skarbiec Value', sub: 'IKE · 466,667 j.', value: '70 000,00 PLN' },
             { id: 'qok', name: 'Quercus Ochrony Kapitału', sub: 'OKI · 312,500 j.', value: '30 000,00 PLN' },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
+export const ListaNaEkranie: S = {
+  name: 'PickList — na tle ekranu (wypłata gotówki)',
+  render: () => {
+    const [v, setV] = useState('glowny');
+    return (
+      <div style={{ width: 760 }}>
+        <PickList
+          onPage
+          label="Rachunek"
+          value={v}
+          onChange={setV}
+          options={[
+            { id: 'glowny', name: 'Główny · 00-00-006858', sub: 'dostępne 140 366,00 PLN' },
+            { id: 'emisje', name: 'Na emisje · 00-00-007432', sub: 'dostępne 47 491,00 PLN' },
+            { id: 'oki', name: 'OKI · 00-00-009120', sub: 'dostępne 0,00 PLN', off: true },
+            { id: 'ike', name: 'IKE · 00-00-007431', sub: 'dostępne 46 237,00 PLN', value: 'numer do wpłat …0074 3101', meta: true },
           ]}
         />
       </div>
