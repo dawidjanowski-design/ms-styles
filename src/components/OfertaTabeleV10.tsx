@@ -48,7 +48,6 @@ function Tabela<T>({
   aktualizacja,
   lewa,
   prawa,
-  licznik,
   jednostka,
   cols,
   rows,
@@ -63,8 +62,7 @@ function Tabela<T>({
   lewa?: ReactNode;
   /** wyszukiwarka i filtry — po prawej, obok eksportu i kolumn */
   prawa: ReactNode;
-  licznik: string;
-  /** do opisu zakresu stron, np. „serii” */
+  /** do licznika w stopce („25 z 292 serii”) */
   jednostka: string;
   cols: Col<T>[];
   rows: T[];
@@ -107,9 +105,9 @@ function Tabela<T>({
       return x === y ? 0 : (x > y ? 1 : -1) * sort.dir;
     });
   }, [rows, cols, sort]);
-  /* Dlugie listy (setki serii, ponad tysiac funduszy) doladowujemy porcjami po 25:
-     kazde „Załaduj więcej” dokleja kolejne wiersze pod spodem, „Zwiń” wraca do pierwszej
-     porcji. Nowe filtry, wyszukiwanie albo sortowanie tez wracaja do pierwszej porcji. */
+  /* Ten sam „Załaduj więcej” co w Obligacjach korporacyjnych; przy setkach serii
+     i ponad tysiacu funduszy dokleja porcje po 25 pod spodem, licznik w stopce mowi,
+     ile widac z ilu. „Zwiń” i nowe filtry, wyszukiwanie albo sortowanie wracaja do 25. */
   const PORCJA = 25;
   const [ile, setIle] = useState(PORCJA);
   const odcisk = `${rows.length}:${rows[0] ? rowKey(rows[0]) : ''}`;
@@ -191,7 +189,6 @@ function Tabela<T>({
         <LoadMore
           remaining={kolejne}
           expanded={wszystko}
-          label={`Załaduj więcej · ${widac.length} z ${sorted.length.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${jednostka}`}
           onToggle={() => setIle((n) => (wszystko ? PORCJA : n + PORCJA))}
         />
       )}
@@ -199,7 +196,9 @@ function Tabela<T>({
     <div className="corpShell__foot">
       <div className="corpShell__row otFoot">
         <span className="corpNote">{stopka}</span>
-        <span className="corpNote">{licznik}</span>
+        <span className="corpNote">
+          {liczba(widac.length, 0)} z {liczba(sorted.length, 0)} {jednostka}
+        </span>
       </div>
     </div>
   </div>
@@ -384,7 +383,6 @@ export function OfertaFundusze() {
       rows={rows}
       rowKey={(r) => r.name}
       stopka="Fundusze otwarte nie są notowane — kupujesz po najbliższej wycenie jednostki. Wyniki historyczne nie są gwarancją przyszłych."
-      licznik={`${rows.length} z 1 084 funduszy`}
       jednostka="funduszy"
       plik="oferta-fundusze"
     />
@@ -459,7 +457,6 @@ export function OfertaObligacje({ startTyp = 'Korporacyjne' }: { startTyp?: Noto
       rows={rows}
       rowKey={(r) => r.ticker}
       stopka="Kursy w % wartości nominalnej."
-      licznik={`${rows.length} z 412 serii`}
       jednostka="serii"
       plik="oferta-obligacje"
     />
@@ -500,7 +497,6 @@ export function OfertaCertyfikaty() {
       rows={rows}
       rowKey={(r) => r.ticker}
       stopka="WANCI wyceniany okresowo zgodnie ze statutem funduszu — przy niskich obrotach premia i dyskonto mogą być nieaktualne."
-      licznik={`${rows.length} z 38 certyfikatów`}
       jednostka="certyfikatów"
       plik="oferta-certyfikaty-fiz"
     />
