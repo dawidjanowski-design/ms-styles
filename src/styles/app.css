@@ -4152,3 +4152,18 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .pickSelect__item.is-off { opacity: 0.45; cursor: default; }
 .pickSelect__check { display: inline-flex; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pickSelect__menu { animation: none; } }
+
+/* Nr 12–13: aktywna pigulka przesuwa sie (wskaznik pod przyciskami, jak w nr 1 i 9),
+   ale szybciej — 220 ms, krzywa ease-out. Tlo i cien wskaznika = tlo i cien aktywnego
+   przycisku z tego numeru, wiec w spoczynku nic sie nie zmienia. */
+[data-v12] .pills__glide {
+  display: block; position: absolute; top: var(--pill-track-pad); left: 0;
+  height: var(--pill-h); border-radius: var(--pill-radius, 999px); pointer-events: none;
+  background: rgba(255, 255, 255, 0.7); box-shadow: var(--shadow-pill);
+  transition: transform 220ms var(--ease), width 220ms var(--ease);
+}
+[data-v12] .pills button { position: relative; z-index: 1; }
+[data-v12] .pills button[aria-pressed='true'] { background: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-v12] .pills__glide { transition: none; }
+}
