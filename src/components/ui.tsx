@@ -171,12 +171,14 @@ export function AppHeader({
   onClientChange?: (id: ClientId) => void;
 } = {}) {
   const items = styleId === '10' ? V10_NAV : NAV;
+  /* Telefon (RWD): linki menu chowaja sie pod przyciskiem w naglowku. */
+  const [menu, setMenu] = useState(false);
   return (
-    <header className="appHeader">
+    <header className={`appHeader ${menu ? 'is-menu' : ''}`}>
       <div className="appHeader__logo">
         <Logo />
       </div>
-      <nav className="appHeader__nav">
+      <nav className="appHeader__nav" id="appMenu">
         {items.map((item, i) => (
           <button
             key={item}
@@ -184,13 +186,21 @@ export function AppHeader({
             className={`navItem ${item === active ? 'navItem--active' : ''} ${
               items[i + 1] === active ? 'navItem--prev' : ''
             }`}
-            onClick={() => onNavigate?.(item)}
+            aria-current={item === active ? 'page' : undefined}
+            onClick={() => {
+              setMenu(false);
+              onNavigate?.(item);
+            }}
           >
             {item}
           </button>
         ))}
       </nav>
       <div className="appHeader__right">
+        <button type="button" className="appHeader__burger" aria-label={menu ? 'Zamknij menu' : 'Menu'} aria-expanded={menu} aria-controls="appMenu" onClick={() => setMenu((m) => !m)}>
+          <span />
+          <span />
+        </button>
         {/* Oba dzwonki i oba awatary sa w DOM-ie, a CSS pokazuje ten, ktory
             nalezy do stylistyki, tak samo jak szare kolko w makiecie. */}
         <button
