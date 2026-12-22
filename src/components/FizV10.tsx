@@ -14,7 +14,7 @@ import { FundAnalysisV10, type FundPeriod, type FundZakres } from './FundAnalysi
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
-import { PickList } from './ChoiceV10';
+import { PickSelect } from './ChoiceV10';
 import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
@@ -356,8 +356,10 @@ export function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClos
       }
     >
       <span className="cfField__label">Fundusz</span>
-      <PickList
+      <PickSelect
         label="Fundusz"
+        search="Szukaj funduszu"
+        empty="Brak funduszy pasujących do"
         value={f.id}
         onChange={(v) => {
           setId(v);
