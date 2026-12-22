@@ -4302,3 +4302,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .portfelScreen .result__head .pills,
   [data-v12] .portfelScreen .assets__head .pills { display: inline-flex; width: auto; }
 }
+
+/* ---------- RWD (telefon): Portfel — belka walut o stalej szerokosci ----------
+   Najwyzej 400 px, wysrodkowana; na szerszym telefonie nie rozjezdza sie na caly ekran. */
+@media (max-width: 767px) {
+  .portfelScreen .summary__pills .pills { right: 12px; left: 12px !important; max-width: 400px; margin: 0 auto; }
+}
