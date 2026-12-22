@@ -14,6 +14,7 @@ import { FundAnalysisV10, type FundPeriod, type FundZakres } from './FundAnalysi
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
+import { PickList } from './ChoiceV10';
 import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
@@ -355,30 +356,15 @@ export function ZadanieOkno({ start, onClose, onDone }: { start?: string; onClos
       }
     >
       <span className="cfField__label">Fundusz</span>
-      <div className="optList">
-        {lista.map((x) => (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={x.id === f.id}
-            key={x.id}
-            className={`cfAcct optList__item ${x.id === f.id ? 'is-on' : ''}`}
-            onClick={() => {
-              setId(x.id);
-              setIle('');
-            }}
-          >
-            <span className="cfAcct__dot" aria-hidden="true" />
-            <span className="cfAcct__text">
-              <span className="cfAcct__name">{x.name}</span>
-              <span className="cfAcct__sub">
-                {x.count} szt. · wycena {pln(x.price)} z {x.priceDate}
-              </span>
-            </span>
-            <span className="cfAcct__name">{pln(fizValue(x))}</span>
-          </button>
-        ))}
-      </div>
+      <PickList
+        label="Fundusz"
+        value={f.id}
+        onChange={(v) => {
+          setId(v);
+          setIle('');
+        }}
+        options={lista.map((x) => ({ id: x.id, name: x.name, sub: `${x.count} szt. · wycena ${pln(x.price)} z ${x.priceDate}`, value: pln(fizValue(x)) }))}
+      />
       <span className="cfField__label cfField__label--gap">Liczba certyfikatów</span>
       <AmountInput
         size="lg"

@@ -81,3 +81,32 @@ export function PickTiles({ options, value, onChange, label }: { options: PickOp
     </div>
   );
 }
+
+/* PickList — wybor jednej z wielu opcji z dluzszym opisem (fundusze): wiersze jeden pod
+   drugim, ten sam jezyk co PickTiles — biale tlo, wybrany z ramka 1,5 px, znacznik
+   z ptaszkiem po prawej zamiast kolka radio po lewej; wartosc tuz przed znacznikiem. */
+export type PickRow = { id: string; name: ReactNode; sub?: ReactNode; value?: ReactNode };
+
+export function PickList({ options, value, onChange, label }: { options: PickRow[]; value: string; onChange: (id: string) => void; label: string }) {
+  return (
+    <div className="pickList" role="radiogroup" aria-label={label}>
+      {options.map((o) => {
+        const on = o.id === value;
+        return (
+          <button type="button" role="radio" aria-checked={on} key={o.id} className={`pickRow ${on ? 'is-on' : ''}`} onClick={() => onChange(o.id)}>
+            <span className="pickRow__text">
+              <span className="pickTile__name">{o.name}</span>
+              {o.sub && <span className="pickTile__sub">{o.sub}</span>}
+            </span>
+            {o.value && <span className="pickRow__value">{o.value}</span>}
+            <span className="pickTile__mark" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 12 12">
+                <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
