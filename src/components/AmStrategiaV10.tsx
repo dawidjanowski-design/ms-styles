@@ -319,18 +319,12 @@ function DodajOkno({ lista, onClose }: { lista: Konto[]; onClose: () => void }) 
       <span className="cfField__label">Kwota dopłaty</span>
       <Kwota value={kwota} onChange={setKwota} error={blad} hint={`Minimalna dopłata: ${pln(S.minDoplata)}`} />
       <span className="cfField__label cfField__label--gap">Z którego rachunku</span>
-      <div className="optList">
-        {lista.map((x) => (
-          <button type="button" role="radio" aria-checked={x.id === k.id} key={x.id} className={`cfAcct optList__item ${x.id === k.id ? 'is-on' : ''}`} onClick={() => setKonto(x.id)}>
-            <span className="cfAcct__dot" aria-hidden="true" />
-            <span className="cfAcct__text">
-              <span className="cfAcct__name">{x.name}</span>
-              <span className="cfAcct__sub">Wolna gotówka · {x.number}</span>
-            </span>
-            <span className="cfAcct__name">{pln(x.free)}</span>
-          </button>
-        ))}
-      </div>
+      <PickTiles
+        label="Z którego rachunku"
+        value={k.id}
+        onChange={setKonto}
+        options={lista.map((x) => ({ id: x.id, icon: 'konto' as const, name: x.name, sub: x.number, foot: `Wolne ${pln(x.free)}` }))}
+      />
     </Okno>
   );
 }
