@@ -5,7 +5,7 @@
    „Kup” jako zwykly przycisk, ktory ciemnieje po najechaniu na wiersz. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { LoadMore, NA_STRONE } from './LoadMore';
+import { Pager } from './Pager';
 import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY_WSZYSTKIE as CERTYFIKATY, FUNDUSZE_WSZYSTKIE as FUNDUSZE, NOTOWANE_WSZYSTKIE as NOTOWANE, type Notowana } from '../data/ofertaV10';
@@ -49,6 +49,7 @@ function Tabela<T>({
   lewa,
   prawa,
   licznik,
+  jednostka,
   cols,
   rows,
   rowKey,
@@ -63,6 +64,8 @@ function Tabela<T>({
   /** wyszukiwarka i filtry — po prawej, obok eksportu i kolumn */
   prawa: ReactNode;
   licznik: string;
+  /** do opisu zakresu stron, np. „serii” */
+  jednostka: string;
   cols: Col<T>[];
   rows: T[];
   rowKey: (r: T) => string;
@@ -104,8 +107,17 @@ function Tabela<T>({
       return x === y ? 0 : (x > y ? 1 : -1) * sort.dir;
     });
   }, [rows, cols, sort]);
-  const [wiecej, setWiecej] = useState(false);
-  const widac = wiecej ? sorted : sorted.slice(0, NA_STRONE);
+  const [strona, setStrona] = useState(1);
+  const [naStronie, setNaStronie] = useState(25);
+  /* nowe filtry, wyszukiwanie albo sortowanie wracaja na pierwsza strone */
+  const odcisk = `${rows.length}:${rows[0] ? rowKey(rows[0]) : ''}`;
+  useEffect(() => setStrona(1), [odcisk, sort, naStronie]);
+  const widac = sorted.slice((strona - 1) * naStronie, strona * naStronie);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const naStrone = (p: number) => {
+    setStrona(p);
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
   const siatka = [...widoczne.map((c) => c.width), '72px'].join(' ');
   /* grupy: kolejne kolumny z ta sama nazwa grupy laczone w jeden naglowek */
   const grupy: { name?: string; span: number }[] = [];
@@ -135,7 +147,7 @@ function Tabela<T>({
 
   const karta = (
   <div className="corpCard corpShell">
-    <div className="corpShell__inner otScroll">
+    <div className="corpShell__inner otScroll" ref={scrollRef}>
       <div className="otTable" style={{ ['--ot-cols' as string]: siatka }}>
         {maGrupy && (
           <div className="otRow otRow--groups" aria-hidden="true">
@@ -176,8 +188,8 @@ function Tabela<T>({
           </div>
         ))}
       </div>
-      {sorted.length > NA_STRONE && <LoadMore remaining={sorted.length - NA_STRONE} expanded={wiecej} onToggle={() => setWiecej((v) => !v)} />}
     </div>
+    <Pager total={sorted.length} page={strona} perPage={naStronie} onPage={naStrone} onPerPage={setNaStronie} jednostka={jednostka} />
     <div className="corpShell__foot">
       <div className="corpShell__row otFoot">
         <span className="corpNote">{stopka}</span>
@@ -367,6 +379,7 @@ export function OfertaFundusze() {
       rowKey={(r) => r.name}
       stopka="Fundusze otwarte nie są notowane — kupujesz po najbliższej wycenie jednostki. Wyniki historyczne nie są gwarancją przyszłych."
       licznik={`${rows.length} z 1 084 funduszy`}
+      jednostka="funduszy"
       plik="oferta-fundusze"
     />
   );
@@ -441,6 +454,7 @@ export function OfertaObligacje({ startTyp = 'Korporacyjne' }: { startTyp?: Noto
       rowKey={(r) => r.ticker}
       stopka="Kursy w % wartości nominalnej."
       licznik={`${rows.length} z 412 serii`}
+      jednostka="serii"
       plik="oferta-obligacje"
     />
   );
@@ -481,6 +495,7 @@ export function OfertaCertyfikaty() {
       rowKey={(r) => r.ticker}
       stopka="WANCI wyceniany okresowo zgodnie ze statutem funduszu — przy niskich obrotach premia i dyskonto mogą być nieaktualne."
       licznik={`${rows.length} z 38 certyfikatów`}
+      jednostka="certyfikatów"
       plik="oferta-certyfikaty-fiz"
     />
   );
