@@ -128,7 +128,8 @@ export function PickList({
               <span className="pickTile__name">{o.name}</span>
               {o.sub && <span className="pickTile__sub">{o.sub}</span>}
             </span>
-            {o.value && <span className={`pickRow__value ${o.meta ? 'pickRow__value--meta' : ''}`}>{o.value}</span>}
+            {/* Kolumna wartosci zawsze jest — bez niej znacznik przeskakuje w wierszach bez wartosci. */}
+            <span className={`pickRow__value ${o.meta ? 'pickRow__value--meta' : ''}`}>{o.value}</span>
             <span className="pickTile__mark" aria-hidden="true">
               <svg width="10" height="10" viewBox="0 0 12 12">
                 <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
