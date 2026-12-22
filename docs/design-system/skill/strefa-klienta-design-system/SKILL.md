@@ -100,6 +100,6 @@ Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
 5. **Regresja wzorców:** zrzuty Portfela, Portfel-aktywa, Portfel-rachunki, Obligacji, Pełnej tabeli, Historii operacji, FIZ i FIO porównane z `docs/design-system/ref/ref-*.png` — musi być 0 px różnicy.
 6. Osobny commit na jedną skończoną zmianę, push na `main`, poczekaj na zielony deploy (GitHub Pages: apka i `/storybook/`).
 7. Raport po polsku, krótko: co zmienione, co sprawdzone, czego nie dało się sprawdzić, lista decyzji do podjęcia.
-- **Długie tabele** (Oferta: obligacje GPW, fundusze, certyfikaty): `Pager` w stopce karty — zakres „1–25 z N”, numery stron, 25/50/100 na stronie; w pełnej tabeli nagłówek kolumn przyklejony. Krótkie listy (struktura, transakcje) zostają przy „Załaduj więcej”.
+- **Długie tabele** (Oferta: obligacje GPW, fundusze, certyfikaty): bez stronicowania — „Załaduj więcej” dokleja kolejne 25 wierszy pod spodem, z licznikiem „75 z 292 serii”; po dojściu do końca „Zwiń”. Zmiana filtrów, wyszukiwania lub sortowania wraca do pierwszych 25. W pełnej tabeli nagłówek kolumn przyklejony.
 
 - **Wybór w formularzach** (`ChoiceV10`): decyzja tak/nie zmieniająca zlecenie → `ToggleCard` (przełącznik po prawej, `locked` gdy jedyna możliwość); wybór jednego z 2–3 rachunków → `PickTiles` (ikona, nazwa, numer, stopka z czasem realizacji lub wolną gotówką). Fundusze, rachunki przy wpłacie/wypłacie gotówki i każda dłuższa lista → `PickSelect` (karta z wybraną opcją, lista jako dropdown nad treścią z wyszukiwarką — okno nie zmienia wysokości).

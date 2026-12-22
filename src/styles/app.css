@@ -4168,26 +4168,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .pills__glide { transition: none; }
 }
 
-/* ---------- Pager: stronicowanie dlugich tabel (Oferta) ---------- */
-.pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--divider); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pager__pages { display: flex; align-items: center; gap: 2px; }
-.pager__btn {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 8px;
-  border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer;
-  transition: background 140ms var(--ease), color 140ms var(--ease);
-}
-.pager__btn:hover:not(:disabled) { background: var(--row-hover); color: var(--ink); }
-.pager__btn.is-on { background: var(--ink); color: var(--card-bg); }
-.pager__btn:disabled { opacity: 0.35; cursor: default; }
-.pager__prev { transform: rotate(90deg); }
-.pager__next { transform: rotate(-90deg); }
-.pager__gap { min-width: 24px; text-align: center; }
-.pager__per { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.pager__per .dropV10 { width: 120px; left: auto; right: 0; top: auto; bottom: calc(100% + 6px); }
-@media (max-width: 760px) {
-  .pager { grid-template-columns: 1fr; justify-items: center; }
-  .pager__per { justify-content: center; }
-}
 
 /* Pelna tabela Oferty: naglowek kolumn przyklejony u gory przy przewijaniu wierszy. */
 .otFull .otScroll { max-height: calc(100vh - 260px); overflow: auto; }
