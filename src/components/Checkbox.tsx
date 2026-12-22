@@ -11,7 +11,7 @@ const Znacznik = () => (
 /* Checkbox — kwadrat 18 px, zaznaczony: grafitowe wypelnienie z bialym ptaszkiem.
    menu   — wiersz w menu (filtr rachunkow, wybor kolumn): hover na tle, opis w drugiej linii.
    inline — sam kwadrat z etykieta (filtry w panelu).
-   card   — wycofany z ekranow: decyzje zmieniajace zlecenie robi ToggleCard (ChoiceV10). */
+   Decyzje zmieniajace zlecenie (np. „Wypłać całość”) robi ToggleCard (ChoiceV10). */
 export function Checkbox({
   checked,
   onChange,
@@ -24,7 +24,7 @@ export function Checkbox({
   onChange: (v: boolean) => void;
   label: ReactNode;
   sub?: ReactNode;
-  variant?: 'menu' | 'inline' | 'card';
+  variant?: 'menu' | 'inline';
   disabled?: boolean;
 }) {
   const input = <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />;
@@ -36,17 +36,6 @@ export function Checkbox({
         <span className="acctFilter__text">
           <span className="acctFilter__name">{label}</span>
           {sub && <span className="acctFilter__meta">{sub}</span>}
-        </span>
-      </label>
-    );
-  if (variant === 'card')
-    return (
-      <label className={`amCheck chk ${checked ? 'is-on' : ''} ${disabled ? 'is-disabled' : ''}`}>
-        {input}
-        <Znacznik />
-        <span>
-          <span className="cfAcct__name">{label}</span>
-          {sub && <span className="cfAcct__sub">{sub}</span>}
         </span>
       </label>
     );

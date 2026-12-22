@@ -3377,18 +3377,6 @@ body.is-colDrag .ftRow--head { overflow: visible; }
 .ftRow__cell--stack { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 
 /* ---------- Nr 10–13: wplata i wyplata gotowki (CashFlowV10) ---------- */
-.cfAccts { display: flex; flex-direction: column; }
-.cfAcct {
-  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 14px;
-  padding: 14px 20px; border: 0; border-bottom: 1px solid var(--divider); background: transparent;
-  font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: background 120ms var(--ease);
-}
-.cfAcct:last-child { border-bottom: 0; }
-.cfAcct:hover { background: var(--row-hover); }
-.cfAcct.is-off { cursor: default; opacity: 0.45; }
-.cfAcct.is-off:hover { background: transparent; }
-.cfAcct__dot { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--shell-line); transition: box-shadow 140ms var(--ease); }
-.cfAcct.is-on .cfAcct__dot { box-shadow: inset 0 0 0 5px var(--ink); }
 .cfAcct__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cfAcct__name { font-size: 14px; font-weight: 500; color: var(--ink); }
 .cfAcct__sub, .cfAcct__meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -3738,13 +3726,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .cfInput--lg input { font-size: 22px; }
 .cfInput--lg.is-static { background: var(--shell-bg); }
 .cfField__label--gap { margin-top: 8px; }
-.optList { display: flex; flex-direction: column; gap: 8px; }
-.optList__item { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--shell-line); border-bottom: 0; }
-.optList__item.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--row-hover); }
-.amCheck { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--shell-line); cursor: pointer; }
-.amCheck span { display: flex; flex-direction: column; gap: 2px; }
-.amCheck.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.amCheck input { margin-top: 3px; accent-color: var(--ink); }
 .cfData--plain .cfData__row { padding-left: 0; padding-right: 0; }
 .cfDone--modal { border-bottom: 0; }
 
@@ -3982,7 +3963,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .chk:has(input:focus-visible) .acctFilter__box { outline: 2px solid var(--ink); outline-offset: 2px; }
 .chk.is-disabled { cursor: default; }
 .chk.is-disabled .acctFilter__box { opacity: 0.4; }
-.amCheck.chk > .acctFilter__box { display: inline-flex; margin-top: 1px; }
 
 /* Zaladuj wiecej pod przewijana w poziomie tabela Oferty — zostaje w widoku */
 .otScroll > .strMore { position: sticky; left: 0; }

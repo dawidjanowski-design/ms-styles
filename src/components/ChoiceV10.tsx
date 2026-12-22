@@ -9,7 +9,7 @@ import { Switch } from './Checkbox';
 
    PickTiles — wybor jednej z 2–3 opcji rownej wagi (np. rachunek docelowy): kafelki
    obok siebie z ikona, nazwa, numerem i stopka z czasem realizacji; wybrany ma ramke
-   1,5 px i znacznik w prawym gornym rogu. Przy 4+ opcjach zostaje lista (optList). */
+   1,5 px i znacznik w prawym gornym rogu. Przy 4+ opcjach i przy funduszach — PickList. */
 
 export function ToggleCard({
   checked,
