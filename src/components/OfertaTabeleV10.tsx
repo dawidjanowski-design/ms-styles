@@ -5,7 +5,7 @@
    „Kup” jako zwykly przycisk, ktory ciemnieje po najechaniu na wiersz. */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pager } from './Pager';
+import { LoadMore } from './LoadMore';
 import { Checkbox } from './Checkbox';
 import { createPortal } from 'react-dom';
 import { CERTYFIKATY_WSZYSTKIE as CERTYFIKATY, FUNDUSZE_WSZYSTKIE as FUNDUSZE, NOTOWANE_WSZYSTKIE as NOTOWANE, type Notowana } from '../data/ofertaV10';
@@ -107,17 +107,16 @@ function Tabela<T>({
       return x === y ? 0 : (x > y ? 1 : -1) * sort.dir;
     });
   }, [rows, cols, sort]);
-  const [strona, setStrona] = useState(1);
-  const [naStronie, setNaStronie] = useState(25);
-  /* nowe filtry, wyszukiwanie albo sortowanie wracaja na pierwsza strone */
+  /* Dlugie listy (setki serii, ponad tysiac funduszy) doladowujemy porcjami po 25:
+     kazde „Załaduj więcej” dokleja kolejne wiersze pod spodem, „Zwiń” wraca do pierwszej
+     porcji. Nowe filtry, wyszukiwanie albo sortowanie tez wracaja do pierwszej porcji. */
+  const PORCJA = 25;
+  const [ile, setIle] = useState(PORCJA);
   const odcisk = `${rows.length}:${rows[0] ? rowKey(rows[0]) : ''}`;
-  useEffect(() => setStrona(1), [odcisk, sort, naStronie]);
-  const widac = sorted.slice((strona - 1) * naStronie, strona * naStronie);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const naStrone = (p: number) => {
-    setStrona(p);
-    scrollRef.current?.scrollTo({ top: 0 });
-  };
+  useEffect(() => setIle(PORCJA), [odcisk, sort]);
+  const widac = sorted.slice(0, ile);
+  const wszystko = ile >= sorted.length;
+  const kolejne = Math.min(PORCJA, sorted.length - ile);
   const siatka = [...widoczne.map((c) => c.width), '72px'].join(' ');
   /* grupy: kolejne kolumny z ta sama nazwa grupy laczone w jeden naglowek */
   const grupy: { name?: string; span: number }[] = [];
@@ -147,7 +146,7 @@ function Tabela<T>({
 
   const karta = (
   <div className="corpCard corpShell">
-    <div className="corpShell__inner otScroll" ref={scrollRef}>
+    <div className="corpShell__inner otScroll">
       <div className="otTable" style={{ ['--ot-cols' as string]: siatka }}>
         {maGrupy && (
           <div className="otRow otRow--groups" aria-hidden="true">
@@ -188,8 +187,15 @@ function Tabela<T>({
           </div>
         ))}
       </div>
+      {sorted.length > PORCJA && (
+        <LoadMore
+          remaining={kolejne}
+          expanded={wszystko}
+          label={`Załaduj więcej · ${widac.length} z ${sorted.length.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${jednostka}`}
+          onToggle={() => setIle((n) => (wszystko ? PORCJA : n + PORCJA))}
+        />
+      )}
     </div>
-    <Pager total={sorted.length} page={strona} perPage={naStronie} onPage={naStrone} onPerPage={setNaStronie} jednostka={jednostka} />
     <div className="corpShell__foot">
       <div className="corpShell__row otFoot">
         <span className="corpNote">{stopka}</span>
