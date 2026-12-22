@@ -28,12 +28,18 @@ export function OfertaV10({
   client,
   onOpenPortfolio,
   onOpenStrategy,
+  startTab = 'prywatne',
+  startTyp,
 }: {
   client: ClientId;
   onOpenPortfolio: () => void;
   onOpenStrategy: () => void;
+  /** zakladka na start — np. z „Dodaj aktywo” w Portfelu */
+  startTab?: OfertaTab;
+  /** typ obligacji na start zakladki Obligacje (Skarbowe z „Dodaj aktywo”) */
+  startTyp?: 'Korporacyjne' | 'Skarbowe';
 }) {
-  const [tab, setTab] = useState<OfertaTab>('prywatne');
+  const [tab, setTab] = useState<OfertaTab>(startTab);
   const [info, setInfo] = useState<Emisja | null>(null);
   const [zapis, setZapis] = useState<Emisja | null>(null);
   const groups = useMemo(() => (hasScenario(client) ? clientGroups(client) : V10_ACCOUNT_GROUPS), [client]);
@@ -184,7 +190,7 @@ export function OfertaV10({
           )}
 
           {tab === 'fundusze' && <OfertaFundusze />}
-          {tab === 'obligacje' && <OfertaObligacje />}
+          {tab === 'obligacje' && <OfertaObligacje startTyp={startTyp} />}
           {tab === 'fiz' && <OfertaCertyfikaty />}
         </div>
       </div>

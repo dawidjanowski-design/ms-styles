@@ -392,8 +392,8 @@ const sesja = <T extends { open: number | null; close: number | null; min: numbe
 
 const TYPY: Notowana['type'][] = ['Korporacyjne', 'Skarbowe', 'Komunalne', 'Listy zastawne'];
 
-export function OfertaObligacje() {
-  const [typ, setTyp] = useState<string>('Korporacyjne');
+export function OfertaObligacje({ startTyp = 'Korporacyjne' }: { startTyp?: Notowana['type'] } = {}) {
+  const [typ, setTyp] = useState<string>(startTyp);
   const [q, setQ] = useState('');
   const [obrot, setObrot] = useState(false);
   const rows = NOTOWANE.filter(
