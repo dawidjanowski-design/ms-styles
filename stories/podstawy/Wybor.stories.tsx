@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { PickList, PickTiles, ToggleCard } from '../../src/components/ChoiceV10';
+import { PickSelect, PickTiles, ToggleCard } from '../../src/components/ChoiceV10';
 
 /**
  * **Wybór w formularzach** (`ChoiceV10`).
@@ -13,12 +13,12 @@ import { PickList, PickTiles, ToggleCard } from '../../src/components/ChoiceV10'
  * z ikoną, nazwą, numerem i stopką z tym, co decyduje o wyborze (czas realizacji, wolna gotówka).
  * Wybrany: ramka 1,5 px i grafitowy znacznik w prawym górnym rogu.
  *
- * **PickList** — wybór z dłuższej listy lub opcji z długim opisem (fundusze w żądaniu wykupu i zleceniach FIO):
- * wiersze na jednej szarej podkładce z kreskami między nimi, bez ramek (żeby nie udawały pól formularza).
- * Wybrany wiersz wyskakuje jako biała karta z lekkim cieniem i znacznikiem z ptaszkiem po prawej;
- * wartość wybranego grafitowa, pozostałych szara. Wariant `onPage` (lista wprost na tle ekranu, np. wybór rachunku
- * przy wpłacie i wypłacie gotówki): podkładka o ton ciemniejsza od tła; opcja niedostępna (`off`) przygaszona,
- * wartość jako opis (`meta`) zwykłą wagą.
+ * **PickSelect** — wybór z dłuższej listy (fundusze w zleceniach FIO i żądaniu wykupu FIZ, rachunek przy wpłacie
+ * i wypłacie gotówki): zwinięty do jednej karty z wybraną opcją (nazwa, opis, wartość) i strzałką. Lista otwiera się
+ * jako dropdown nad treścią — okno nie zmienia wysokości i nic się nie przycina. U góry wyszukiwarka (nazwa i opis,
+ * bez wielkości liter i polskich znaków), strzałki chodzą po wynikach, Enter wybiera, Esc zamyka samą listę.
+ * Wybrana opcja z ptaszkiem, wartości pozostałych szare; opcja niedostępna (`off`) przygaszona; wartość jako opis
+ * (`meta`) zwykłą wagą.
  */
 const meta: Meta = { title: 'Podstawy/Wybór w formularzach', parameters: { layout: 'padded' } };
 export default meta;
@@ -78,14 +78,16 @@ export const TrzyRachunki: S = {
   },
 };
 
-export const Lista: S = {
-  name: 'PickList — fundusz',
+export const Fundusz: S = {
+  name: 'PickSelect — fundusz (w oknie)',
   render: () => {
     const [v, setV] = useState('gen-g');
     return (
-      <div className="corpCard" style={{ width: 560, padding: 20 }}>
-        <PickList
+      <div className="corpCard" style={{ width: 560, padding: 20, minHeight: 420 }}>
+        <PickSelect
           label="Fundusz"
+          search="Szukaj funduszu"
+          empty="Brak funduszy pasujących do"
           value={v}
           onChange={setV}
           options={[
@@ -93,6 +95,7 @@ export const Lista: S = {
             { id: 'gen-i', name: 'Generali Obligacji Uniwersalny', sub: 'IKE · 500,000 j.', value: '50 000,00 PLN' },
             { id: 'skv', name: 'Skarbiec Value', sub: 'IKE · 466,667 j.', value: '70 000,00 PLN' },
             { id: 'qok', name: 'Quercus Ochrony Kapitału', sub: 'OKI · 312,500 j.', value: '30 000,00 PLN' },
+            { id: 'inv', name: 'Investor Obligacji', sub: 'Główny · 148,148 j.', value: '20 000,00 PLN' },
           ]}
         />
       </div>
@@ -100,22 +103,23 @@ export const Lista: S = {
   },
 };
 
-export const ListaNaEkranie: S = {
-  name: 'PickList — na tle ekranu (wypłata gotówki)',
+export const Rachunek: S = {
+  name: 'PickSelect — rachunek (wpłata gotówki)',
   render: () => {
     const [v, setV] = useState('glowny');
     return (
-      <div style={{ width: 760 }}>
-        <PickList
-          onPage
+      <div style={{ width: 760, minHeight: 380 }}>
+        <PickSelect
           label="Rachunek"
+          search="Szukaj rachunku"
+          empty="Brak rachunków pasujących do"
           value={v}
           onChange={setV}
           options={[
-            { id: 'glowny', name: 'Główny · 00-00-006858', sub: 'dostępne 140 366,00 PLN' },
-            { id: 'emisje', name: 'Na emisje · 00-00-007432', sub: 'dostępne 47 491,00 PLN' },
-            { id: 'oki', name: 'OKI · 00-00-009120', sub: 'dostępne 0,00 PLN', off: true },
-            { id: 'ike', name: 'IKE · 00-00-007431', sub: 'dostępne 46 237,00 PLN', value: 'numer do wpłat …0074 3101', meta: true },
+            { id: 'glowny', name: 'Główny · 00-00-006858', sub: 'wolna gotówka 140 366,00 PLN', value: 'numer do wpłat …0068 5801', meta: true },
+            { id: 'emisje', name: 'Na emisje · 00-00-007432', sub: 'wolna gotówka 47 491,00 PLN', value: 'numer do wpłat …0074 3201', meta: true },
+            { id: 'oki', name: 'OKI · 00-00-009120', sub: 'wolna gotówka 0,00 PLN', value: 'numer do wpłat …0091 2001', meta: true, off: true },
+            { id: 'ike', name: 'IKE · 00-00-007431', sub: 'wolna gotówka 46 237,00 PLN · limit wpłat: pozostało 10 000,00 PLN', value: 'numer do wpłat …0074 3101', meta: true },
           ]}
         />
       </div>
