@@ -4268,3 +4268,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 @media (max-width: 767px) {
   [data-v12] .portfelScreen .resultCard { padding: 20px; }
 }
+
+/* ---------- RWD (telefon): Portfel — karty klas i rachunkow w jednej kolumnie ---------- */
+@media (max-width: 767px) {
+  :root[data-v12]:not([data-style='makieta']) .portfelScreen .assets__list { grid-template-columns: 1fr; gap: 12px; }
+}
