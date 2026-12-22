@@ -4229,3 +4229,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   /* kwoty nie lamia sie miedzy zlotymi a groszami */
   [data-v12] .portfelScreen .amount { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon): Portfel — legenda klas ----------
+   Nazwa w jednej linii (dluga skracana), procent pod nazwa, kwota po prawej. */
+@media (max-width: 767px) {
+  [data-v12] .portfelScreen .legendRow { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; padding: 6px 0; }
+  [data-v12] .portfelScreen .legendRow__dot { grid-row: 1; align-self: center; }
+  [data-v12] .portfelScreen .legendRow__name { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-v12] .portfelScreen .legendRow__share { grid-column: 2; grid-row: 2; font-size: 13px; }
+  [data-v12] .portfelScreen .legendRow__value { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
+}
