@@ -4263,3 +4263,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .portfelScreen .cash__grid::-webkit-scrollbar { display: none; }
   [data-v12] .portfelScreen .cash__grid > * { scroll-snap-align: start; }
 }
+
+/* ---------- RWD (telefon): Portfel — karta wyniku z mniejszymi wcieciami ---------- */
+@media (max-width: 767px) {
+  [data-v12] .portfelScreen .resultCard { padding: 20px; }
+}
