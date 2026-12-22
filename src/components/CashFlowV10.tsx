@@ -5,6 +5,7 @@
    Wplata to jeden ekran: wybor rachunku i od razu dane do przelewu (wireframe
    ma to w dwoch krokach). Wyplata konczy sie potwierdzeniem zlecenia. */
 
+import { PickList } from './ChoiceV10';
 import { useMemo, useState } from 'react';
 import { V10_ACCOUNT_GROUPS, type V10AccountGroup } from '../data/portfolio';
 import { CLIENTS, clientGroups, hasScenario, type ClientId } from '../data/clientsV10';
@@ -121,39 +122,20 @@ export function Rachunki({
   mode: CashMode;
 }) {
   return (
-    <div className="corpCard corpShell">
-      <div className="corpShell__inner">
-        <div className="cfAccts" role="radiogroup" aria-label="Rachunek">
-          {lista.map((x) => {
-            const pusto = mode === 'wyplata' && x.free <= 0;
-            const on = x.id === k.id;
-            return (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-disabled={pusto}
-                key={x.id}
-                className={`cfAcct ${on ? 'is-on' : ''} ${pusto ? 'is-off' : ''}`}
-                onClick={() => !pusto && wybierz(x.id)}
-              >
-                <span className="cfAcct__dot" aria-hidden="true" />
-                <span className="cfAcct__text">
-                  <span className="cfAcct__name">
-                    {x.name} · {x.number}
-                  </span>
-                  <span className="cfAcct__sub">
-                    {mode === 'wplata' ? 'wolna gotówka' : 'dostępne'} {zl(x.free)} PLN
-                    {mode === 'wplata' && x.limitLeft ? ` · limit wpłat: zostało ${x.limitLeft}` : ''}
-                  </span>
-                </span>
-                {mode === 'wplata' && <span className="cfAcct__meta">numer do wpłat …{numerWplat(x.number).slice(-9)}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <PickList
+      onPage
+      label="Rachunek"
+      value={k.id}
+      onChange={wybierz}
+      options={lista.map((x) => ({
+        id: x.id,
+        off: mode === 'wyplata' && x.free <= 0,
+        name: `${x.name} · ${x.number}`,
+        sub: `${mode === 'wplata' ? 'wolna gotówka' : 'dostępne'} ${zl(x.free)} PLN${mode === 'wplata' && x.limitLeft ? ` · limit wpłat: zostało ${x.limitLeft}` : ''}`,
+        value: mode === 'wplata' ? `numer do wpłat …${numerWplat(x.number).slice(-9)}` : undefined,
+        meta: true,
+      }))}
+    />
   );
 }
 

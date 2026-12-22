@@ -4160,4 +4160,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .pickRow.is-on .pickTile__mark { background: var(--ink); box-shadow: none; color: var(--card-bg); }
 .pickRow:not(.is-on) .pickRow__value { color: var(--muted); }
 .pickRow__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pickList--page { background: color-mix(in srgb, var(--ink) 5%, var(--screen-bg)); }
+.pickRow__value--meta { font-size: 13px; font-weight: 400; color: var(--muted); }
+.pickRow.is-on .pickRow__value--meta { color: var(--muted); }
+.pickRow.is-off { cursor: default; opacity: 0.45; }
+.pickRow.is-off:hover { background: transparent; }
 .pickRow__value { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; transition: color 160ms var(--ease); }
