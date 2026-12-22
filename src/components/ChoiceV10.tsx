@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown } from '../icons/Feather';
+import { Check, ChevronDown, Search } from '../icons/Feather';
 import { Switch } from './Checkbox';
 
 /* Komponenty wyboru w formularzach.
@@ -148,15 +148,52 @@ export function PickList({
 /* PickSelect — wybor z listy zwiniety do jednej karty (4+ opcje w oknie, gdy wybor to wstep do kwoty — zlecenia FIO).
    Zamkniety: karta z wybrana opcja (nazwa, opis, wartosc) i strzalka. Otwarty: lista jako
    rozwijane menu nad trescia (warstwa przy body, wiec okno nie zmienia wysokosci i nic sie
-   nie przycina); zamyka ja wybor, klik obok, Esc, przewiniecie lub zmiana rozmiaru okna. */
-export function PickSelect({ options, value, onChange, label }: { options: PickRow[]; value: string; onChange: (id: string) => void; label: string }) {
+   nie przycina); zamyka ja wybor, klik obok, Esc, przewiniecie lub zmiana rozmiaru okna.
+   U gory pole wyszukiwania (nazwa i opis, bez wielkosci liter i polskich znakow); strzalki
+   chodza po wynikach, Enter wybiera. */
+export function PickSelect({
+  options,
+  value,
+  onChange,
+  label,
+  search = 'Szukaj',
+  empty = 'Brak wyników dla',
+}: {
+  options: PickRow[];
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+  /** podpowiedz w polu wyszukiwania */
+  search?: string;
+  /** poczatek komunikatu, gdy nic nie pasuje */
+  empty?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const cur = options.find((o) => o.id === value) ?? options[0];
+  const [q, setQ] = useState('');
+  const [akt, setAkt] = useState(0);
+  const norm = (t: unknown) =>
+    String(t ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ł/g, 'l');
+  const wyniki = q.trim() ? options.filter((o) => norm(`${o.name} ${o.sub}`).includes(norm(q.trim()))) : options;
+  const wybierz = (o: PickRow) => {
+    if (o.off) return;
+    onChange(o.id);
+    setOpen(false);
+    btn.current?.focus();
+  };
 
   useLayoutEffect(() => {
+    if (open) {
+      setQ('');
+      setAkt(Math.max(0, options.findIndex((o) => o.id === value)));
+    }
     if (!open || !btn.current) return;
     const r = btn.current.getBoundingClientRect();
     setPos({ top: r.bottom + 6, left: r.left, width: r.width, maxHeight: Math.max(160, window.innerHeight - r.bottom - 24) });
@@ -195,8 +232,31 @@ export function PickSelect({ options, value, onChange, label }: { options: PickR
       {open &&
         pos &&
         createPortal(
-          <div ref={menu} className="pickSelect__menu" role="listbox" aria-label={label} style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}>
-            {options.map((o) => {
+          <div ref={menu} className="pickSelect__menu" style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}>
+            <label className="pickSelect__search">
+              <Search size={16} />
+              <input
+                autoFocus
+                type="text"
+                value={q}
+                placeholder={search}
+                aria-label={`Szukaj: ${label}`}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setAkt(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') setAkt((a) => Math.min(wyniki.length - 1, a + 1));
+                  else if (e.key === 'ArrowUp') setAkt((a) => Math.max(0, a - 1));
+                  else if (e.key === 'Enter' && wyniki[akt]) wybierz(wyniki[akt]);
+                  else return;
+                  e.preventDefault();
+                }}
+              />
+            </label>
+            <div className="pickSelect__list" role="listbox" aria-label={label}>
+            {wyniki.length === 0 && <div className="pickSelect__empty">{empty} „{q.trim()}”</div>}
+            {wyniki.map((o, i) => {
               const on = o.id === value;
               return (
                 <button
@@ -205,12 +265,9 @@ export function PickSelect({ options, value, onChange, label }: { options: PickR
                   aria-selected={on}
                   aria-disabled={o.off}
                   key={o.id}
-                  className={`pickSelect__item ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''}`}
-                  onClick={() => {
-                    if (o.off) return;
-                    onChange(o.id);
-                    setOpen(false);
-                  }}
+                  className={`pickSelect__item ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''} ${i === akt ? 'is-akt' : ''}`}
+                  onMouseEnter={() => setAkt(i)}
+                  onClick={() => wybierz(o)}
                 >
                   <span className="pickRow__text">
                     <span className="pickTile__name">{o.name}</span>
@@ -223,6 +280,7 @@ export function PickSelect({ options, value, onChange, label }: { options: PickR
                 </button>
               );
             })}
+            </div>
           </div>,
           document.body,
         )}

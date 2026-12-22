@@ -4165,7 +4165,15 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 }
 @keyframes pickSelectIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .pickSelect__item { border-radius: 10px; padding: 12px; }
-.pickSelect__item:hover { background: var(--screen-bg); }
+.pickSelect__item:hover, .pickSelect__item.is-akt { background: var(--screen-bg); }
+.pickSelect__search {
+  position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 10px;
+  margin: -4px -4px 4px; padding: 14px 16px; border-bottom: 1px solid var(--divider);
+  background: var(--card-bg); color: var(--muted);
+}
+.pickSelect__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); }
+.pickSelect__search input::placeholder { color: var(--muted); }
+.pickSelect__empty { padding: 16px 12px; font-size: 13px; color: var(--muted); }
 .pickSelect__item:not(.is-on) .pickRow__value { color: var(--muted); }
 .pickSelect__item.is-off { opacity: 0.45; cursor: default; }
 .pickSelect__check { display: inline-flex; color: var(--ink); }

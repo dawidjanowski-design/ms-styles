@@ -383,6 +383,11 @@ function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabyci
     : v > p.value ? `Na tym rachunku masz ${pln(p.value)} w tym funduszu.` : undefined;
   const ok = v > 0 && !blad;
   const sub = `Wycena jednostek codziennie · ostatnia z ${FIO_PRICE_DATE}`;
+  const opcjeFunduszy = POZYCJE.map((x) => ({ id: x.key, name: x.fund.name, sub: `${x.account} · ${jedn(x.units)}`, value: pln(x.value) }));
+  const zmienFundusz = (v: string) => {
+    setKey(v);
+    setKwota('');
+  };
   const rows: [string, string][] = [
     ['Fundusz', p.fund.name],
     ['Rachunek', p.account],
@@ -468,20 +473,11 @@ function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabyci
     >
       <span className="cfField__label">Fundusz</span>
       {/* Rozwijana karta na razie tylko przy odkupieniu (test wzorca); nabycie zostaje przy liscie. */}
-      {(() => {
-        const Wybor = kup ? PickList : PickSelect;
-        return (
-          <Wybor
-            label="Fundusz"
-            value={p.key}
-            onChange={(v) => {
-              setKey(v);
-              setKwota('');
-            }}
-            options={POZYCJE.map((x) => ({ id: x.key, name: x.fund.name, sub: `${x.account} · ${jedn(x.units)}`, value: pln(x.value) }))}
-          />
-        );
-      })()}
+      {kup ? (
+        <PickList label="Fundusz" value={p.key} onChange={zmienFundusz} options={opcjeFunduszy} />
+      ) : (
+        <PickSelect label="Fundusz" search="Szukaj funduszu" empty="Brak funduszy pasujących do" value={p.key} onChange={zmienFundusz} options={opcjeFunduszy} />
+      )}
       <span className="cfField__label cfField__label--gap">{kup ? 'Kwota nabycia' : 'Kwota odkupienia'}</span>
       <AmountInput
         size="lg"
