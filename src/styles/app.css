@@ -4239,3 +4239,17 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .portfelScreen .legendRow__share { grid-column: 2; grid-row: 2; font-size: 13px; }
   [data-v12] .portfelScreen .legendRow__value { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon): Portfel — naglowki sekcji ----------
+   Tytul w pierwszym rzedzie, kontrolki pod nim na cala szerokosc: trzy rowne przyciski
+   gotowki, pigulki okresu i widoku jako segmenty rownej szerokosci. */
+@media (max-width: 767px) {
+  [data-v12] .portfelScreen .cash__head,
+  [data-v12] .portfelScreen .result__head,
+  [data-v12] .portfelScreen .assets__head { flex-direction: column; align-items: stretch; height: auto; gap: 12px; }
+  [data-v12] .portfelScreen .cash__actions { display: grid; grid-template-columns: repeat(3, 1fr); }
+  [data-v12] .portfelScreen .cash__actions .btn { justify-content: center; }
+  [data-v12] .portfelScreen .result__head .pills,
+  [data-v12] .portfelScreen .assets__head .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] .portfelScreen .result__titleRow { flex-wrap: wrap; row-gap: 2px; }
+}
