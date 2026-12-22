@@ -10,9 +10,9 @@ import { kwota } from '../../src/data/corpMath';
  *
  * Ile widać na start: Struktura w Obligacjach — 9 wierszy (wzorzec); transakcje na rachunku — 5.
  *
- * **Długie listy (Oferta: 412 serii GPW, 1 084 funduszy)** — bez stronicowania: każde kliknięcie dokleja kolejne
- * 25 wierszy pod spodem, a przycisk mówi, ile już widać („Załaduj więcej · 75 z 292 serii”). Po dojściu do końca „Zwiń”
- * wraca do pierwszych 25; zmiana filtrów, wyszukiwania lub sortowania też.
+ * **Długie listy (Oferta: 412 serii GPW, 1 084 funduszy)** — ten sam przycisk, bez stronicowania: każde kliknięcie
+ * dokleja kolejne 25 wierszy pod spodem („Załaduj więcej (25)”), licznik w stopce karty mówi, ile widać z ilu
+ * („75 z 292 serii”). Po dojściu do końca „Zwiń” wraca do pierwszych 25; zmiana filtrów, wyszukiwania lub sortowania też.
  * Licznik w stopce karty mówi, ile wierszy jest widocznych z ilu.
  */
 const meta: Meta<typeof LoadMore> = { title: 'Dane/Załaduj więcej', component: LoadMore, parameters: { layout: 'padded' } };
@@ -61,11 +61,12 @@ export const Porcjami: S = {
     return (
       <div className="corpCard" style={{ width: 720 }}>
         <div className="corpShell__inner">
-          <p className="corpNote" style={{ padding: '16px 20px', margin: 0 }}>Widać {Math.min(ile, total)} wierszy tabeli…</p>
+          <p className="corpNote" style={{ padding: '16px 20px', margin: 0 }}>
+            {Math.min(ile, total)} z {total} serii
+          </p>
           <LoadMore
             remaining={Math.min(25, total - ile)}
             expanded={wszystko}
-            label={`Załaduj więcej · ${Math.min(ile, total)} z ${total} serii`}
             onToggle={() => setIle((n) => (wszystko ? 25 : n + 25))}
           />
         </div>
