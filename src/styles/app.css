@@ -4273,3 +4273,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 @media (max-width: 767px) {
   :root[data-v12]:not([data-style='makieta']) .portfelScreen .assets__list { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* ---------- RWD (telefon): Portfel — widok Rachunki ----------
+   Karty rachunkow w jednej kolumnie i bez minimalnych szerokosci (wczesniej
+   siatka 2 kolumn rozpychala strone poza ekran); nazwy pozycji skracane. */
+@media (max-width: 767px) {
+  [data-v12] .portfelScreen .v10Group__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-v12] .portfelScreen .v10Group__grid .metrics { grid-template-columns: minmax(0, 1fr); }
+  [data-v12] .portfelScreen .acctCard { min-width: 0; padding: 20px; }
+  [data-v12] .portfelScreen .acctPos__text, [data-v12] .portfelScreen .acctRow > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
