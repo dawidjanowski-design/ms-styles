@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { PickTiles, ToggleCard } from '../../src/components/ChoiceV10';
+import { PickList, PickTiles, ToggleCard } from '../../src/components/ChoiceV10';
 
 /**
  * **Wybór w formularzach** (`ChoiceV10`).
@@ -11,8 +11,12 @@ import { PickTiles, ToggleCard } from '../../src/components/ChoiceV10';
  *
  * **PickTiles** — wybór jednej z 2–3 opcji równej wagi, zwykle rachunku (skąd / dokąd): kafelki obok siebie
  * z ikoną, nazwą, numerem i stopką z tym, co decyduje o wyborze (czas realizacji, wolna gotówka).
- * Wybrany: ramka 1,5 px i grafitowy znacznik w prawym górnym rogu. Przy 4+ opcjach i przy funduszach
- * zostaje lista (`optList`).
+ * Wybrany: ramka 1,5 px i grafitowy znacznik w prawym górnym rogu.
+ *
+ * **PickList** — wybór z dłuższej listy lub opcji z długim opisem (fundusze w żądaniu wykupu i zleceniach FIO):
+ * wiersze na jednej szarej podkładce z kreskami między nimi, bez ramek (żeby nie udawały pól formularza).
+ * Wybrany wiersz wyskakuje jako biała karta z lekkim cieniem i znacznikiem z ptaszkiem po prawej;
+ * wartość wybranego grafitowa, pozostałych szara.
  */
 const meta: Meta = { title: 'Podstawy/Wybór w formularzach', parameters: { layout: 'padded' } };
 export default meta;
@@ -65,6 +69,28 @@ export const TrzyRachunki: S = {
             { id: 'glowny', icon: 'konto', name: 'Główny', sub: '00-00-006858', foot: 'Wolne 140 366,00 PLN' },
             { id: 'emisje', icon: 'konto', name: 'Na emisje', sub: '00-00-007432', foot: 'Wolne 47 491,00 PLN' },
             { id: 'oki', icon: 'konto', name: 'OKI', sub: '00-00-009120', foot: 'Wolne 114 600,00 PLN' },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
+export const Lista: S = {
+  name: 'PickList — fundusz',
+  render: () => {
+    const [v, setV] = useState('gen-g');
+    return (
+      <div style={{ width: 560 }}>
+        <PickList
+          label="Fundusz"
+          value={v}
+          onChange={setV}
+          options={[
+            { id: 'gen-g', name: 'Generali Obligacji Uniwersalny', sub: 'Główny · 4 206,100 j.', value: '420 610,00 PLN' },
+            { id: 'gen-i', name: 'Generali Obligacji Uniwersalny', sub: 'IKE · 500,000 j.', value: '50 000,00 PLN' },
+            { id: 'skv', name: 'Skarbiec Value', sub: 'IKE · 466,667 j.', value: '70 000,00 PLN' },
+            { id: 'qok', name: 'Quercus Ochrony Kapitału', sub: 'OKI · 312,500 j.', value: '30 000,00 PLN' },
           ]}
         />
       </div>
