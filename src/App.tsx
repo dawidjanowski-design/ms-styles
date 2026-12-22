@@ -65,11 +65,14 @@ const KEY = 'ms-style';
 
 export default function App() {
   const [picked, setStyleId] = useState<PickId>(() => {
+    /* Na telefonie belki stylistyk nie ma, a RWD jest zrobione tylko dla nr 13 —
+       tam zawsze nr 13. Domyslnie (bez zapisanego wyboru) tez nr 13, obecny kierunek. */
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return '13';
     try {
       const saved = localStorage.getItem(KEY);
-      return saved && IDS.includes(saved) ? (saved as PickId) : '1';
+      return saved && IDS.includes(saved) ? (saved as PickId) : '13';
     } catch {
-      return '1';
+      return '13';
     }
   });
   const styleId: StyleId = picked === '11' || picked === '12' || picked === '13' ? '10' : picked;
