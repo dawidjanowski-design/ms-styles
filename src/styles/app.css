@@ -4170,7 +4170,11 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 
 /* Pelna tabela Oferty: naglowek kolumn przyklejony u gory przy przewijaniu wierszy. */
-.otFull .otScroll { max-height: calc(100vh - 260px); overflow: auto; }
+/* Karta wypelnia cala wysokosc pod naglowkiem: przewijaja sie same wiersze, stopka
+   (Załaduj więcej, licznik) stoi na dole ekranu. */
+.otFull .ft__body { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 24px; }
+.otFull .ft__body > .corpCard { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.otFull .otScroll { flex: 1; min-height: 0; overflow: auto; }
 .otFull .otRow--groups, .otFull .otRow--head { position: sticky; z-index: 2; background: var(--card-bg); }
 .otFull .otRow--groups { top: 0; height: 46px; box-sizing: border-box; }
 .otFull .otRow--head { top: var(--ot-head-top, 0); }
