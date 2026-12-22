@@ -16,7 +16,7 @@ import { FundAnalysisV10, type FundPeriod, type FundZakres } from './FundAnalysi
 import { OpStatus, OpType } from './OpsBitsV10';
 import { useOpsNav } from './opsNav';
 import { Modal } from './Modal';
-import { PickList, PickSelect } from './ChoiceV10';
+import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
 import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
@@ -472,12 +472,7 @@ function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabyci
       }
     >
       <span className="cfField__label">Fundusz</span>
-      {/* Rozwijana karta na razie tylko przy odkupieniu (test wzorca); nabycie zostaje przy liscie. */}
-      {kup ? (
-        <PickList label="Fundusz" value={p.key} onChange={zmienFundusz} options={opcjeFunduszy} />
-      ) : (
-        <PickSelect label="Fundusz" search="Szukaj funduszu" empty="Brak funduszy pasujących do" value={p.key} onChange={zmienFundusz} options={opcjeFunduszy} />
-      )}
+      <PickSelect label="Fundusz" search="Szukaj funduszu" empty="Brak funduszy pasujących do" value={p.key} onChange={zmienFundusz} options={opcjeFunduszy} />
       <span className="cfField__label cfField__label--gap">{kup ? 'Kwota nabycia' : 'Kwota odkupienia'}</span>
       <AmountInput
         size="lg"
