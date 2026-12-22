@@ -3,7 +3,7 @@
    w tym samym ukladzie co „Informacja dla inwestora” w Ofercie. */
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { Checkbox } from './Checkbox';
+import { PickTiles, ToggleCard } from './ChoiceV10';
 import { Note } from './Note';
 import { AM_STRATEGIA as S } from '../data/amV10';
 import { V10_ACCOUNT_GROUPS } from '../data/portfolio';
@@ -423,25 +423,23 @@ function WyplacOkno({ maxWyplata, onClose }: { maxWyplata: number; onClose: () =
           Wypłata częściowa nie jest dziś możliwa: po wypłacie minimum {pln(S.minWyplata)} wartość strategii spadłaby poniżej {pln(S.minWartosc)}. Możesz wypłacić całość — to zamyka strategię.
         </Note>
       )}
-      <Checkbox variant="card" checked={calosc} disabled={!czesciowa} onChange={setCalosc} label={<>Wypłać całość — {pln(S.value)}</>} sub="Zamyka strategię i sprzedaje wszystkie jednostki" />
+      <ToggleCard
+        checked={calosc}
+        locked={!czesciowa}
+        onChange={setCalosc}
+        label={<>Wypłać całość — {pln(S.value)}</>}
+        sub="Zamyka strategię i sprzedaje wszystkie jednostki"
+      />
       <span className="cfField__label cfField__label--gap">Na który rachunek</span>
-      <div className="optList">
-        {(
-          [
-            ['glowny', 'Rachunek główny', '00-00-006858', 'od razu po wycenie'],
-            ['bank', `${BANK.name} · ${BANK.number}`, 'Rachunek zgłoszony w umowie', 'do 2 dni roboczych'],
-          ] as const
-        ).map(([id, n, s, t]) => (
-          <button type="button" role="radio" aria-checked={cel === id} key={id} className={`cfAcct optList__item ${cel === id ? 'is-on' : ''}`} onClick={() => setCel(id)}>
-            <span className="cfAcct__dot" aria-hidden="true" />
-            <span className="cfAcct__text">
-              <span className="cfAcct__name">{n}</span>
-              <span className="cfAcct__sub">{s}</span>
-            </span>
-            <span className="cfAcct__sub">{t}</span>
-          </button>
-        ))}
-      </div>
+      <PickTiles
+        label="Na który rachunek"
+        value={cel}
+        onChange={(id) => setCel(id as typeof cel)}
+        options={[
+          { id: 'glowny', icon: 'konto', name: 'Rachunek główny', sub: '00-00-006858', foot: 'Od razu po wycenie' },
+          { id: 'bank', icon: 'bank', name: `${BANK.name} · rachunek z umowy`, sub: BANK.number, foot: 'Do 2 dni roboczych' },
+        ]}
+      />
     </Okno>
   );
 }

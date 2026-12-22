@@ -4102,3 +4102,38 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* Liczba z przewijanymi cyframi w tekscie (RollText) — cyfry tabelaryczne, zeby nie drgala. */
 .rollText { display: inline-flex; white-space: pre; font-variant-numeric: tabular-nums; }
+
+/* ---------- ToggleCard i PickTiles (ChoiceV10): wybor w formularzach ---------- */
+.toggleCard {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--shell-line);
+  cursor: pointer; transition: box-shadow 140ms var(--ease), background 140ms var(--ease);
+}
+.toggleCard:hover { background: var(--row-hover); }
+.toggleCard.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.toggleCard.is-locked { cursor: default; background: var(--screen-bg); box-shadow: none; }
+.toggleCard.is-locked .okiSwitch { opacity: 0.55; pointer-events: none; }
+.toggleCard__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.toggleCard__label { font-size: 14px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.toggleCard__sub { font-size: 13px; color: var(--muted); }
+
+.pickTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.pickTile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 16px; border: 0; border-radius: 14px; background: var(--card-bg);
+  box-shadow: inset 0 0 0 1px var(--shell-line); font: inherit; text-align: left; color: var(--ink);
+  cursor: pointer; transition: box-shadow 140ms var(--ease), background 140ms var(--ease);
+}
+.pickTile:hover { background: var(--row-hover); }
+.pickTile.is-on { box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--card-bg); }
+.pickTile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pickTile__top { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; margin-bottom: 12px; }
+.pickTile__icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--screen-bg); color: var(--ink); }
+.pickTile__mark {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--shell-line); color: transparent; transition: background 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.pickTile.is-on .pickTile__mark { background: var(--ink); box-shadow: none; color: var(--card-bg); }
+.pickTile__name { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pickTile__sub { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pickTile__foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider); width: 100%; font-size: 13px; color: var(--muted); }
