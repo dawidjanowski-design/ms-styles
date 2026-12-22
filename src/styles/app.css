@@ -4308,3 +4308,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 @media (max-width: 767px) {
   .portfelScreen .summary__pills .pills { right: 12px; left: 12px !important; max-width: 400px; margin: 0 auto; }
 }
+
+/* ---------- RWD (telefon < 560 px): Portfel — etykiety pigulek bez lamania ----------
+   Na 360 px „Od poczatku” spadalo do dwoch linii. */
+@media (max-width: 559px) {
+  [data-v12] .portfelScreen .result__head .pills button,
+  [data-v12] .portfelScreen .assets__head .pills button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+}
