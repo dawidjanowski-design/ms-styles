@@ -131,7 +131,7 @@ export function Rachunki({
         id: x.id,
         off: mode === 'wyplata' && x.free <= 0,
         name: `${x.name} · ${x.number}`,
-        sub: `${mode === 'wplata' ? 'wolna gotówka' : 'dostępne'} ${zl(x.free)} PLN${mode === 'wplata' && x.limitLeft ? ` · limit wpłat: zostało ${x.limitLeft}` : ''}`,
+        sub: `${mode === 'wplata' ? 'wolna gotówka' : 'dostępne'} ${zl(x.free)} PLN${mode === 'wplata' && x.limitLeft ? ` · limit wpłat: ${x.limitLeft}` : ''}`,
         value: mode === 'wplata' ? `numer do wpłat …${numerWplat(x.number).slice(-9)}` : undefined,
         meta: true,
       }))}
