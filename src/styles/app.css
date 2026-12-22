@@ -4189,3 +4189,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   .pager__per { justify-content: center; }
 }
 
+/* Pelna tabela Oferty: naglowek kolumn przyklejony u gory przy przewijaniu wierszy. */
+.otFull .otScroll { max-height: calc(100vh - 260px); overflow: auto; }
+.otFull .otRow--groups, .otFull .otRow--head { position: sticky; z-index: 2; background: var(--card-bg); }
+.otFull .otRow--groups { top: 0; height: 46px; box-sizing: border-box; }
+.otFull .otRow--head { top: var(--ot-head-top, 0); }
+.otFull .otTable:has(.otRow--groups) { --ot-head-top: 46px; }
