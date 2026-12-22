@@ -84,6 +84,12 @@ export function useScreenBarV10(enabled: boolean, title: ReactNode, deps: unknow
       docked = false;
     };
     const update = () => {
+      /* Telefon (RWD): przelacznik walut siedzi w belce na dole ekranu, nie dokujemy go w naglowku. */
+      if (window.innerWidth < 768) {
+        if (docked) undock();
+        setCompact(false);
+        return;
+      }
       const h = holder.getBoundingClientRect();
       setCompact(h.top < HEADER);
       const target = (menuOpen ? HEADER : 0) + (BAR - el.offsetHeight) / 2;

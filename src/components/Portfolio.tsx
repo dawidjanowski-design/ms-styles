@@ -1409,7 +1409,7 @@ export function PortfolioScreen({
     styleId !== 'makieta' && currency === 'Łącznie' ? () => setTransit(true) : undefined;
 
   return (
-    <div className="screenOuter">
+    <div className="screenOuter portfelScreen">
       <div className="screen">
         <div className="content content--airy">
           {/* Reset podswietlenia dopiero po wyjsciu z calego bloku. Gdyby

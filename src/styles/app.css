@@ -4202,3 +4202,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   .appHeader.is-menu .appHeader__nav { opacity: 1; transform: none; pointer-events: auto; }
   .appHeader__nav .navItem { justify-content: flex-start; height: 48px; padding: 0 16px; font-size: 16px; border-radius: 12px; }
 }
+
+/* ---------- RWD (telefon): przelacznik walut Portfela w ciemnej belce na dole ----------
+   W miejscu i stylu belki stylistyk (ta na telefonie znika); segmenty rownej szerokosci,
+   44 px wysokosci, aktywny na bialej pigulce. Strona dostaje zapas na dole. */
+@media (max-width: 767px) {
+  .styleSwitch { display: none; }
+  .portfelScreen { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .portfelScreen .summary__pills { min-height: 0 !important; }
+  .portfelScreen .summary__pills .pills {
+    position: fixed !important; z-index: 60; left: 12px !important; right: 12px; top: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 6px; background: rgba(22, 22, 24, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  .portfelScreen .summary__pills .pills button { height: 44px; font-size: 14px; color: #b9b9bd; }
+  .portfelScreen .summary__pills .pills button[aria-pressed='true'] { color: #161618; }
+  .portfelScreen .summary__pills .pills__glide { top: 6px; height: 44px; background: #ffffff; box-shadow: none; }
+}
