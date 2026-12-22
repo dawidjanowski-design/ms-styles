@@ -3028,7 +3028,7 @@ select.field__control {
 [data-v11] .acctV10 .v10Lines, [data-v11] .v10Lines { display: none; }
 
 /* Nr 12: jedna karta „Dodaj rachunek” na cala szerokosc pod grupami */
-.addAll { position: relative; }
+.addAll { position: relative; grid-column: 1 / -1; }
 .addAll__tile { flex-direction: row; gap: 12px; padding: 24px 28px; }
 .addAll__tile .v10Add__plus { margin-bottom: 0; }
 .addAll__tile.is-open { background: var(--card-bg); }

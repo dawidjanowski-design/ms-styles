@@ -695,6 +695,34 @@ function AccountsV10({
 /* Nr 12: jedna karta na cala szerokosc pod wszystkimi grupami; klik otwiera
    liste typow rachunku. OKI i IKE mozna miec tylko po jednym. */
 function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: string) => void }) {
+  const opcje = [
+    { label: 'Rachunek maklerski', off: false },
+    { label: 'OKI', off: has.has('oki') },
+    { label: 'Strategia Asset Management', off: false },
+    { label: 'IKE', off: has.has('ike') },
+    { label: 'IKZE', off: has.has('ikze') },
+  ];
+  return <AddPickTile title="Dodaj rachunek" opcje={opcje} onPick={onPick} />;
+}
+
+/* Nr 12–13: jeden dlugi kafelek pod kartami klas zamiast osobnego kafelka dla
+   kazdej klasy — jak „Dodaj rachunek” w widoku Rachunki. Kazda klase mozna
+   dokupic, wiec zadna opcja nie jest wylaczona. */
+function AddAssetTile({ styleId, onPick }: { styleId: StyleId; onPick?: (id: string) => void }) {
+  const opcje = V10_LEGEND_ORDER.filter((id) => id !== 'cash').map((id) => ({ label: nameOf(id, styleId), id, off: false }));
+  return <AddPickTile title="Dodaj aktywo" opcje={opcje} onPick={(l) => onPick?.(opcje.find((o) => o.label === l)?.id ?? l)} />;
+}
+
+/* Kafelek na cala szerokosc z lista do wyboru (wspolny dla rachunkow i aktywow). */
+function AddPickTile({
+  title,
+  opcje,
+  onPick,
+}: {
+  title: string;
+  opcje: { label: string; off: boolean }[];
+  onPick?: (label: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -708,13 +736,6 @@ function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: st
       document.removeEventListener('keydown', key);
     };
   }, [open]);
-  const opcje = [
-    { label: 'Rachunek maklerski', off: false },
-    { label: 'OKI', off: has.has('oki') },
-    { label: 'Strategia Asset Management', off: false },
-    { label: 'IKE', off: has.has('ike') },
-    { label: 'IKZE', off: has.has('ikze') },
-  ];
   return (
     <div className="addAll" ref={ref}>
       <button
@@ -727,7 +748,7 @@ function AddAccountTile({ has, onPick }: { has: Set<string>; onPick?: (label: st
         <span className="v10Add__plus">
           <Plus size={18} />
         </span>
-        <span className="v10Add__title">Dodaj rachunek</span>
+        <span className="v10Add__title">{title}</span>
       </button>
       {open && (
         <div className="addAll__menu" role="menu">
@@ -1508,9 +1529,12 @@ export function PortfolioScreen({
                   {/* Nr 10: klasy, ktorych klient nie ma — kafelek zamiast karty. */}
                   {styleId === '10' &&
                     currency === 'Łącznie' &&
+                    variant !== '12' &&
                     V10_LEGEND_ORDER.filter((id) => !data.assets.some((a) => a.id === id)).map((id) => (
                       <AssetAddTile key={`add-${id}`} id={id} styleId={styleId} />
                     ))}
+                  {/* Nr 12–13: jeden kafelek „Dodaj aktywo” z lista klas, jak przy rachunkach. */}
+                  {styleId === '10' && currency === 'Łącznie' && variant === '12' && <AddAssetTile styleId={styleId} />}
                 </>
               ) : (
                 data.accounts.map((a) => (
