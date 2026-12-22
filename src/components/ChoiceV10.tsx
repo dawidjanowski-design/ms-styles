@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from '../icons/Feather';
 import { Switch } from './Checkbox';
 
@@ -145,15 +146,43 @@ export function PickList({
 }
 
 /* PickSelect — wybor z listy zwiniety do jednej karty (4+ opcje w oknie, gdy wybor to wstep do kwoty — zlecenia FIO).
-   Zamkniety: karta z wybrana opcja (nazwa, opis, wartosc) i strzalka — formularz jest krotki,
-   a wybor widac jak podsumowanie. Otwarty: lista rozwija sie pod karta w tym samym miejscu
-   (bez warstwy nad oknem, wiec nic sie nie przycina), klik w opcje zwija ja z powrotem. */
+   Zamkniety: karta z wybrana opcja (nazwa, opis, wartosc) i strzalka. Otwarty: lista jako
+   rozwijane menu nad trescia (warstwa przy body, wiec okno nie zmienia wysokosci i nic sie
+   nie przycina); zamyka ja wybor, klik obok, Esc, przewiniecie lub zmiana rozmiaru okna. */
 export function PickSelect({ options, value, onChange, label }: { options: PickRow[]; value: string; onChange: (id: string) => void; label: string }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const cur = options.find((o) => o.id === value) ?? options[0];
+
+  useLayoutEffect(() => {
+    if (!open || !btn.current) return;
+    const r = btn.current.getBoundingClientRect();
+    setPos({ top: r.bottom + 6, left: r.left, width: r.width, maxHeight: Math.max(160, window.innerHeight - r.bottom - 24) });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const zamknij = () => setOpen(false);
+    const out = (e: MouseEvent) => !btn.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && zamknij();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && (e.stopPropagation(), zamknij());
+    const scroll = (e: Event) => !menu.current?.contains(e.target as Node) && zamknij();
+    document.addEventListener('mousedown', out);
+    document.addEventListener('keydown', key, true);
+    window.addEventListener('scroll', scroll, true);
+    window.addEventListener('resize', zamknij);
+    return () => {
+      document.removeEventListener('mousedown', out);
+      document.removeEventListener('keydown', key, true);
+      window.removeEventListener('scroll', scroll, true);
+      window.removeEventListener('resize', zamknij);
+    };
+  }, [open]);
+
   return (
     <div className={`pickSelect ${open ? 'is-open' : ''}`}>
-      <button type="button" className="pickSelect__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className="pickSelect__btn" aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
         <span className="pickRow__text">
           <span className="pickTile__name">{cur.name}</span>
           {cur.sub && <span className="pickTile__sub">{cur.sub}</span>}
@@ -163,37 +192,40 @@ export function PickSelect({ options, value, onChange, label }: { options: PickR
           <ChevronDown size={16} />
         </span>
       </button>
-      {open && (
-        <div className="pickSelect__menu" role="listbox" aria-label={label}>
-          {options.map((o) => {
-            const on = o.id === value;
-            return (
-              <button
-                type="button"
-                role="option"
-                aria-selected={on}
-                aria-disabled={o.off}
-                key={o.id}
-                className={`pickSelect__item ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''}`}
-                onClick={() => {
-                  if (o.off) return;
-                  onChange(o.id);
-                  setOpen(false);
-                }}
-              >
-                <span className="pickRow__text">
-                  <span className="pickTile__name">{o.name}</span>
-                  {o.sub && <span className="pickTile__sub">{o.sub}</span>}
-                </span>
-                <span className="pickRow__value">{o.value}</span>
-                <span className="pickSelect__check" aria-hidden="true">
-                  {on && <Check size={16} />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {open &&
+        pos &&
+        createPortal(
+          <div ref={menu} className="pickSelect__menu" role="listbox" aria-label={label} style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}>
+            {options.map((o) => {
+              const on = o.id === value;
+              return (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={on}
+                  aria-disabled={o.off}
+                  key={o.id}
+                  className={`pickSelect__item ${on ? 'is-on' : ''} ${o.off ? 'is-off' : ''}`}
+                  onClick={() => {
+                    if (o.off) return;
+                    onChange(o.id);
+                    setOpen(false);
+                  }}
+                >
+                  <span className="pickRow__text">
+                    <span className="pickTile__name">{o.name}</span>
+                    {o.sub && <span className="pickTile__sub">{o.sub}</span>}
+                  </span>
+                  <span className="pickRow__value">{o.value}</span>
+                  <span className="pickSelect__check" aria-hidden="true">
+                    {on && <Check size={16} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
