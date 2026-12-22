@@ -3,11 +3,10 @@ import { useState } from 'react';
 import { Checkbox, Switch } from '../../src/components/Checkbox';
 
 /**
- * **Checkbox** — kwadrat 18 px, zaznaczony: grafit z białym ptaszkiem. Trzy układy:
+ * **Checkbox** — kwadrat 18 px, zaznaczony: grafit z białym ptaszkiem. Układy:
  * - `menu` — wiersz w menu (filtr rachunków, wybór kolumn tabeli), hover na tle, opis w drugiej linii;
  * - `inline` — kwadrat z etykietą (panel Filtry w Ofercie);
- * - `card` — karta z ramką i opisem, gdy zaznaczenie zmienia zlecenie (Wypłać całość w AM).
- *   Zablokowany: przygaszony kwadrat, tekst bez zmian.
+ * Decyzja zmieniająca zlecenie (Wypłać całość) to nie checkbox, tylko `ToggleCard` — Podstawy/Wybór w formularzach.
  *
  * **Przełącznik** (`Switch`) — ustawienie działające od razu, bez „Zapisz” (automatyczny transfer nadwyżki na OKI).
  * 44 × 26 px, włączony: grafit.
@@ -38,18 +37,6 @@ export const Inline: S = {
   render: () => {
     const [on, setOn] = useState(false);
     return <Checkbox checked={on} onChange={setOn} label="Tylko z obrotem na ostatniej sesji" />;
-  },
-};
-
-export const Karta: S = {
-  render: () => {
-    const [on, setOn] = useState(false);
-    return (
-      <div style={{ width: 520, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <Checkbox variant="card" checked={on} onChange={setOn} label="Wypłać całość — 168 746,00 PLN" sub="Zamyka strategię i sprzedaje wszystkie jednostki" />
-        <Checkbox variant="card" checked disabled onChange={() => {}} label="Wypłać całość — 168 746,00 PLN" sub="Zamyka strategię i sprzedaje wszystkie jednostki" />
-      </div>
-    );
   },
 };
 

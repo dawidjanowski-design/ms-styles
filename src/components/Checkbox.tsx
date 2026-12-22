@@ -11,7 +11,7 @@ const Znacznik = () => (
 /* Checkbox — kwadrat 18 px, zaznaczony: grafitowe wypelnienie z bialym ptaszkiem.
    menu   — wiersz w menu (filtr rachunkow, wybor kolumn): hover na tle, opis w drugiej linii.
    inline — sam kwadrat z etykieta (filtry w panelu).
-   card   — karta z ramka i opisem (decyzja w formularzu, np. „Wypłać całość”); zaznaczona: ramka 1,5 px. */
+   card   — wycofany z ekranow: decyzje zmieniajace zlecenie robi ToggleCard (ChoiceV10). */
 export function Checkbox({
   checked,
   onChange,

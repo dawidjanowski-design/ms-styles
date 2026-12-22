@@ -100,3 +100,4 @@ Formatowanie pól kwot: `zl` / `parseZl` z `kwota.ts`.
 5. **Regresja wzorców:** zrzuty Portfela, Portfel-aktywa, Portfel-rachunki, Obligacji, Pełnej tabeli, Historii operacji, FIZ i FIO porównane z `docs/design-system/ref/ref-*.png` — musi być 0 px różnicy.
 6. Osobny commit na jedną skończoną zmianę, push na `main`, poczekaj na zielony deploy (GitHub Pages: apka i `/storybook/`).
 7. Raport po polsku, krótko: co zmienione, co sprawdzone, czego nie dało się sprawdzić, lista decyzji do podjęcia.
+- **Wybór w formularzach** (`ChoiceV10`): decyzja tak/nie zmieniająca zlecenie → `ToggleCard` (przełącznik po prawej, `locked` gdy jedyna możliwość); wybór jednego z 2–3 rachunków → `PickTiles` (ikona, nazwa, numer, stopka z czasem realizacji lub wolną gotówką). Przy 4+ opcjach i przy funduszach lista `optList`.
