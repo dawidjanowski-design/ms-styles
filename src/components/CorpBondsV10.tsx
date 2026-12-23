@@ -1213,7 +1213,7 @@ export function CorpBondsV10({
       ? `${(client === 'ak' ? (612400 / 661174) * 100 : udzial).toFixed(1).replace('.', ',')}% wartości całego portfela`
       : `wszystkie pozycje w ${jednostka(currency)}`;
   return (
-    <div className="screenOuter">
+    <div className="screenOuter corpScreen">
       {bar}
       <div className="screen">
         <div className="content content--airy">
