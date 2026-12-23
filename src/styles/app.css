@@ -4492,3 +4492,11 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpFlowsSec .dateRange__months > :nth-child(n+2) { display: none; }
   [data-v12] .corpScreen .corpFlowsSec .dateRange__cal { padding: 4px 0; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — nizszy wykres zapadalnosci ----------
+   13 slupkow miesci sie na szerokosc ekranu; wykres nizszy, karta z mniejszymi wcieciami. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .corpFlowsSec .corpCard { padding: 16px; }
+  [data-v12] .corpScreen .corpFlowsSec .corpFlows { height: 200px; gap: 2px; }
+  [data-v12] .corpScreen .corpFlowsSec .corpFlow__label { letter-spacing: -0.02em; }
+}
