@@ -4474,3 +4474,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpWidgets { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   [data-v12] .corpScreen .corpWidget .corpWidget__value { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — filtry Zapadalnosci ----------
+   Rodzaj przeplywow i okres jako dwa dropdowny w jednym rzedzie (po polowie). Okno okresu
+   rozwija sie na cala szerokosc sekcji: skroty w rzedzie u gory, kalendarz pod spodem. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .corpFlowsSec .corpSection__head { position: relative; }
+  [data-v12] .corpScreen .corpFlowsSec .corpSection__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  [data-v12] .corpScreen .corpFlowsSec .corpSection__actions .selectBtn { width: 100%; justify-content: space-between; height: 40px; min-width: 0; }
+  [data-v12] .corpScreen .corpFlowsSec .corpSection__actions .acctFilter { position: static; min-width: 0; }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange { left: 0; right: 0; top: 100%; width: auto; margin-top: 8px; }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange__body { flex-direction: column; }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange__presets {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: auto; padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--divider);
+  }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange__presets .dropV10__item { justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange__months > :nth-child(n+2) { display: none; }
+  [data-v12] .corpScreen .corpFlowsSec .dateRange__cal { padding: 4px 0; }
+}

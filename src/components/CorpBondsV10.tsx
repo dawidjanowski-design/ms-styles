@@ -959,7 +959,7 @@ function Widgets() {
 
 function Flows() {
   return (
-    <section className="corpSection">
+    <section className="corpSection corpFlowsSec">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zapadalność i odsetki</h2>
