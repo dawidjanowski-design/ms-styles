@@ -903,7 +903,7 @@ function Widgets() {
     return { ...w, value: zl(bez), sub: 'bez pozycji zamkniętych' };
   });
   return (
-    <section className="corpSection">
+    <section className="corpSection corpAnalysis">
       <div className="corpSection__head">
         <div className="result__titleRow">
           <h2 className="sectionTitle">Analiza portfela</h2>
