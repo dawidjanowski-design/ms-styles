@@ -840,6 +840,59 @@ export function FlowsLegend() {
 
 export function FlowsChart() {
   const [hot, setHot] = useState<number | null>(null);
+  /* Telefon: zamiast dymka wiersz nad wykresem z wybranym miesiacem; na start
+     najblizszy miesiac z wykupem. Dotkniecie slupka zmienia wybor. */
+  const tel = useTelefon();
+  const [pick, setPick] = useState(() => Math.max(0, CORP_FLOWS.findIndex((m) => m.nominal > 0)));
+  const p = CORP_FLOWS[pick];
+
+  if (tel)
+    return (
+      <>
+        <div className="flowPick" aria-live="polite">
+          <span className="flowPick__title">{p.full}</span>
+          <span className="flowPick__rows">
+            {p.nominal > 0 && (
+              <span className="flowPick__row">
+                <span className="chartTip__dot" style={{ background: SEG }} />
+                Wartość nominalna<strong>{zl(p.nominal)}</strong>
+              </span>
+            )}
+            <span className="flowPick__row">
+              <span className="chartTip__dot" style={{ background: SEG_SOFT }} />
+              Odsetki<strong>{zl(p.interest)}</strong>
+            </span>
+          </span>
+          {p.note && <span className="flowPick__note">{p.note}</span>}
+        </div>
+        <div className="corpFlows has-pick">
+          {CORP_FLOWS.map((m, i) => (
+            <button
+              type="button"
+              className={`corpFlow ${pick === i ? 'is-hot' : ''}`}
+              key={m.label}
+              onClick={() => setPick(i)}
+              aria-pressed={pick === i}
+              aria-label={`${m.full}: nominał ${zl(m.nominal)}, odsetki ${zl(m.interest)}`}
+            >
+              <span className="corpFlow__stack">
+                {m.nominal > 0 && (
+                  <span
+                    className="corpFlow__bar corpFlow__bar--strong"
+                    style={{ height: `calc((100% - 76px) * ${m.nominal / OS_MAX})` }}
+                  />
+                )}
+                <span
+                  className="corpFlow__bar corpFlow__bar--soft"
+                  style={{ height: `${Math.max(MIN_ODS, (m.interest / ODS_MAX) * 72)}px` }}
+                />
+              </span>
+              <span className="corpFlow__label">{m.label}</span>
+            </button>
+          ))}
+        </div>
+      </>
+    );
 
   return (
     <div className="corpFlows" onMouseLeave={() => setHot(null)}>

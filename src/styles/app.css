@@ -4562,3 +4562,18 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* ---------- RWD (telefon): wykres odsetek — wybrany slupek zamiast dymka ----------
    Wybrany slupek w pelnym kolorze, reszta przygaszona; kwote i miesiac pokazuje karta. */
 .corpSpark.has-pick .corpSpark__slot:not(.is-hot) .corpSpark__bar { opacity: 0.45; }
+
+/* ---------- RWD (telefon): wykres zapadalnosci — wybrany miesiac nad wykresem zamiast dymka ---------- */
+.flowPick { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; background: var(--screen-bg); }
+.flowPick__title { font-size: 13px; font-weight: 500; color: var(--ink); }
+.flowPick__rows { display: flex; flex-direction: column; gap: 2px; }
+.flowPick__row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.flowPick__row strong { margin-left: auto; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flowPick__note { font-size: 13px; color: var(--muted); }
+.corpFlows.has-pick .corpFlow:not(.is-hot) .corpFlow__bar { opacity: 0.45; }
+.corpFlows.has-pick .corpFlow.is-hot { background: transparent; }
+.corpFlows.has-pick .corpFlow.is-hot .corpFlow__label { color: var(--ink); font-weight: 500; }
+@media (max-width: 767px) {
+  /* Legenda powtarzalaby to, co mowi wiersz wybranego miesiaca (te same kropki i nazwy). */
+  [data-v12] .corpScreen .corpFlowsSec .corpLegend { display: none; }
+}
