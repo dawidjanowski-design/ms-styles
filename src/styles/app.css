@@ -4594,3 +4594,20 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .corpSection__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; }
   [data-v12] .amScreen .corpSection__actions .btn { justify-content: center; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — karta Twojej strategii ----------
+   Jedna kolumna: dane strategii, pod nimi pierscien skladu na srodku i legenda na cala szerokosc. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .amStrat { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px; }
+  [data-v12] .amScreen .amStrat__amount { white-space: nowrap; font-size: 26px; }
+  [data-v12] .amScreen .amStrat__value { flex-wrap: wrap; row-gap: 6px; }
+  [data-v12] .amScreen .amRisk__label { white-space: nowrap; }
+  [data-v12] .amScreen .amPie { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 20px; border-top: 1px solid var(--rule-soft, #f3f3f3); }
+  [data-v12] .amScreen .amPie__chart { width: 180px; height: 180px; margin: 0 auto; }
+  [data-v12] .amScreen .amPie__legend { min-width: 0; }
+  [data-v12] .amScreen .amPie__row { grid-template-columns: 8px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; }
+  [data-v12] .amScreen .amPie__dot { grid-row: 1 / span 2; }
+  [data-v12] .amScreen .amPie__name { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-v12] .amScreen .amPie__amt { grid-column: 2; grid-row: 2; white-space: nowrap; }
+  [data-v12] .amScreen .amPie__share { grid-column: 3; grid-row: 1 / span 2; }
+}
