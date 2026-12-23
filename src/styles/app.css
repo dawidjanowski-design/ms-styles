@@ -4500,3 +4500,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpFlowsSec .corpFlows { height: 200px; gap: 2px; }
   [data-v12] .corpScreen .corpFlowsSec .corpFlow__label { letter-spacing: -0.02em; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — naglowek „Zamknięte pozycje” ----------
+   Krotki tytul i jeden filtr mieszcza sie w jednym rzedzie. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen #corpClosed > .corpSection__head { flex-direction: row; align-items: center; }
+  [data-v12] .corpScreen #corpClosed .dropV10 { left: auto; right: 0; }
+}
