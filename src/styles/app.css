@@ -4558,3 +4558,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpOpsSec .opsRow > :nth-child(5) { grid-column: 2; grid-row: 3; }
   [data-v12] .corpScreen .corpOpsSec .corpSection__foot { flex-wrap: wrap; row-gap: 6px; }
 }
+
+/* ---------- RWD (telefon): wykres odsetek — wybrany slupek zamiast dymka ----------
+   Wybrany slupek w pelnym kolorze, reszta przygaszona; kwote i miesiac pokazuje karta. */
+.corpSpark.has-pick .corpSpark__slot:not(.is-hot) .corpSpark__bar { opacity: 0.45; }

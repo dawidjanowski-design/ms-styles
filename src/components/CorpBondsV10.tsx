@@ -6,6 +6,7 @@ import { useOpsNav } from './opsNav';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LoadMore } from './LoadMore';
+import { useTelefon } from './useTelefon';
 import {
   CORP_CLOSED,
   CORP_CLOSED_TOTAL,
@@ -765,13 +766,24 @@ export function Tooltip({ at, children }: { at: number; children: ReactNode }) {
   );
 }
 
-export function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
+export function InterestChart({
+  bars,
+  pick,
+  onPick,
+}: {
+  bars: NonNullable<Widget['bars']>;
+  /** Telefon: wybrany slupek (wartosc pokazuje karta, nie dymek) */
+  pick?: number | null;
+  onPick?: (i: number | null) => void;
+}) {
   const [hot, setHot] = useState<number | null>(null);
   const max = Math.max(...bars.map((b) => b.value));
+  const wybor = Boolean(onPick);
+  const aktywny = wybor ? (pick ?? null) : hot;
 
   return (
-    <div className="corpSpark" onMouseLeave={() => setHot(null)}>
-      {hot !== null && (
+    <div className={`corpSpark ${wybor && aktywny !== null ? 'has-pick' : ''}`} onMouseLeave={() => setHot(null)}>
+      {!wybor && hot !== null && (
         <Tooltip at={((hot + 0.5) / bars.length) * 100}>
           <span className="chartTip__title">{bars[hot].label}</span>
           <span className="chartTip__row">
@@ -784,10 +796,12 @@ export function InterestChart({ bars }: { bars: NonNullable<Widget['bars']> }) {
           <button
             type="button"
             key={b.label}
-            className={`corpSpark__slot ${hot === i ? 'is-hot' : ''}`}
-            onMouseEnter={() => setHot(i)}
-            onFocus={() => setHot(i)}
-            onBlur={() => setHot(null)}
+            className={`corpSpark__slot ${aktywny === i ? 'is-hot' : ''}`}
+            onMouseEnter={wybor ? undefined : () => setHot(i)}
+            onFocus={wybor ? undefined : () => setHot(i)}
+            onBlur={wybor ? undefined : () => setHot(null)}
+            onClick={wybor ? () => onPick?.(pick === i ? null : i) : undefined}
+            aria-pressed={wybor ? aktywny === i : undefined}
             aria-label={`${b.label}: ${b.text}`}
           >
             <span
@@ -902,6 +916,10 @@ function Widgets() {
     const bez = ods(w.value) - ods(w.sub);
     return { ...w, value: zl(bez), sub: 'bez pozycji zamkniętych' };
   });
+  /* Telefon: dotkniety slupek odsetek podmienia kwote i podpis w karcie. */
+  const tel = useTelefon();
+  const [pick, setPick] = useState<number | null>(null);
+  useEffect(() => setPick(null), [okres, zakres, tel]);
   return (
     <section className="corpSection corpAnalysis">
       <div className="corpSection__head">
@@ -927,11 +945,11 @@ function Widgets() {
           >
             <h3 className="corpWidget__title">{w.title}</h3>
             <div className="corpWidget__value">
-              <TrendValue value={w.value} on={Boolean(w.trend)} roll />
+              <TrendValue value={tel && w.bars && pick !== null ? w.bars[pick].text : w.value} on={Boolean(w.trend)} roll />
             </div>
-            <span className="corpWidget__sub">{w.sub}</span>
+            <span className="corpWidget__sub">{tel && w.bars && pick !== null ? w.bars[pick].label : w.sub}</span>
 
-            {w.bars && <InterestChart bars={w.bars} />}
+            {w.bars && (tel ? <InterestChart bars={w.bars} pick={pick} onPick={setPick} /> : <InterestChart bars={w.bars} />)}
 
             {w.parts && (
               <>
