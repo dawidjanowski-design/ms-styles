@@ -135,11 +135,35 @@ export const KursStrategii: S = {
   ),
 };
 
+/** Kurs strategii na telefonie: bez dymka i bez zaznaczania zakresu. Palec przesuwa punkt, a liczby nad wykresem pokazują ten dzień; po puszczeniu wracają do całego okresu. Benchmark i okresy nad wykresem na całą szerokość. */
+export const KursStrategiiTelefon: S = {
+  name: 'Kurs strategii — telefon',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => (
+    <div className="amScreen" style={{ padding: 16 }}>
+      <AmChartV10 ytd={4.92} benchmark="WIBOR 6M + 1,5 p.p." />
+    </div>
+  ),
+};
+
 /** Wpłacony kapitał kontra wartość: linia schodkowa wpłat, linia wartości, pole wyniku, znaczniki operacji. */
 export const WplaconeWartosc: S = {
   name: 'Wpłacone vs wartość',
   render: () => (
     <div style={{ maxWidth: 1240 }}>
+      <AmFlowV10 onDodaj={() => {}} onWyplac={() => {}} />
+    </div>
+  ),
+};
+
+/** Wpłacone vs wartość na telefonie: liczby 2×2, bez dymka — stuknięcie w znacznik wpłaty/wypłaty pokazuje ją w czwartym polu pod liczbami, drugie stuknięcie chowa. */
+export const WplaconeWartoscTelefon: S = {
+  name: 'Wpłacone vs wartość — telefon',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => (
+    <div className="amScreen" style={{ padding: 16 }}>
       <AmFlowV10 onDodaj={() => {}} onWyplac={() => {}} />
     </div>
   ),
