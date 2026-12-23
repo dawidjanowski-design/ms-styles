@@ -4393,3 +4393,11 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .mosaicWrap { display: none; }
   [data-v12] .corpScreen .issuerRing { display: block; margin: 4px auto 0; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — naglowek sekcji emitentow ----------
+   Tytul z liczba emitentow w jednej linii, plakietka dywersyfikacji pod spodem. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .donutPanel { padding: 20px; }
+  [data-v12] .corpScreen .donutPanel .panel__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  [data-v12] .corpScreen .donutPanel .result__titleRow { flex-wrap: nowrap; white-space: nowrap; }
+}
