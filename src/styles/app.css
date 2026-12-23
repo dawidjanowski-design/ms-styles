@@ -4675,3 +4675,19 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amExp__val,
   [data-v12] .amScreen .amFees__row strong { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — sklad i informacje o strategii ----------
+   Kwoty w skladzie zawsze cale (skraca sie tylko nazwa); stopka: liczba pozycji i suma w jednym rzedzie.
+   Informacje o strategii w jednej kolumnie: etykieta po lewej, wartosc po prawej. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .amFunds__row { gap: 12px; padding: 12px 16px; }
+  [data-v12] .amScreen .amFunds__row > .otName:first-child { flex: 1 1 auto; }
+  [data-v12] .amScreen .amFunds__row > :last-child { flex: none; }
+  [data-v12] .amScreen .amFunds__row > :last-child,
+  [data-v12] .amScreen .amFunds__row > :last-child .otName__a,
+  [data-v12] .amScreen .amFunds__row > :last-child .otName__b { overflow: visible; text-overflow: clip; white-space: nowrap; }
+  [data-v12] .amScreen .otFoot { gap: 12px; }
+  [data-v12] .amScreen .otFoot .corpNote:last-child { flex: none; white-space: nowrap; }
+  [data-v12] .amScreen .amInfo { grid-template-columns: minmax(0, 1fr); }
+  [data-v12] .amScreen .amInfo dd { min-width: 0; }
+}
