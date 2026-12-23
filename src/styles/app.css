@@ -4611,3 +4611,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amPie__amt { grid-column: 2; grid-row: 2; white-space: nowrap; }
   [data-v12] .amScreen .amPie__share { grid-column: 3; grid-row: 1 / span 2; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — pozostale strategie ----------
+   Karty jedna pod druga; wynik, ryzyko i minimum w rownym rzedzie, wartosci w jednej linii. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .amOthers { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-v12] .amScreen .amOther { padding: 20px; }
+  [data-v12] .amScreen .amOther__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-v12] .amScreen .amOther__facts dt,
+  [data-v12] .amScreen .amOther__facts dd { white-space: nowrap; }
+}
