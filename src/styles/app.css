@@ -4533,3 +4533,12 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen #corpClosed .closedRow--total > :nth-child(3) { display: none; }
   [data-v12] .corpScreen #corpClosed .closedRow--total > :nth-child(4) { margin-top: 10px; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — filtry Operacji ----------
+   Okres i typ jako dwa dropdowny po polowie, eksport XLS jako sam okragly przycisk z ikona
+   (podpis zostaje dla czytnikow ekranu). */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .corpOpsSec .corpSection__actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 8px; }
+  [data-v12] .corpScreen .corpOpsSec .corpSection__actions .selectBtn { width: 100%; justify-content: space-between; height: 40px; min-width: 0; }
+  [data-v12] .corpScreen .corpOpsSec .corpSection__actions .btn { width: 40px; height: 40px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+}

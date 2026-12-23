@@ -1051,7 +1051,7 @@ function Closed() {
 function Ops() {
   const openOps = useOpsNav();
   return (
-    <section className="corpSection">
+    <section className="corpSection corpOpsSec">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Operacje</h2>
