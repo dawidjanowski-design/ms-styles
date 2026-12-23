@@ -4468,3 +4468,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpAnalysis .corpSection__actions .dropV10 { left: 0; right: 0; width: auto; }
   [data-v12] .corpScreen .corpAnalysis .corpSection__actions .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — karty Analizy jedna pod druga ---------- */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .corpWidgets { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-v12] .corpScreen .corpWidget .corpWidget__value { white-space: nowrap; }
+}
