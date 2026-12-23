@@ -4429,3 +4429,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .ringLeg__value { min-width: 96px; text-align: right; font-weight: 500; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ringLeg--sub .ringLeg__name { grid-column: 2; padding-left: 4px; font-weight: 400; color: var(--muted); }
 .ringLeg--sub .ringLeg__value { font-weight: 400; color: var(--muted); }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — naglowek „Struktura portfela” ----------
+   Przelacznik Nominal/Wartosc pod tytulem na cala szerokosc; „Pełna tabela” na telefonie schowana. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .corpSection__head { flex-direction: column; align-items: stretch; height: auto; gap: 12px; }
+  [data-v12] .corpScreen .corpSection__actions { flex-wrap: wrap; }
+  [data-v12] .corpScreen .strV13Head .pills,
+  [data-v12] .corpScreen .corpSection:has(.strV13) > .corpSection__head .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] .corpScreen .corpSection:has(.strV13) > .corpSection__head .btn { display: none; }
+}
