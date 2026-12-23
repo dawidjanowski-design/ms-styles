@@ -233,7 +233,7 @@ export function IssuerMosaicV10({
   );
 }
 
-function IssuerRing({
+export function IssuerRing({
   rows,
   suma,
   currency,
