@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState, type ReactNode } from 'react';
-import { AllocationChart, Legend } from '../../src/components/Portfolio';
+import { AllocationChart, AllocationDonut, Legend } from '../../src/components/Portfolio';
 import { FlowsChart, FlowsLegend, InterestChart } from '../../src/components/CorpBondsV10';
 import { AmChartV10 } from '../../src/components/AmChartV10';
 import { AmFlowV10 } from '../../src/components/AmFlowV10';
@@ -36,6 +36,24 @@ export const Alokacja: S = {
         <AllocationChart rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} />
         <Legend rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} onOpenAsset={() => {}} cashTooltip cashCards={VIEWS['Łącznie'].cashCards} total={VIEWS['Łącznie'].total} />
       </Karta>
+    );
+  },
+};
+
+/** Alokacja na telefonie (Portfel, nr 13, poniżej 768 px): ta sama struktura jako pierścień zamiast mozaiki. Segment to jasne pole w kolorze klasy z pełnym kolorem na zewnętrznej krawędzi — jak ciało i stopka słupka w mozaice; między segmentami wąskie przerwy, gotówka w paski. W środku liczba klas; dotknięcie segmentu albo wiersza legendy pokazuje nazwę klasy, udział i kwotę, reszta się przygasza, drugie dotknięcie wraca. Na tablecie i desktopie zostaje mozaika. */
+export const AlokacjaTelefon: S = {
+  name: 'Alokacja portfela — telefon (pierścień)',
+  render: () => {
+    const [hot, setHot] = useState<string | null>(null);
+    return (
+      <div style={{ width: 390 }}>
+        {/* Na ekranie pierścień pokazuje media query telefonu; tu wymuszony, żeby był widoczny w każdej szerokości podglądu. */}
+        <style>{`.sbDonut .allocDonut { display: block; position: relative; width: 240px; height: 240px; margin: 0 auto 8px; }`}</style>
+        <div className="screen sbDonut" style={{ padding: '24px 16px', borderRadius: 20 }}>
+          <AllocationDonut rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} />
+          <Legend rows={V10_ALLOCATION} styleId="10" hot={hot} setHot={setHot} onOpenAsset={() => {}} cashCards={VIEWS['Łącznie'].cashCards} total={VIEWS['Łącznie'].total} />
+        </div>
+      </div>
     );
   },
 };
