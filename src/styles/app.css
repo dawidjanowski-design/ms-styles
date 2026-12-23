@@ -4665,3 +4665,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amCap__pick strong { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
   [data-v12] .amScreen .amCap__svg { height: 220px; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — ekspozycja i oplaty ----------
+   Karty jedna pod druga; kwoty w jednej linii, nazwa klasy dostaje reszte szerokosci. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .amTwo { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-v12] .amScreen .amCard { padding: 20px; }
+  [data-v12] .amScreen .amExp__row { grid-template-columns: minmax(0, 1fr) auto 52px; }
+  [data-v12] .amScreen .amExp__val,
+  [data-v12] .amScreen .amFees__row strong { white-space: nowrap; }
+}
