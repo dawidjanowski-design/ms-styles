@@ -4356,3 +4356,18 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .acctFilter__btn { width: 100%; justify-content: space-between; height: 40px; }
   [data-v12] .corpScreen .acctFilter__menu { left: 0; right: 0; width: auto; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — waluty w ciemnej belce na dole ----------
+   Ta sama belka co na Portfelu: przyklejona do dolu, segmenty rownej szerokosci, najwyzej 400 px. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  [data-v12] .corpScreen .corpHead__scope .pills {
+    position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 400px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 6px; background: rgba(22, 22, 24, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  [data-v12] .corpScreen .corpHead__scope .pills button { height: 44px; font-size: 14px; color: #b9b9bd; }
+  [data-v12] .corpScreen .corpHead__scope .pills button[aria-pressed='true'] { color: #161618; }
+  [data-v12] .corpScreen .corpHead__scope .pills__glide { top: 6px; height: 44px; background: #ffffff; box-shadow: none; }
+}
