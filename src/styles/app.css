@@ -4439,3 +4439,22 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpSection:has(.strV13) > .corpSection__head .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
   [data-v12] .corpScreen .corpSection:has(.strV13) > .corpSection__head .btn { display: none; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — serie jako lista ----------
+   Bez naglowka kolumn: emitent i kwota w pierwszej linii, pod nimi kod i sztuki,
+   oprocentowanie (albo rentownosc) i termin wykupu. Stopka sumy w dwoch liniach. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .strV13 .seriesRow--head { display: none; }
+  [data-v12] .corpScreen .strV13 .seriesRow {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: baseline;
+    padding: 14px 20px;
+  }
+  [data-v12] .corpScreen .strV13 .seriesRow__titleBlock { grid-column: 1; grid-row: 1; }
+  [data-v12] .corpScreen .strV13 .seriesRow__value { grid-column: 2; grid-row: 1; white-space: nowrap; }
+  [data-v12] .corpScreen .strV13 .seriesRow__cell { grid-column: 1 / -1; text-align: left; color: var(--muted); }
+  [data-v12] .corpScreen .strV13 .seriesRow__cell:nth-of-type(3)::before { content: 'wykup '; }
+  [data-v12] .corpScreen .strV13 .seriesRow__chev { display: none; }
+  [data-v12] .corpScreen .strV13 .seriesRow__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-v12] .corpScreen .strV13__foot { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  [data-v12] .corpScreen .strV13__sum--value { grid-column: 1 / -1; text-align: left; }
+}
