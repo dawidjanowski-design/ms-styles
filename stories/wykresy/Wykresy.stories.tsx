@@ -70,6 +70,36 @@ export const Odsetki: S = {
   ),
 };
 
+/* Telefon: podglad w ramce 390 px (te same reguly co ponizej 768 px w aplikacji). */
+const TELEFON = {
+  layout: 'fullscreen',
+  viewport: {
+    viewports: { telefon: { name: 'Telefon 390', styles: { width: '390px', height: '844px' }, type: 'mobile' } },
+    defaultViewport: 'telefon',
+  },
+};
+
+/** Odsetki na telefonie: bez dymka. Dotknięcie słupka podmienia kwotę i podpis w karcie na wybrany miesiąc, wybrany słupek w pełnym kolorze, reszta przygaszona; drugie dotknięcie wraca do sumy. */
+export const OdsetkiTelefon: S = {
+  name: 'Odsetki — telefon (wybór słupka)',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => {
+    const bars = CORP_WIDGETS.find((w) => w.bars)!.bars!;
+    const [pick, setPick] = useState<number | null>(null);
+    return (
+      <div style={{ padding: 16 }}>
+        <div className="corpWidget">
+          <span className="corpWidget__title">Wypłacone odsetki</span>
+          <span className="corpWidget__value">{pick === null ? '48 220,00 PLN' : bars[pick].text}</span>
+          <span className="corpWidget__sub">{pick === null ? 'w tym 12 480,00 PLN z pozycji zamkniętych' : bars[pick].label}</span>
+          <InterestChart bars={bars} pick={pick} onPick={setPick} />
+        </div>
+      </div>
+    );
+  },
+};
+
 /** Przepływy z obligacji: wartość nominalna (wykupy) i odsetki w kolejnych miesiącach, z legendą jak na ekranie Obligacji. */
 export const Przeplywy: S = {
   name: 'Przepływy (odsetki i wykupy)',
