@@ -4507,3 +4507,29 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen #corpClosed > .corpSection__head { flex-direction: row; align-items: center; }
   [data-v12] .corpScreen #corpClosed .dropV10 { left: auto; right: 0; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — zamkniete pozycje jako lista ----------
+   Bez naglowka kolumn. Wiersz: emitent i seria (z kodem) po lewej, wynik i stopa zwrotu po prawej;
+   pod spodem okres, oprocentowanie, a na koncu zainwestowano i otrzymano z etykietami. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen #corpClosed .closedRow--head { display: none; }
+  [data-v12] .corpScreen #corpClosed .closedRow {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: start; padding: 16px 20px;
+  }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; font-size: 14px; font-weight: 500; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(6) { grid-column: 2; grid-row: 1; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(7) { grid-column: 2; grid-row: 2; white-space: nowrap; font-weight: 500; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(7)::before { content: 'stopa zwrotu '; font-weight: 400; color: var(--muted); }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(2) { grid-column: 1 / -1; grid-row: 3; flex-direction: row; flex-wrap: wrap; gap: 0 6px; margin-top: 8px; color: var(--muted); }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(2) .closedRow__sub::before { content: '· '; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(3) { grid-column: 1 / -1; grid-row: 4; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(4),
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(5) { grid-column: 1 / -1; display: flex; justify-content: space-between; white-space: nowrap; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(4) { grid-row: 5; margin-top: 6px; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(5) { grid-row: 6; }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(4)::before { content: 'Zainwestowano'; color: var(--muted); }
+  [data-v12] .corpScreen #corpClosed .closedRow > :nth-child(5)::before { content: 'Otrzymano'; color: var(--muted); }
+  [data-v12] .corpScreen #corpClosed .closedRow--total > :nth-child(2),
+  [data-v12] .corpScreen #corpClosed .closedRow--total > :nth-child(3) { display: none; }
+  [data-v12] .corpScreen #corpClosed .closedRow--total > :nth-child(4) { margin-top: 10px; }
+}
