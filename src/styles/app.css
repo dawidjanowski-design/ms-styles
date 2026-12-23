@@ -4315,3 +4315,28 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .portfelScreen .result__head .pills button,
   [data-v12] .portfelScreen .assets__head .pills button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 }
+
+/* ---------- Pierscien struktury portfela (tylko telefon, nr 12-13) ----------
+   Zastepuje mozaike na Portfelu ponizej 768 px; na szerszych ekranach ukryty. */
+.allocDonut { display: none; }
+@media (max-width: 767px) {
+  [data-v12]:not([data-style='makieta']) .portfelScreen .chart { display: none; }
+  [data-v12]:not([data-style='makieta']) .portfelScreen .allocDonut {
+    display: block; position: relative; width: 240px; height: 240px; margin: 8px auto 0;
+  }
+}
+.allocDonut svg { width: 100%; height: 100%; display: block; }
+.allocDonut__seg { cursor: pointer; transition: opacity 180ms var(--ease); }
+.allocDonut__seg.is-dim { opacity: 0.32; }
+.allocDonut__body { fill: none; stroke: var(--seg); stroke-opacity: var(--bar-fill-alpha); }
+.allocDonut__body--cash { stroke: url(#allocDonutHatch); stroke-opacity: 1; }
+.allocDonut__hatchBg { fill: var(--c-cash-bg); }
+.allocDonut__hatchLine { fill: rgba(var(--cash-hatch), var(--cash-hatch-alpha, 0.22)); }
+.allocDonut__foot { fill: none; stroke: var(--seg-foot, var(--seg)); }
+.allocDonut__center {
+  position: absolute; inset: 44px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 2px; pointer-events: none;
+}
+.allocDonut__label { font-size: 13px; line-height: 18px; color: var(--muted); max-width: 132px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.allocDonut__value { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.allocDonut__sub { font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
