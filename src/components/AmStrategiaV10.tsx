@@ -27,7 +27,7 @@ export function AmStrategiaV10({ onBack, onList }: { onBack: () => void; onList:
   const [vInt, vDec] = zl(S.value).split(',');
 
   return (
-    <div className="screenOuter">
+    <div className="screenOuter amScreen amDetail">
       <div className="screen">
         <div className="content content--airy">
           <nav className="crumbs" aria-label="Ścieżka nawigacji">

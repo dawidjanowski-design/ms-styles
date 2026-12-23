@@ -139,7 +139,7 @@ export function AmListaV10({
   const n = strategie.length;
 
   return (
-    <div className="screenOuter">
+    <div className="screenOuter amScreen">
       <div className="screen">
         <div className="content content--airy">
           <nav className="crumbs" aria-label="Ścieżka nawigacji">
