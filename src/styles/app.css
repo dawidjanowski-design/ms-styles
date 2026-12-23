@@ -4647,3 +4647,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amLegend span, [data-v12] .amScreen .amLegend__btn { white-space: nowrap; }
   [data-v12] .amScreen .amLegend__hint { display: none !important; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — Twoje srodki w okresie ----------
+   Naglowek: tytul z datami, pod nim okresy na cala szerokosc, pod nimi Dodaj / Wypłać po polowie.
+   Liczby nad wykresem w siatce 2×2 (czwarte pole: podpis okresu albo wybrana wplata/wyplata —
+   na telefonie bez dymka, stukniecie w znacznik pokazuje operacje tutaj). */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .corpSection__actions:has(.ft__sep) { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 8px; }
+  [data-v12] .amScreen .corpSection__actions:has(.ft__sep) .pills { grid-column: 1 / -1; }
+  [data-v12] .amScreen .corpSection__actions .ft__sep { display: none; }
+  [data-v12] .amScreen .amCap { padding: 20px; }
+  [data-v12] .amScreen .amCap__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; align-items: start; }
+  [data-v12] .amScreen .amCap__num { font-size: 18px; white-space: nowrap; }
+  [data-v12] .amScreen .amCap__stat .amStat__label { white-space: nowrap; }
+  [data-v12] .amScreen .amCap__hint { margin-left: 0; align-self: end; }
+  [data-v12] .amScreen .amCap__pick { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
+  [data-v12] .amScreen .amCap__pick strong { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  [data-v12] .amScreen .amCap__svg { height: 220px; }
+}

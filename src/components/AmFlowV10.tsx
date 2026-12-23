@@ -9,6 +9,7 @@ import { AM_STRATEGIA as S } from '../data/amV10';
 import { szereg } from './AmChartV10';
 import { zl } from './CashFlowV10';
 import { Pills, RollText } from './ui';
+import { useTelefon } from './useTelefon';
 
 type Op = { d: Date; date: string; label: string; value: number };
 
@@ -113,6 +114,9 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
   const p = pts[i];
   const wynik = p.val - p.kap;
   const op = hotOp === null ? null : ops[hotOp];
+  /* Telefon: bez dymka — stukniecie w znacznik wplaty/wyplaty pokazuje ja w miejscu podpisu okresu
+     pod liczbami; drugie stukniecie (lub inny okres) chowa. */
+  const tel = useTelefon();
   const idx = (cx: number) => {
     const r = svg.current!.getBoundingClientRect();
     const fx = ((cx - r.left) / r.width) * W;
@@ -171,7 +175,14 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
             </span>
             <span className={`amCap__num ${wynik >= 0 ? 'otTone--pos' : 'otTone--neg'}`}>{hover === null ? <RollText text={sgn(wynik)} /> : sgn(wynik)}</span>
           </div>
-          <span className="amCap__hint">{hover === null ? DANE[okres].label : ' '}</span>
+          {tel && op ? (
+            <span className="amCap__hint amCap__pick">
+              <span>{op.date} · {op.label}</span>
+              <strong className={op.value < 0 ? 'otTone--neg' : 'otTone--pos'}>{sgn(op.value)}</strong>
+            </span>
+          ) : (
+            <span className="amCap__hint">{hover === null ? DANE[okres].label : ' '}</span>
+          )}
         </div>
 
         <div className="amChartBox" ref={box}>
@@ -187,7 +198,7 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
             onPointerMove={(e) => setHover(idx(e.clientX))}
             onPointerLeave={() => {
               setHover(null);
-              setHotOp(null);
+              if (!tel) setHotOp(null);
             }}
             onKeyDown={(e) => {
               const k = e.shiftKey ? 5 : 1;
@@ -237,8 +248,9 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
                 tabIndex={0}
                 role="button"
                 aria-label={`${o.date}: ${o.label}, ${sgn(o.value)}`}
-                onPointerEnter={() => setHotOp(k)}
-                onPointerLeave={() => setHotOp(null)}
+                onPointerEnter={() => !tel && setHotOp(k)}
+                onPointerLeave={() => !tel && setHotOp(null)}
+                onClick={() => tel && setHotOp(hotOp === k ? null : k)}
                 onFocus={() => setHotOp(k)}
                 onBlur={() => setHotOp(null)}
               >
@@ -250,7 +262,7 @@ export function AmFlowV10({ onDodaj, onWyplac }: { onDodaj: () => void; onWyplac
               </g>
             ))}
           </svg>
-          {op && (
+          {op && !tel && (
             <div className="amTip amCap__tip" style={{ left: Math.min(Math.max(x(op.i), 130), W - 130), top: Math.max(0, y(pts[op.i].kap) - 92) }}>
               <span className="amTip__date">{op.date}</span>
               <span>{op.label}</span>
