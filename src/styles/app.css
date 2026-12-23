@@ -4371,3 +4371,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .corpHead__scope .pills button[aria-pressed='true'] { color: #161618; }
   [data-v12] .corpScreen .corpHead__scope .pills__glide { top: 6px; height: 44px; background: #ffffff; box-shadow: none; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — karta „Wartość bieżąca” ----------
+   Cztery wskazniki w siatce 2×2 zamiast czterech waskich kolumn; kwoty w jednej linii. */
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .resultCard { padding: 20px; }
+  [data-v12] .corpScreen .resultCard__amountRow .amount { white-space: nowrap; }
+  [data-v12] .corpScreen .resultCard__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  [data-v12] .corpScreen .resultStat { padding: 12px 14px; min-width: 0; }
+  [data-v12] .corpScreen .resultStat__value { font-size: 15px; white-space: nowrap; }
+  [data-v12] .corpScreen .corpCounters { flex-wrap: wrap; row-gap: 6px; }
+}
