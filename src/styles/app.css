@@ -4621,3 +4621,11 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amOther__facts dt,
   [data-v12] .amScreen .amOther__facts dd { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — sciezka na ekranie strategii ----------
+   Sciezka w jednej linii; za dluga nazwa biezacej strony konczy sie wielokropkiem. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .crumbs { flex-wrap: nowrap; min-width: 0; white-space: nowrap; }
+  [data-v12] .amScreen .crumbs__link { flex: none; white-space: nowrap; }
+  [data-v12] .amScreen .crumbs__current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
