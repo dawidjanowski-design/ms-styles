@@ -4381,3 +4381,15 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .resultStat__value { font-size: 15px; white-space: nowrap; }
   [data-v12] .corpScreen .corpCounters { flex-wrap: wrap; row-gap: 6px; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — pierscien emitentow ----------
+   Zastepuje mozaike; stonowana paleta mozaiki nr 13, „Pozostali” w cieplej szarosci. */
+.issuerRing {
+  display: none;
+  --ring-c1: #5b7a99; --ring-c2: #7f9c8a; --ring-c3: #a8977a; --ring-c4: #8a8fb0;
+  --ring-c5: #6f9aa3; --ring-c6: #9c8aa0; --ring-c7: #a3a07a; --ring-rest: #b5b0aa;
+}
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .mosaicWrap { display: none; }
+  [data-v12] .corpScreen .issuerRing { display: block; margin: 4px auto 0; }
+}

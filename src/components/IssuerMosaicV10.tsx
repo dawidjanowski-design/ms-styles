@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Currency } from '../data/currencies';
 import { kwota, odmiana, wiersze } from '../data/corpMath';
 import { CORP_ISSUERS } from '../data/corpV10';
+import { RingV10 } from './RingV10';
 
 /* Nr 12: mozaika emitentow (treemap) pod karta wartosci biezacej — pole
    kafelka odpowiada wartosci pozycji. Uklad z Figmy 70:2814: kolorowa kreska
@@ -76,6 +77,20 @@ function uklad(tiles: Tile[], out: Box[], W: number) {
 /* Do 20 emitentow pokazujemy wszystkich; powyzej — 20 najwiekszych + „Pozostali”. */
 const TOP = 20;
 const RESZTA = '__reszta';
+/* Telefon: pierscien z piecioma najwiekszymi emitentami, reszta jako „Pozostali (N)”;
+   do 7 emitentow kazdy ma wlasny segment. */
+export const RING_TOP = 5;
+export const RING_LIMIT = 7;
+export const RING_REST = '__pozostali';
+export function ringRows(rows: { id: string; title: string; value: number }[]) {
+  if (rows.length <= RING_LIMIT) return rows;
+  const reszta = rows.slice(RING_TOP);
+  return [
+    ...rows.slice(0, RING_TOP),
+    { id: RING_REST, title: `Pozostali (${reszta.length})`, value: reszta.reduce((a, r) => a + r.value, 0) },
+  ];
+}
+
 const pct = (v: number, suma: number) => `${((v / suma) * 100).toFixed(1).replace('.', ',')}%`;
 
 export function IssuerMosaicV10({
@@ -129,6 +144,7 @@ export function IssuerMosaicV10({
           Dywersyfikacja: {poziom}
         </span>
       </div>
+    <IssuerRing rows={rows} suma={suma} currency={currency} />
     <div className="mosaicWrap">
       <div
         className="mosaic"
@@ -214,5 +230,48 @@ export function IssuerMosaicV10({
       )}
     </div>
     </section>
+  );
+}
+
+function IssuerRing({
+  rows,
+  suma,
+  currency,
+}: {
+  rows: { id: string; title: string; value: number }[];
+  suma: number;
+  currency: Currency;
+}) {
+  const [hot, setHot] = useState<string | null>(null);
+  const pozycje = ringRows(rows);
+  const aktywny = pozycje.find((r) => r.id === hot);
+  return (
+    <RingV10
+      className="issuerRing"
+      label="Udział emitentów w obligacjach korporacyjnych"
+      segments={pozycje.map((r, i) => ({
+        id: r.id,
+        share: r.value,
+        color: r.id === RING_REST ? 'var(--ring-rest)' : `var(--ring-c${(i % RING_LIMIT) + 1})`,
+        label: `${r.title} · ${pct(r.value, suma)}`,
+      }))}
+      hot={hot}
+      onHot={setHot}
+      center={
+        aktywny ? (
+          <>
+            <span className="ring__label">{aktywny.title}</span>
+            <span className="ring__value">{pct(aktywny.value, suma)}</span>
+            <span className="ring__sub">{kwota(aktywny.value, currency).replace(/,\d\d(?= )/, '')}</span>
+          </>
+        ) : (
+          <>
+            <span className="ring__label">Emitenci</span>
+            <span className="ring__value">{rows.length}</span>
+            <span className="ring__sub">{kwota(suma, currency).replace(/,\d\d(?= )/, '')}</span>
+          </>
+        )
+      }
+    />
   );
 }
