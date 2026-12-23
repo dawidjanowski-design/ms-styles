@@ -40,6 +40,44 @@ export const ObligacjeKorporacyjne: StoryObj = {
   },
 };
 
+/* Telefon (RWD, nr 13): podglad w ramce 390 px — reguly ponizej 768 px dzialaja same. */
+const TELEFON = {
+  viewport: {
+    viewports: { telefon: { name: 'Telefon 390', styles: { width: '390px', height: '844px' }, type: 'mobile' } },
+    defaultViewport: 'telefon',
+  },
+};
+
+/** Portfel na telefonie: menu pod przyciskiem w nagłówku, waluty w ciemnej belce na dole, struktura jako pierścień, karty w jednej kolumnie. */
+export const PortfelTelefon: StoryObj = {
+  name: 'Portfel — telefon',
+  parameters: TELEFON,
+  render: () => {
+    const [cur, setCur] = useState<Currency>(CURRENCIES[0]);
+    return (
+      <>
+        <AppHeader active="Portfel" styleId="10" client="dj" />
+        <PortfolioScreen styleId="10" currency={cur} onCurrencyChange={setCur} onOpenAsset={() => {}} onOpenAccount={() => {}} onCash={() => {}} client="dj" variant="12" />
+      </>
+    );
+  },
+};
+
+/** Obligacje korporacyjne na telefonie: filtr rachunków na całą szerokość, waluty na dole, wskaźniki 2×2, pierścień emitentów z legendą, serie, zamknięte pozycje i operacje jako listy. */
+export const ObligacjeKorporacyjneTelefon: StoryObj = {
+  name: 'Obligacje korporacyjne — telefon',
+  parameters: TELEFON,
+  render: () => {
+    const [cur, setCur] = useState<Currency>(CURRENCIES[0]);
+    return (
+      <>
+        <AppHeader active="Portfel" styleId="10" client="dj" />
+        <CorpBondsV10 currency={cur} onCurrencyChange={setCur} onBack={() => {}} onOpenIssuer={() => {}} onOpenSeries={() => {}} variant="13" client="dj" />
+      </>
+    );
+  },
+};
+
 /** Historia operacji (Figma 1156:335): filtr strony w nagłówku, podsumowanie okresu, tabela z filtrem lokalnym i eksportem CSV. */
 export const HistoriaOperacji: StoryObj = {
   name: 'Historia operacji',
