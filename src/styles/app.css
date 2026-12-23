@@ -4691,3 +4691,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amInfo { grid-template-columns: minmax(0, 1fr); }
   [data-v12] .amScreen .amInfo dd { min-width: 0; }
 }
+
+/* ---------- Nr 10–13: menu w naglowku nad przypietymi przelacznikami ----------
+   Przypiete waluty i zakres rachunkow (z-index 45) leza nad naglowkiem (43), zeby przy przewijaniu
+   wchodzic w jego pas. Gdy w naglowku otwarte jest menu (klient, nawigacja), naglowek idzie na wierzch. */
+[data-style='10'] .appHeader:has([aria-expanded='true']) { z-index: 46; }
