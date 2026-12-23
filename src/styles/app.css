@@ -4629,3 +4629,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .crumbs__link { flex: none; white-space: nowrap; }
   [data-v12] .amScreen .crumbs__current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Asset Management — Kurs strategii ----------
+   Naglowek sekcji: tytul, pod nim przelacznik benchmarku i okresy na cala szerokosc.
+   Wykres bez dymka i bez zaznaczania zakresu (useTelefon): palec przesuwa punkt, liczby nad wykresem
+   pokazuja ten dzien. Legenda w jednej linii, bez podpowiedzi o przeciaganiu. */
+@media (max-width: 767px) {
+  [data-v12] .amScreen .corpSection__actions:has(.amBmToggle) { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+  [data-v12] .amScreen .amBmToggle { justify-content: space-between; margin-right: 0; }
+  [data-v12] .amScreen .corpSection__actions .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] .amScreen .corpSection__actions .pills button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+  [data-v12] .amScreen .amChartCard { padding: 20px; }
+  [data-v12] .amScreen .amChartHead { gap: 16px; }
+  [data-v12] .amScreen .amChartHead__side { gap: 20px; }
+  [data-v12] .amScreen .amChart2 { height: 220px; }
+  [data-v12] .amScreen .amLegend { flex-wrap: wrap; gap: 8px 20px; }
+  [data-v12] .amScreen .amLegend span, [data-v12] .amScreen .amLegend__btn { white-space: nowrap; }
+  [data-v12] .amScreen .amLegend__hint { display: none !important; }
+}

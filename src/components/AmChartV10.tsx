@@ -8,6 +8,7 @@
    z naglowkiem strategii (+4,92%). */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTelefon } from './useTelefon';
 import { Switch } from './Checkbox';
 import { Pills, RollText } from './ui';
 
@@ -91,6 +92,9 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
   const [hover, setHover] = useState<number | null>(null);
   const [drag, setDrag] = useState<[number, number] | null>(null);
   const [W, setW] = useState(1000);
+  /* Telefon: bez dymka i bez zaznaczania zakresu — palec przesuwa punkt, a liczby nad wykresem
+     pokazuja ten dzien; po puszczeniu wracaja do calego okresu. */
+  const tel = useTelefon();
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
 
@@ -225,13 +229,18 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
               if (drag && e.buttons) setDrag([drag[0], k]);
             }}
             onPointerDown={(e) => {
-              (e.target as Element).setPointerCapture?.(e.pointerId);
               const k = idx(e.clientX);
-              setDrag([k, k]);
               setHover(k);
+              if (tel) return;
+              (e.target as Element).setPointerCapture?.(e.pointerId);
+              setDrag([k, k]);
             }}
             onPointerUp={() => {
-              if (drag && drag[0] === drag[1]) setDrag(null);
+              if (tel) setHover(null);
+              else if (drag && drag[0] === drag[1]) setDrag(null);
+            }}
+            onPointerCancel={() => {
+              if (tel) setHover(null);
             }}
             onPointerLeave={(e) => {
               if (!e.buttons) setHover(null);
@@ -286,7 +295,7 @@ export function AmChartV10({ ytd, benchmark }: { ytd: number; benchmark: string 
               </g>
             )}
           </svg>
-          {hover !== null && hover < pts.length && !zaznacz && (
+          {!tel && hover !== null && hover < pts.length && !zaznacz && (
             <div className="amTip" style={{ left: tipLeft, top: Math.max(4, Math.min(y(p.st), y(bmOn ? p.bm : p.st)) - 82) }}>
               <span className="amTip__date">{dd(p.d)}</span>
               <span className="amTip__row">
