@@ -144,7 +144,7 @@ export function IssuerMosaicV10({
           Dywersyfikacja: {poziom}
         </span>
       </div>
-    <IssuerRing rows={rows} suma={suma} currency={currency} />
+    <IssuerRing rows={rows} suma={suma} currency={currency} onOpenIssuer={onOpenIssuer} />
     <div className="mosaicWrap">
       <div
         className="mosaic"
@@ -237,41 +237,77 @@ function IssuerRing({
   rows,
   suma,
   currency,
+  onOpenIssuer,
 }: {
   rows: { id: string; title: string; value: number }[];
   suma: number;
   currency: Currency;
+  onOpenIssuer: (issuer: string) => void;
 }) {
   const [hot, setHot] = useState<string | null>(null);
+  const [wszyscy, setWszyscy] = useState(false);
   const pozycje = ringRows(rows);
+  const reszta = rows.length > RING_LIMIT ? rows.slice(RING_TOP) : [];
   const aktywny = pozycje.find((r) => r.id === hot);
+  const kolor = (id: string, i: number) => (id === RING_REST ? 'var(--ring-rest)' : `var(--ring-c${(i % RING_LIMIT) + 1})`);
+  const bezGroszy = (v: number) => kwota(v, currency).replace(/,\d\d(?= )/, '');
+  /* Wiersz legendy: dotkniecie podswietla segment; emitent z karta otwiera ja,
+     „Pozostali” rozwija liste. */
+  const wiersz = (r: { id: string; title: string; value: number }, i: number | null) => {
+    const reszty = i === null;
+    const link = r.id === RING_REST || Boolean(CORP_ISSUERS[r.id]);
+    return (
+      <button
+        type="button"
+        key={r.id}
+        className={`ringLeg ${reszty ? 'ringLeg--sub' : ''} ${hot && !reszty && hot !== r.id ? 'is-dim' : ''}`}
+        style={i === null ? undefined : { ['--seg' as string]: kolor(r.id, i) }}
+        onMouseEnter={() => !reszty && setHot(r.id)}
+        onFocus={() => !reszty && setHot(r.id)}
+        onBlur={() => setHot(null)}
+        onClick={r.id === RING_REST ? () => setWszyscy((w) => !w) : link ? () => onOpenIssuer(r.id) : undefined}
+        aria-disabled={!link}
+      >
+        {!reszty && <span className="ringLeg__dot" />}
+        <span className="ringLeg__name">{r.title}</span>
+        <span className="ringLeg__share">{pct(r.value, suma)}</span>
+        <span className="ringLeg__value">{bezGroszy(r.value)}</span>
+      </button>
+    );
+  };
   return (
-    <RingV10
-      className="issuerRing"
-      label="Udział emitentów w obligacjach korporacyjnych"
-      segments={pozycje.map((r, i) => ({
-        id: r.id,
-        share: r.value,
-        color: r.id === RING_REST ? 'var(--ring-rest)' : `var(--ring-c${(i % RING_LIMIT) + 1})`,
-        label: `${r.title} · ${pct(r.value, suma)}`,
-      }))}
-      hot={hot}
-      onHot={setHot}
-      center={
-        aktywny ? (
-          <>
-            <span className="ring__label">{aktywny.title}</span>
-            <span className="ring__value">{pct(aktywny.value, suma)}</span>
-            <span className="ring__sub">{kwota(aktywny.value, currency).replace(/,\d\d(?= )/, '')}</span>
-          </>
-        ) : (
-          <>
-            <span className="ring__label">Emitenci</span>
-            <span className="ring__value">{rows.length}</span>
-            <span className="ring__sub">{kwota(suma, currency).replace(/,\d\d(?= )/, '')}</span>
-          </>
-        )
-      }
-    />
+    <div className="issuerRingWrap">
+      <RingV10
+        className="issuerRing"
+        label="Udział emitentów w obligacjach korporacyjnych"
+        segments={pozycje.map((r, i) => ({ id: r.id, share: r.value, color: kolor(r.id, i), label: `${r.title} · ${pct(r.value, suma)}` }))}
+        hot={hot}
+        onHot={setHot}
+        center={
+          aktywny ? (
+            <>
+              <span className="ring__label">{aktywny.title}</span>
+              <span className="ring__value">{pct(aktywny.value, suma)}</span>
+              <span className="ring__sub">{bezGroszy(aktywny.value)}</span>
+            </>
+          ) : (
+            <>
+              <span className="ring__label">Emitenci</span>
+              <span className="ring__value">{rows.length}</span>
+              <span className="ring__sub">{bezGroszy(suma)}</span>
+            </>
+          )
+        }
+      />
+      <div className="ringLegend" onMouseLeave={() => setHot(null)}>
+        {pozycje.map((r, i) => wiersz(r, i))}
+        {wszyscy && reszta.map((r) => wiersz(r, null))}
+      </div>
+      {reszta.length > 0 && (
+        <button type="button" className="ringLegend__more" onClick={() => setWszyscy((w) => !w)} aria-expanded={wszyscy}>
+          {wszyscy ? 'Zwiń do pierwszej piątki' : `Pokaż wszystkich (${rows.length})`}
+        </button>
+      )}
+    </div>
   );
 }

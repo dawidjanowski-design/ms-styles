@@ -4384,8 +4384,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — pierscien emitentow ----------
    Zastepuje mozaike; stonowana paleta mozaiki nr 13, „Pozostali” w cieplej szarosci. */
-.issuerRing {
-  display: none;
+.issuerRing { display: none; }
+.issuerRingWrap {
   --ring-c1: #5b7a99; --ring-c2: #7f9c8a; --ring-c3: #a8977a; --ring-c4: #8a8fb0;
   --ring-c5: #6f9aa3; --ring-c6: #9c8aa0; --ring-c7: #a3a07a; --ring-rest: #b5b0aa;
 }
@@ -4401,3 +4401,31 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .corpScreen .donutPanel .panel__head { flex-direction: column; align-items: flex-start; gap: 8px; }
   [data-v12] .corpScreen .donutPanel .result__titleRow { flex-wrap: nowrap; white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje korporacyjne — legenda pod pierscieniem ----------
+   Wiersz: kreska w kolorze segmentu, nazwa, udzial, kwota. Rozwinieci „Pozostali” bez kreski,
+   z wcieciem i przygaszeni; pod lista „Pokaż wszystkich (N)” / „Zwiń do pierwszej piątki”. */
+.issuerRingWrap { display: contents; }
+.ringLegend { display: none; }
+.ringLegend__more { display: none; }
+@media (max-width: 767px) {
+  [data-v12] .corpScreen .ringLegend { display: flex; flex-direction: column; margin-top: 8px; }
+  [data-v12] .corpScreen .ringLegend__more {
+    display: block; width: 100%; height: 36px; margin-top: 12px; border: 0; border-radius: 999px;
+    background: var(--screen-bg); font: 500 13px/1 Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer;
+  }
+}
+.ringLeg {
+  display: grid; grid-template-columns: 4px minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px;
+  width: 100%; height: 40px; padding: 0; border: 0; border-top: 1px solid var(--rule-soft, #f3f3f3);
+  background: none; font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: opacity 180ms var(--ease);
+}
+.ringLeg:first-child { border-top: 0; }
+.ringLeg[aria-disabled='true'] { cursor: default; }
+.ringLeg.is-dim { opacity: 0.4; }
+.ringLeg__dot { width: 4px; height: 16px; border-radius: 4px; background: var(--seg); }
+.ringLeg__name { font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ringLeg__share { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ringLeg__value { min-width: 96px; text-align: right; font-weight: 500; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ringLeg--sub .ringLeg__name { grid-column: 2; padding-left: 4px; font-weight: 400; color: var(--muted); }
+.ringLeg--sub .ringLeg__value { font-weight: 400; color: var(--muted); }
