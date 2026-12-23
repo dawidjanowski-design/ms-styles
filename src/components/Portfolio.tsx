@@ -29,6 +29,7 @@ import {
 import { Amount, KeyValue, Pills, RollText } from './ui';
 import { InTransitDrawer } from './InTransit';
 import { useScreenBarV10 } from './ScreenBarV10';
+import { RingV10, type RingSegment } from './RingV10';
 import { CashDrawerV10 } from './CashDrawerV10';
 import { V10_CASH_DETAIL, type CashKind } from '../data/cashV10';
 import {
@@ -139,23 +140,8 @@ export function AllocationChart({
   );
 }
 
-/* Telefon (nr 12-13): ta sama struktura jako pierscien — jasne pole segmentu
-   i pelny kolor na zewnetrznej krawedzi, jak cialo i stopka slupka w mozaice;
-   gotowka w paski. Dotkniecie segmentu pokazuje klase w srodku. */
-const D_C = 120;
-const D_R = 108; // zewnetrzna krawedz
-const D_GRUB = 30;
-const D_PRZERWA = 1.8; // stopnie
-const dPkt = (kat: number, r: number) => {
-  const a = ((kat - 90) * Math.PI) / 180;
-  return [D_C + r * Math.cos(a), D_C + r * Math.sin(a)];
-};
-const dLuk = (od: number, doK: number, r: number) => {
-  const [x1, y1] = dPkt(od, r);
-  const [x2, y2] = dPkt(doK, r);
-  return `M ${x1} ${y1} A ${r} ${r} 0 ${doK - od > 180 ? 1 : 0} 1 ${x2} ${y2}`;
-};
-
+/* Telefon (nr 12-13): ta sama struktura jako pierscien (RingV10) — gotowka
+   w paski. Dotkniecie segmentu pokazuje klase w srodku. */
 export function AllocationDonut({
   rows,
   styleId,
@@ -163,61 +149,36 @@ export function AllocationDonut({
   setHot,
 }: { rows: AllocationRow[]; styleId: StyleId } & HoverProps) {
   const segments = ordered(rows, styleId).filter((s) => s.share > 0);
-  const total = segments.reduce((sum, s) => sum + s.share, 0);
-  if (!total) return null;
-  let start = 0;
-  const seg = segments.map((s) => {
-    const kat = (s.share / total) * 360;
+  if (!segments.length) return null;
+  const seg: RingSegment[] = segments.map((s) => {
     const c = META[colorId(s.id, styleId)].colors[paletteOf(styleId)];
-    const out = { ...s, od: start + D_PRZERWA / 2, doK: start + kat - D_PRZERWA / 2, body: c.chart, foot: c.chartFoot ?? c.chart };
-    start += kat;
-    return out;
+    return { id: s.id, share: s.share, color: c.chart, edge: c.chartFoot ?? c.chart, hatch: s.id === CASH.id };
   });
-  const aktywny = seg.find((s) => s.id === hot);
-  const klasy = seg.filter((s) => s.id !== CASH.id).length;
-
+  const aktywny = segments.find((s) => s.id === hot);
+  const klasy = segments.filter((s) => s.id !== CASH.id).length;
   return (
-    <div className="allocDonut" onMouseLeave={() => setHot(null)}>
-      <svg viewBox="0 0 240 240" role="img" aria-label="Struktura portfela">
-        <defs>
-          <pattern id="allocDonutHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="7" height="7" className="allocDonut__hatchBg" />
-            <rect width="3" height="7" className="allocDonut__hatchLine" />
-          </pattern>
-        </defs>
-        {seg.map((s) => (
-          <g
-            key={s.id}
-            className={`allocDonut__seg ${dimClass(s.id, hot)}`}
-            style={{ ['--seg' as string]: s.body, ['--seg-foot' as string]: s.foot }}
-            onMouseEnter={() => setHot(s.id)}
-            onClick={() => setHot(hot === s.id ? null : s.id)}
-          >
-            <path
-              d={dLuk(s.od, s.doK, D_R - D_GRUB / 2)}
-              className={s.id === CASH.id ? 'allocDonut__body allocDonut__body--cash' : 'allocDonut__body'}
-              strokeWidth={D_GRUB}
-            />
-            <path d={dLuk(s.od, s.doK, D_R - 2)} className="allocDonut__foot" strokeWidth={4} />
-          </g>
-        ))}
-      </svg>
-      <div className="allocDonut__center">
-        {aktywny ? (
+    <RingV10
+      className="allocDonut"
+      label="Struktura portfela"
+      segments={seg}
+      hot={hot}
+      onHot={setHot}
+      center={
+        aktywny ? (
           <>
-            <span className="allocDonut__label">{nameOf(aktywny.id, styleId)}</span>
-            <span className="allocDonut__value">{pct(aktywny.share)}</span>
-            <span className="allocDonut__sub">{aktywny.value}</span>
+            <span className="ring__label">{nameOf(aktywny.id, styleId)}</span>
+            <span className="ring__value">{pct(aktywny.share)}</span>
+            <span className="ring__sub">{aktywny.value}</span>
           </>
         ) : (
           <>
-            <span className="allocDonut__label">Klasy aktywów</span>
-            <span className="allocDonut__value">{klasy}</span>
-            <span className="allocDonut__sub">i gotówka</span>
+            <span className="ring__label">Klasy aktywów</span>
+            <span className="ring__value">{klasy}</span>
+            <span className="ring__sub">i gotówka</span>
           </>
-        )}
-      </div>
-    </div>
+        )
+      }
+    />
   );
 }
 
