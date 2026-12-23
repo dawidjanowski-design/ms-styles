@@ -111,6 +111,20 @@ export const Przeplywy: S = {
   ),
 };
 
+/** Przepływy na telefonie: bez dymka. Nad wykresem wiersz wybranego miesiąca — nominał, odsetki i opis wykupu; na start najbliższy miesiąc z wykupem. Dotknięcie słupka zmienia wybór, reszta słupków przygaszona. Legenda schowana (powtarzałaby wiersz). */
+export const PrzeplywyTelefon: S = {
+  name: 'Przepływy — telefon (wybrany miesiąc)',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => (
+    <div style={{ padding: 16 }}>
+      <div className="corpCard" style={{ padding: 16 }}>
+        <FlowsChart />
+      </div>
+    </div>
+  ),
+};
+
 /** Kurs strategii: linia strategii i benchmarku, okresy, przeciągnięcie porównuje dwa dni, strzałki przesuwają punkt. */
 export const KursStrategii: S = {
   name: 'Kurs strategii (linia)',
