@@ -6,6 +6,8 @@ import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
 import { OperacjeV10 } from '../../src/components/OperacjeV10';
 import { FizV10 } from '../../src/components/FizV10';
 import { FioV10 } from '../../src/components/FioV10';
+import { AmListaV10 } from '../../src/components/AmListaV10';
+import { AmStrategiaV10 } from '../../src/components/AmStrategiaV10';
 import { CURRENCIES, type Currency } from '../../src/data/currencies';
 
 /**
@@ -76,6 +78,30 @@ export const ObligacjeKorporacyjneTelefon: StoryObj = {
       </>
     );
   },
+};
+
+/** Asset Management na telefonie: wartość łączna pod tytułem, „Załóż nową strategię” na całą szerokość, pierścień składu pod danymi strategii, pozostałe strategie jedna pod drugą. */
+export const AssetManagementTelefon: StoryObj = {
+  name: 'Asset Management — telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <AmListaV10 client="dj" onBack={() => {}} onOpen={() => {}} onOferta={() => {}} />
+    </>
+  ),
+};
+
+/** Strategia AM na telefonie: ścieżka w jednej linii, filtry nad wykresami na całą szerokość, wykresy bez dymków (palec przesuwa punkt, stuknięcie w znacznik pokazuje operację pod liczbami), karty i informacje w jednej kolumnie. */
+export const StrategiaAmTelefon: StoryObj = {
+  name: 'Strategia AM — telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <AmStrategiaV10 onBack={() => {}} onList={() => {}} />
+    </>
+  ),
 };
 
 /** Historia operacji (Figma 1156:335): filtr strony w nagłówku, podsumowanie okresu, tabela z filtrem lokalnym i eksportem CSV. */
