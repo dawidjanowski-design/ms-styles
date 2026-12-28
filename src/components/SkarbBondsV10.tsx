@@ -3,7 +3,7 @@ import { useOpsNav } from './opsNav';
    szkic B05 w Figmie. Bez Struktury emitentow (jeden emitent: Skarb Panstwa),
    bez Zamknietych pozycji i bez przelacznika walut (tylko PLN). */
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { Amount, Pills } from './ui';
 import { TrendValue } from './Portfolio';
@@ -19,6 +19,7 @@ import { OpStatus, OpType } from './OpsBitsV10';
 import { zl } from './kwota';
 import { skarbDane, SKARB_DJ, type SkarbData } from '../data/skarbV10';
 import type { Serie } from '../data/corpV10';
+import { useTelefon } from './useTelefon';
 
 /* Dane klasy dla wybranego klienta (dj: 2 serie, pk: 8 serii na 3 rachunkach). */
 const Dane = createContext<SkarbData>(SKARB_DJ);
@@ -156,13 +157,15 @@ function Structure({ scope }: { scope: ReactNode }) {
   );
 }
 
-function InterestBars() {
+function InterestBars({ pick, onPick }: { pick?: number | null; onPick?: (i: number | null) => void }) {
   const [hot, setHot] = useState<number | null>(null);
   const bars = useDane().interest12m;
   const max = Math.max(...bars.map((b) => b.value));
+  /* Telefon (onPick): bez dymka — stukniecie wybiera miesiac, drugie stukniecie zdejmuje wybor. */
+  const tel = !!onPick;
   return (
-    <div className="corpSpark" onMouseLeave={() => setHot(null)}>
-      {hot !== null && (
+    <div className={`corpSpark ${tel && pick != null ? 'has-pick' : ''}`} onMouseLeave={() => setHot(null)}>
+      {!tel && hot !== null && (
         <Tooltip at={((hot + 0.5) / bars.length) * 100}>
           <span className="chartTip__title">{bars[hot].label}</span>
           <span className="chartTip__row">
@@ -175,10 +178,12 @@ function InterestBars() {
           <button
             type="button"
             key={b.label}
-            className={`corpSpark__slot ${hot === i ? 'is-hot' : ''}`}
-            onMouseEnter={() => setHot(i)}
-            onFocus={() => setHot(i)}
-            onBlur={() => setHot(null)}
+            className={`corpSpark__slot ${(tel ? pick : hot) === i ? 'is-hot' : ''}`}
+            aria-pressed={tel ? pick === i : undefined}
+            onClick={tel ? () => onPick!(pick === i ? null : i) : undefined}
+            onMouseEnter={tel ? undefined : () => setHot(i)}
+            onFocus={tel ? undefined : () => setHot(i)}
+            onBlur={tel ? undefined : () => setHot(null)}
             aria-label={`${b.label}: ${b.value ? pln(b.value) : 'brak wypłat'}`}
           >
             <span className={`corpSpark__bar ${b.value ? "" : "is-zero"}`} style={{ height: b.value ? `${Math.max(8, (b.value / max) * 100)}%` : "2px" }} />
@@ -203,8 +208,13 @@ function Analysis() {
   const d = useDane();
   const [zakres, setZakres] = useState('Wszystkie pozycje');
   const [okres, setOkres] = useState('12M');
+  /* Telefon: wybrany miesiac zastepuje kwote i podpis karty odsetek; inny okres, zakres albo szerokosc zdejmuje wybor. */
+  const tel = useTelefon();
+  const [pick, setPick] = useState<number | null>(null);
+  useEffect(() => setPick(null), [okres, zakres, tel]);
+  const bar = tel && pick !== null ? d.interest12m[pick] : null;
   return (
-    <section className="corpSection">
+    <section className="corpSection corpAnalysis">
       <div className="corpSection__head">
         <div className="result__titleRow">
           <h2 className="sectionTitle">Analiza portfela</h2>
@@ -218,9 +228,9 @@ function Analysis() {
       <div className="corpWidgets">
         <article className="corpWidget">
           <h3 className="corpWidget__title">Wypłacone odsetki</h3>
-          <div className="corpWidget__value">{pln(d.summary.odsetki12m)}</div>
-          <span className="corpWidget__sub">kupony z {serieOdm(d.serie.length).replace(/serie$/, 'serii')}, przed podatkiem</span>
-          <InterestBars />
+          <div className="corpWidget__value">{bar ? (bar.value ? pln(bar.value) : 'brak wypłat') : pln(d.summary.odsetki12m)}</div>
+          <span className="corpWidget__sub">{bar ? bar.label : `kupony z ${serieOdm(d.serie.length).replace(/serie$/, 'serii')}, przed podatkiem`}</span>
+          <InterestBars pick={tel ? pick : undefined} onPick={tel ? setPick : undefined} />
         </article>
         <article className="corpWidget corpWidget--plain">
           <h3 className="corpWidget__title">Stopa zwrotu (IRR)</h3>
