@@ -32,9 +32,6 @@ const jedn = (v: number) => `${v.toFixed(3).replace('.', ',').replace(/\B(?=(\d{
 const NA_START = 5;
 const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'fundusze' : 'funduszy'}`;
 
-const wartosc = FIO_FUNDS.reduce((a, f) => a + fioValue(f), 0);
-const wynik12m = FIO_FUNDS.reduce((a, f) => a + f.result12m, 0);
-const rachunki = new Set(FIO_FUNDS.flatMap((f) => f.accounts.map((a) => a.name)));
 
 /* Widok waluty: Lacznie sumuje wszystko w PLN; PLN i USD pokazuja tylko fundusze w tej walucie,
    kwoty w tej walucie (dane w PLN, USD przeliczane kursem z dnia wyceny). */
