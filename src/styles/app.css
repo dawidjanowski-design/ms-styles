@@ -4886,3 +4886,31 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .fundResult__col--parts { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--divider); }
   [data-v12] :is(.fioScreen, .fizScreen) .corpPart__value { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): FIO i FIZ — Struktura portfela jako lista ----------
+   Jak serie Obligacji: bez naglowka kolumn, fundusz i kwota w pierwszej linii, pod nimi parasol/seria
+   i rachunki, potem szare linie: FIO — jednostki oraz wycena jednostki z data; FIZ — wycena certyfikatu
+   z data oraz najblizszy wykup z czestotliwoscia. Przelacznik Wartość/Wynik na cala szerokosc,
+   „Pełna tabela” schowana, suma w drugiej linii stopki. */
+@media (max-width: 767px) {
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.strV13) > .corpSection__head .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.strV13) > .corpSection__head .btn { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow--head { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: baseline;
+    padding: 14px 20px;
+  }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__titleBlock { grid-column: 1; grid-row: 1; min-width: 0; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__value { grid-column: 2; grid-row: 1; white-space: nowrap; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__cell { grid-column: 1 / -1; display: block; text-align: left; color: var(--muted); white-space: nowrap; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__cell .seriesRow__cellSub { display: inline; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__cell .seriesRow__cellSub::before { content: ' · '; }
+  [data-v12] .fioScreen .strV13 .seriesRow__cell:nth-of-type(3)::before { content: 'wycena jednostki '; }
+  [data-v12] .fizScreen .strV13 .seriesRow__cell:nth-of-type(2)::before { content: 'wycena certyfikatu '; }
+  [data-v12] .fizScreen .strV13 .seriesRow__cell:nth-of-type(3)::before { content: 'wykup '; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__chev { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__name { white-space: normal; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13 .seriesRow__sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13__foot { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .strV13__sum--value { grid-column: 1 / -1; text-align: left; }
+}
