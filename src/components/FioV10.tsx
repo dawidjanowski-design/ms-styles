@@ -4,7 +4,7 @@
    wyceny). */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Check, ChevronRight, Download, Maximize2 } from '../icons/Feather';
+import { Check, ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -165,6 +165,9 @@ function Exposure() {
 const pct1 = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
 const FULL_COLS: FullCol<FioFund>[] = [
   { id: 'name', label: 'Fundusz', w: 'minmax(260px, 1fr)', get: (f) => f.name, show: (f) => f.name, sub: (f) => f.umbrella },
+  { id: 'klasa', label: 'Klasa', w: '100px', get: (f) => f.klasa, show: (f) => f.klasa },
+  { id: 'sri', label: 'Ryzyko', num: true, w: '80px', get: (f) => f.sri, show: (f) => `SRI ${f.sri}` },
+  { id: 'tfi', label: 'TFI', w: '190px', get: (f) => f.tfi, show: (f) => f.tfi },
   { id: 'units', label: 'Jednostki', num: true, w: '130px', get: fioUnits, show: (f) => jedn(fioUnits(f)) },
   { id: 'price', label: 'Wycena jednostki', num: true, w: '150px', get: (f) => f.price, show: (f) => pln(f.price), sub: () => FIO_PRICE_DATE },
   { id: 'value', label: 'Wartość bieżąca', num: true, w: '150px', get: fioValue, show: (f) => pln(fioValue(f)) },
@@ -173,12 +176,26 @@ const FULL_COLS: FullCol<FioFund>[] = [
   { id: 'share', label: 'Udział', num: true, w: '72px', get: fioValue, show: (f) => pct1((fioValue(f) / wartosc) * 100) },
 ];
 
+/* Struktura portfela pogrupowana wg klasy aktywow (akcyjne, mieszane, dluzne) — wiersz klasy
+   rozwija fundusze. Kolumny jak w systemie eksperta (T. Milkos, 28.12.2026): ryzyko SRI, udzial,
+   wartosc, wynik 12M w % i PLN. Jednostki i wycena jednostki zostaja w Pelnej tabeli. */
+const procZnak = (wyn: number, wart: number) => {
+  const baza = wart - wyn;
+  const v = baza > 0 ? (wyn / baza) * 100 : 0;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${pct1(Math.abs(v))}`;
+};
+const sri1 = (v: number) => `SRI ${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')}`;
+
 function Structure({ scope }: { scope: ReactNode }) {
-  const [miara, setMiara] = useState('Wartość');
   const [full, setFull] = useState(false);
   const opis = `${funduszeOdm(FIO_FUNDS.length)} · ${rachunki.size} rachunki`;
-  const wyn = miara === 'Wynik 12M';
-  const wiersze = [...FIO_FUNDS].sort((a, b) => fioValue(b) - fioValue(a));
+  const grupy = FIO_KLASY.map((k) => {
+    const fs = FIO_FUNDS.filter((f) => f.klasa === k).sort((x, y) => fioValue(y) - fioValue(x));
+    return { k, fs, value: fs.reduce((t, f) => t + fioValue(f), 0), wynik: fs.reduce((t, f) => t + f.result12m, 0) };
+  }).filter((g) => g.fs.length > 0);
+  const [otwarte, setOtwarte] = useState<string[]>([]);
+  const wszystkie = otwarte.length === grupy.length;
+  const przelacz = (k: string) => setOtwarte((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]));
   return (
     <section className="corpSection">
       <FundsFullTable
@@ -188,57 +205,92 @@ function Structure({ scope }: { scope: ReactNode }) {
         sub={`${TITLE} · ${opis}`}
         rows={FIO_FUNDS}
         cols={FULL_COLS}
-        razem={{ units: '—', price: '—', value: pln(wartosc), result: plnZnak(wynik12m), accounts: [...rachunki].join(', '), share: '100,0%' }}
+        razem={{ klasa: '—', sri: sri1(fioSriSrednie(FIO_FUNDS)), tfi: '—', units: '—', price: '—', value: pln(wartosc), result: plnZnak(wynik12m), accounts: [...rachunki].join(', '), share: '100,0%' }}
         razemSub={opis}
         file="struktura-fio"
       />
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Struktura portfela</h2>
+          <span className="corpNote">według klasy aktywów</span>
         </div>
         <div className="corpSection__actions">
-          <Pills items={['Wartość', 'Wynik 12M']} value={miara} onChange={setMiara} />
+          <button type="button" className="btn" onClick={() => setOtwarte(wszystkie ? [] : grupy.map((g) => g.k))}>
+            {wszystkie ? 'Zwiń wszystkie' : 'Rozwiń wszystkie'}
+          </button>
           <button type="button" className="btn" onClick={() => setFull(true)}>
             <Maximize2 size={14} />
             Pełna tabela
           </button>
         </div>
       </div>
-      <div className="corpCard corpShell strV13">
+      <div className="corpCard corpShell fioGrp">
         <div className="corpShell__inner">
-          <div className="seriesTable">
-            <div className="seriesRow seriesRow--head">
-              <span className="table__th">Fundusz</span>
-              <span className="table__th is-right">Jednostki</span>
-              <span className="table__th is-right">Wycena jednostki</span>
-              <span className="table__th is-right">{wyn ? 'Wynik 12M' : 'Wartość bieżąca'}</span>
-              <span />
-            </div>
-            {wiersze.map((f: FioFund) => (
-              <div className="seriesRow is-static" key={f.id}>
-                <span className="seriesRow__titleBlock">
-                  <span className="seriesRow__name">{f.name}</span>
-                  <span className="seriesRow__sub">
-                    {f.umbrella} · {f.accounts.map((a) => a.name).join(', ')}
-                  </span>
-                </span>
-                <span className="seriesRow__cell">{jedn(fioUnits(f))}</span>
-                <span className="seriesRow__cell seriesRow__cell--stack">
-                  {pln(f.price)}
-                  <span className="seriesRow__cellSub">{FIO_PRICE_DATE}</span>
-                </span>
-                <span className="seriesRow__value">{wyn ? plnZnak(f.result12m) : pln(fioValue(f))}</span>
-                <span className="seriesRow__chev" aria-hidden="true" />
-              </div>
-            ))}
+          <div className="fioGrp__row fioGrp__row--head">
+            <span className="table__th">Klasa / fundusz</span>
+            <span className="table__th is-right">Ryzyko</span>
+            <span className="table__th is-right">Udział</span>
+            <span className="table__th is-right">Wartość bieżąca</span>
+            <span className="table__th is-right">Wynik 12M</span>
+            <span />
           </div>
+          {grupy.map((g) => {
+            const open = otwarte.includes(g.k);
+            return (
+              <div className={`fioGrp__group${open ? ' is-open' : ''}`} key={g.k}>
+                <button type="button" className="fioGrp__row fioGrp__row--class" aria-expanded={open} onClick={() => przelacz(g.k)}>
+                  <span className="fioGrp__title">
+                    <span className="fioGrp__name">{g.k}</span>
+                    <span className="fioGrp__sub">{funduszeOdm(g.fs.length)}</span>
+                  </span>
+                  <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)}</span>
+                  <span className="fioGrp__cell">{pct1((g.value / wartosc) * 100)}</span>
+                  <span className="fioGrp__meta">{`${funduszeOdm(g.fs.length)} · ${sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)} · ${pct1((g.value / wartosc) * 100)}`}</span>
+                  <span className="fioGrp__val">{pln(g.value)}</span>
+                  <span className="fioGrp__res">
+                    {procZnak(g.wynik, g.value)}
+                    <span className="fioGrp__sub">{plnZnak(g.wynik)}</span>
+                  </span>
+                  <span className="fioGrp__chev" aria-hidden="true">
+                    <ChevronDown size={16} />
+                  </span>
+                </button>
+                {open &&
+                  g.fs.map((f: FioFund) => (
+                    <div className="fioGrp__row fioGrp__row--fund" key={f.id}>
+                      <span className="fioGrp__title">
+                        <span className="fioGrp__fund">{f.name}</span>
+                        <span className="fioGrp__sub">
+                          {f.tfi} · {f.accounts.map((x) => x.name).join(', ')}
+                        </span>
+                      </span>
+                      <span className="fioGrp__cell">{sri1(f.sri)}</span>
+                      <span className="fioGrp__cell">{pct1((fioValue(f) / wartosc) * 100)}</span>
+                      <span className="fioGrp__meta">{`${sri1(f.sri)} · ${pct1((fioValue(f) / wartosc) * 100)}`}</span>
+                      <span className="fioGrp__val">{pln(fioValue(f))}</span>
+                      <span className="fioGrp__res">
+                        {procZnak(f.result12m, fioValue(f))}
+                        <span className="fioGrp__sub">{plnZnak(f.result12m)}</span>
+                      </span>
+                      <span />
+                    </div>
+                  ))}
+              </div>
+            );
+          })}
         </div>
         <div className="corpShell__foot">
-          <div className="corpShell__row strV13__foot">
-            <span className="corpNote">{funduszeOdm(FIO_FUNDS.length)}</span>
-            <span className="corpNote strV13__sum strV13__sum--value">
-              Suma <strong>{wyn ? plnZnak(wynik12m) : pln(wartosc)}</strong>
+          <div className="fioGrp__row fioGrp__row--sum">
+            <span className="fioGrp__name">Razem</span>
+            <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(FIO_FUNDS) * 10) / 10)}</span>
+            <span className="fioGrp__cell">100,0%</span>
+            <span className="fioGrp__meta">{`${sri1(Math.round(fioSriSrednie(FIO_FUNDS) * 10) / 10)} · 100,0%`}</span>
+            <span className="fioGrp__val">{pln(wartosc)}</span>
+            <span className="fioGrp__res">
+              {procZnak(wynik12m, wartosc)}
+              <span className="fioGrp__sub">{plnZnak(wynik12m)}</span>
             </span>
+            <span />
           </div>
         </div>
       </div>

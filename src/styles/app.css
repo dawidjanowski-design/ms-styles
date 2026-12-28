@@ -5010,3 +5010,46 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 @media (max-width: 767px) {
   [data-v12] .fioScreen .fioExp .amExp__name { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; white-space: nowrap; }
 }
+
+/* FIO — Struktura portfela pogrupowana wg klasy aktywow; wiersz klasy rozwija fundusze. */
+.fioGrp__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 90px 80px 160px 150px 16px;
+  align-items: center; gap: 16px; width: 100%; padding: 14px 20px;
+  border: 0; border-bottom: 1px solid var(--divider); background: transparent;
+  font: inherit; font-size: 13px; color: var(--ink); text-align: left; font-variant-numeric: tabular-nums;
+}
+.fioGrp__row--head { padding-top: 16px; padding-bottom: 10px; }
+.fioGrp__row--class { cursor: pointer; }
+.fioGrp__row--class:hover { background: var(--row-hover); }
+.fioGrp__row--fund { padding-left: 40px; background: color-mix(in srgb, var(--shell-bg) 45%, #ffffff); }
+.fioGrp__group:last-child .fioGrp__row:last-child { border-bottom: 0; }
+.fioGrp__row--sum { border-bottom: 0; padding-top: 0; padding-bottom: 0; }
+.fioGrp__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fioGrp__name { font-size: 14px; font-weight: 500; color: var(--ink); }
+.fioGrp__fund { font-size: 14px; color: var(--ink); }
+.fioGrp__sub { font-size: 13px; color: var(--muted); }
+.fioGrp__cell { text-align: right; }
+.fioGrp__val { text-align: right; font-size: 14px; font-weight: 500; color: var(--value-strong); white-space: nowrap; }
+.fioGrp__res { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.fioGrp__chev { display: flex; justify-content: flex-end; color: var(--chev); transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
+.fioGrp__group.is-open .fioGrp__chev { transform: rotate(180deg); }
+.fioGrp__meta { display: none; }
+
+/* ---------- RWD (telefon, nr 13): FIO — Struktura portfela w grupach jako lista ---------- */
+@media (max-width: 767px) {
+  [data-v12] .fioScreen .corpSection:has(.fioGrp) > .corpSection__head .btn:has(svg) { display: none; }
+  [data-v12] .fioScreen .fioGrp__row--head { display: none; }
+  [data-v12] .fioScreen .fioGrp__row { grid-template-columns: minmax(0, 1fr) auto 16px; row-gap: 4px; column-gap: 12px; padding: 14px 16px; align-items: start; }
+  [data-v12] .fioScreen .fioGrp__row--fund { padding-left: 28px; }
+  [data-v12] .fioScreen .fioGrp__row--sum { padding-top: 0; padding-bottom: 0; }
+  [data-v12] .fioScreen .fioGrp__title,
+  [data-v12] .fioScreen .fioGrp__row--sum .fioGrp__name { grid-column: 1; grid-row: 1; }
+  [data-v12] .fioScreen .fioGrp__val { grid-column: 2; grid-row: 1; }
+  [data-v12] .fioScreen .fioGrp__chev { grid-column: 3; grid-row: 1; }
+  [data-v12] .fioScreen .fioGrp__cell { display: none; }
+  [data-v12] .fioScreen .fioGrp__meta { display: block; grid-row: 2; grid-column: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-v12] .fioScreen .fioGrp__row--class .fioGrp__sub,
+  [data-v12] .fioScreen .fioGrp__row--fund .fioGrp__title .fioGrp__sub { display: none; }
+  [data-v12] .fioScreen .fioGrp__res { grid-row: 2; grid-column: 2; flex-direction: row; justify-content: flex-end; gap: 6px; }
+  [data-v12] .fioScreen .fioGrp__res .fioGrp__sub { display: none; }
+}
