@@ -19,7 +19,7 @@ import { Modal } from './Modal';
 import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -112,6 +112,42 @@ function Summary() {
         <span className="corpCounter">
           Zlecenia w realizacji<strong>{useContext(ZleceniaCtx).length}</strong>
         </span>
+      </div>
+    </section>
+  );
+}
+
+/* Ekspozycja: udzial klas aktywow w wartosci funduszy (akcyjne, mieszane, dluzne) — szybki rzut
+   na ryzyko portfela, gdy funduszy jest kilka albo kilkanascie (rozmowa z T. Milkosiem 28.12.2026). */
+function Exposure() {
+  const klasy = FIO_KLASY.map((k) => {
+    const fs = FIO_FUNDS.filter((f) => f.klasa === k);
+    return { k, n: fs.length, value: fs.reduce((a, f) => a + fioValue(f), 0) };
+  }).filter((x) => x.n > 0);
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Ekspozycja portfela</h2>
+          <span className="corpNote">według klasy aktywów</span>
+        </div>
+      </div>
+      <div className="corpCard fioExp">
+        <div className="amExp">
+          {klasy.map((x) => (
+            <div className="amExp__row" key={x.k}>
+              <span className="amExp__name">
+                {x.k}
+                <span className="fioExp__sub">{funduszeOdm(x.n)}</span>
+              </span>
+              <span className="amExp__val">{pln(x.value)}</span>
+              <span className="amExp__pct">{pct1((x.value / wartosc) * 100)}</span>
+              <span className="amExp__bar">
+                <span style={{ width: `${(x.value / wartosc) * 100}%` }} />
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -535,6 +571,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             title="Zmiana wyceny"
             sub="posiadane jednostki, miesiąc po miesiącu"
           />
+          <Exposure />
           <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
           <Orders />
           <Closed />

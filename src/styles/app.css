@@ -4995,3 +4995,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 @media (max-width: 767px) {
   [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .pills button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
 }
+
+/* FIO — Ekspozycja portfela wedlug klasy aktywow (paski udzialow jak w strategii AM, kolor klasy FIO). */
+.fioExp { padding: 22px 24px; }
+.fioExp .amExp { gap: 18px; }
+.fioExp .amExp__name { display: flex; align-items: baseline; gap: 8px; }
+.fioExp__sub { color: var(--muted); }
+.fioExp .amExp__bar span { background: var(--c-fio); }
