@@ -20,7 +20,7 @@ import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
 import { CURRENCIES, type Currency } from '../data/currencies';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_KROTKIE, FIO_IRR_SINCE_START, FIO_IRR_WALUTY, FIO_KONTA, FIO_KURS, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, fioWaluta, type FioFund, type FioOrder } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_KROTKIE, FIO_IRR_SINCE_START, FIO_IRR_SPRZEDANE, FIO_IRR_WALUTY, FIO_KONTA, FIO_KURS, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, fioWaluta, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -73,11 +73,13 @@ function okresFio(range: string, mies: { label: string; value: number }[], irr: 
     value: plnZnak(zmiana),
     irr,
     result: plnZnak(zmiana + zreal),
-    resultSub: posiadane ? 'posiadane jednostki, bez odkupionych' : 'wycena i odkupienia',
-    parts: [
-      { label: 'Zmiana wyceny jednostek', value: plnZnak(zmiana) },
-      ...(posiadane || !zreal ? [] : [{ label: 'Zrealizowany przy odkupieniach', value: plnZnak(zreal) }]),
-    ],
+    resultSub: posiadane ? 'posiadane jednostki, bez odkupionych' : 'fundusze w portfelu i sprzedane',
+    parts: posiadane
+      ? [{ label: 'Zmiana wyceny jednostek', value: plnZnak(zmiana) }]
+      : [
+          { label: 'Bieżący — fundusze w portfelu', value: plnZnak(zmiana) },
+          { label: 'Zrealizowany — fundusze sprzedane', value: zreal ? plnZnak(zreal) : 'brak sprzedaży w okresie' },
+        ],
   };
 }
 const M24 = [{ label: 'XII 2024', value: 0 }, ...FIO_GAIN_2025, ...FIO_GAIN_12M];
@@ -108,6 +110,16 @@ export const FIO_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
     'Od początku': okresFio('I 2025 – XI 2026', MSTART, FIO_IRR_HELD['dłużej'], true),
   },
 };
+
+/* Stopa zwrotu rozdzielona (T. Milkos, 28.12.2026): biezaca na funduszach w portfelu i historyczna
+   na funduszach sprzedanych, obok laczna. Biezaca = stopa posiadanych jednostek z tego samego okresu. */
+for (const [k, w] of Object.entries(FIO_ANALIZA['Wszystkie pozycje'])) {
+  const sprzedane = w.parts[1]?.value !== 'brak sprzedaży w okresie';
+  w.irrParts = [
+    { label: 'Bieżąca — fundusze w portfelu', value: FIO_ANALIZA['Aktualnie posiadane'][k].irr },
+    { label: 'Historyczna — fundusze sprzedane', value: sprzedane ? FIO_IRR_SPRZEDANE : 'brak sprzedaży w okresie' },
+  ];
+}
 
 function Summary() {
   const v = useContext(WidokCtx);
@@ -718,6 +730,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <FundAnalysisV10
             okresy={FIO_ANALIZA}
             start="12M"
+            bezZakresu
             title="Zmiana wyceny"
             sub="posiadane jednostki, miesiąc po miesiącu"
           />

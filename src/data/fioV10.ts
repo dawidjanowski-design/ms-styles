@@ -70,6 +70,8 @@ export const FIO_SUMMARY = { share: '13,7% wartości całego portfela' };
    rozliczany w USD, reszta w PLN, EUR pusta. ZALOZENIE SZKICU: kurs USD z dnia wyceny i stopy
    zwrotu w widokach jednowalutowych — do podmiany na dane z systemu. */
 export const FIO_KURS = { PLN: 1, USD: 4 } as const;
+/* Stopa zwrotu na funduszach juz sprzedanych (Skarbiec Konserwatywny, z pozycji zamknietych). */
+export const FIO_IRR_SPRZEDANE = '+3,26%';
 export const FIO_IRR_WALUTY = { PLN: '+4,31%', USD: '+2,77%' } as const;
 export const fioWaluta = (f: FioFund) => f.waluta ?? 'PLN';
 

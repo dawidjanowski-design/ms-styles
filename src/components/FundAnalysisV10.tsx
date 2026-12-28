@@ -23,6 +23,8 @@ export type FundPeriod = {
   irr: string;
   result: string;
   parts: { label: string; value: string }[];
+  /** rozbicie stopy zwrotu pod laczna, np. biezaca i historyczna */
+  irrParts?: { label: string; value: string }[];
   /** podpis pod wynikiem, np. „wycena i odkupienia” */
   resultSub: string;
 };
@@ -60,6 +62,7 @@ function wycinek(baza: FundPeriod, od: Date, doo: Date): FundPeriod {
 export function FundAnalysisV10({
   okresy,
   start,
+  bezZakresu = false,
   title,
   sub,
 }: {
@@ -67,6 +70,8 @@ export function FundAnalysisV10({
   okresy: Record<FundZakres, Record<string, FundPeriod>>;
   /** okres na start; bez niego pierwszy z listy. Wiecej niz 3 okresy: wybor z listy zamiast pigulek */
   start?: string;
+  /** bez wyboru zakresu pozycji — gdy stopa i wynik sa juz rozbite na biezace i sprzedane */
+  bezZakresu?: boolean;
   title: string;
   sub: string;
 }) {
@@ -90,7 +95,7 @@ export function FundAnalysisV10({
   const [wlasny, setWlasny] = useState<DateRangeValue | null>(null);
   useEffect(() => setPick(null), [wlasny]);
   const okresNaKalendarz: DateRangeValue = wlasny ?? { ...presety[Object.keys(lista).indexOf(okres)], preset: NAZWY[okres] ?? okres };
-  const { range, months, series, value, irr, result, parts, resultSub } = wlasny ? wycinek(baza, wlasny.from, wlasny.to) : lista[okres];
+  const { range, months, series, value, irr, irrParts, result, parts, resultSub } = wlasny ? wycinek(baza, wlasny.from, wlasny.to) : lista[okres];
   /* Przy dluzszych okresach podpisy tylko co kwartal (I, IV, VII, X), styczen z rokiem. */
   const podpis = (m: string) => {
     const [mc, rok] = m.split(' ');
@@ -119,7 +124,9 @@ export function FundAnalysisV10({
           <span className="result__period">{range}</span>
         </div>
         <div className="corpSection__actions">
-          <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={(z) => setZakres(z as FundZakres)} />
+          {!bezZakresu && (
+            <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={(z) => setZakres(z as FundZakres)} />
+          )}
           {kalendarz ? (
             <DateRangeV10
               miesiace
@@ -224,6 +231,21 @@ export function FundAnalysisV10({
               <TrendValue value={irr} on roll />
             </div>
             <span className="corpWidget__sub">w skali roku, za wybrany okres</span>
+            {irrParts && (
+              <>
+                <div className="divider" />
+                <div className="corpWidget__parts">
+                  {irrParts.map((p) => (
+                    <div className="corpPart" key={p.label}>
+                      <span className="corpPart__label">{p.label}</span>
+                      <span className="corpPart__value">
+                        <RollText text={p.value} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
           <div className="fundResult__col fundResult__col--parts">
             <h3 className="corpWidget__title">Wynik portfela</h3>
