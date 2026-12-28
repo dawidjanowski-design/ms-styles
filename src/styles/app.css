@@ -5091,3 +5091,12 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .resultCard__stats--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-v12] :is(.fioScreen, .fizScreen) .resultCard__stats--5 > :last-child { grid-column: 1 / -1; }
 }
+
+/* FIO: „Nowe zlecenie” — jeden glowny przycisk z lista (nabycie, odkupienie). */
+.zlecMenu .btn--primary .acctFilter__chev { color: currentColor; opacity: .7; }
+.zlecMenu__menu { width: 200px; left: auto; right: 0; }
+@media (max-width: 767px) {
+  [data-v12] .fioScreen .corpHead__scope .zlecMenu { grid-column: 1 / -1; }
+  [data-v12] .fioScreen .corpHead__scope .zlecMenu .btn { width: 100%; }
+  [data-v12] .fioScreen .zlecMenu__menu { left: 0; right: 0; width: auto; }
+}

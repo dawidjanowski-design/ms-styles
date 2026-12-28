@@ -3,7 +3,8 @@
    codzienna), zamiast odsetek: zmiana wyceny, bez okien wykupu (odkupienie w kazdy dzien
    wyceny). */
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMenuAlign } from './menuAlign';
 import { Check, ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
@@ -659,6 +660,54 @@ function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabyci
 export const OdkupienieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="odkupienie" {...p} />;
 export const NabycieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="nabycie" {...p} />;
 
+/* Jedna glowna akcja ekranu: „Nowe zlecenie” z lista — nabycie albo odkupienie jednostek. */
+function ZlecenieMenu({ onPick }: { onPick: (t: 'nabycie' | 'odkupienie') => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useMenuAlign(ref, open);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', out);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('mousedown', out);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const pozycje: { t: 'nabycie' | 'odkupienie'; label: string }[] = [
+    { t: 'nabycie', label: 'Kup jednostki' },
+    { t: 'odkupienie', label: 'Zleć odkupienie' },
+  ];
+  return (
+    <div className="acctFilter zlecMenu" ref={ref}>
+      <button type="button" className="btn btn--primary" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Nowe zlecenie
+        <ChevronDown size={14} className="acctFilter__chev" />
+      </button>
+      {open && (
+        <div className="acctFilter__menu dropV10 zlecMenu__menu" role="menu" aria-label="Nowe zlecenie">
+          {pozycje.map((x) => (
+            <button
+              type="button"
+              role="menuitem"
+              key={x.t}
+              className="dropV10__item"
+              onClick={() => {
+                setOpen(false);
+                onPick(x.t);
+              }}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* Waluta bez funduszy: zamiast zer — co klient ma w innych walutach i powrot do Lacznie. */
 function PustaWaluta({ waluta, onWaluta }: { waluta: Currency; onWaluta: (c: Currency) => void }) {
   const inne = (['PLN', 'USD'] as Currency[]).map((c) => widok(c)).filter((x) => x.funds.length > 0);
@@ -720,12 +769,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
               <div className="corpHead__scope">
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
                 <Pills items={CURRENCIES} value={waluta} onChange={(c) => setWaluta(c as Currency)} />
-                <button type="button" className="btn" onClick={() => setOkno('nabycie')}>
-                  Kup jednostki
-                </button>
-                <button type="button" className="btn btn--primary" onClick={() => setOkno('odkupienie')}>
-                  Zleć odkupienie
-                </button>
+                <ZlecenieMenu onPick={setOkno} />
               </div>
             </div>
           </div>
