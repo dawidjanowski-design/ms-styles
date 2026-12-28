@@ -34,6 +34,8 @@ export type FioFund = {
   sri: number;
   /** waluta funduszu; kwoty w danych zawsze w PLN, w widoku waluty przeliczane kursem */
   waluta?: 'PLN' | 'USD';
+  /** fundusz wyplacajacy dywidende na rachunek: wyplacone i data najblizszej */
+  dywidendy?: { wyplacone: { date: string; kwota: number }[]; najblizsza?: string };
 };
 
 export type FioKlasa = 'Akcyjne' | 'Mieszane' | 'Dłużne';
@@ -56,7 +58,9 @@ export const FIO_FUNDS: FioFund[] = [
     klasa: 'Dłużne',
     sri: 2,
   },
-  { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900, tfi: 'Skarbiec TFI', klasa: 'Akcyjne', sri: 6 },
+  { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900, tfi: 'Skarbiec TFI', klasa: 'Akcyjne', sri: 6,
+    /* ZALOZENIE SZKICU: dywidenda wyplacana na rachunek (rozmowa z T. Milkosiem 28.12.2026). */
+    dywidendy: { wyplacone: [{ date: '15.10.2026', kwota: 1050 }], najblizsza: '15.04.2027' } },
   { id: 'quercus', name: 'Quercus Ochrony Kapitału', umbrella: 'Quercus Parasolowy SFIO', accounts: [{ name: 'OKI', units: 312.5, value: 30000 }], price: 96, result12m: 1000, tfi: 'Quercus TFI', klasa: 'Mieszane', sri: 3 },
   { id: 'investor', name: 'Investor Obligacji USD', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540, tfi: 'Investors TFI', klasa: 'Dłużne', sri: 2, waluta: 'USD' },
 ];
@@ -112,6 +116,7 @@ export type FioOp = { id: string; date: string; type: string; instrument: string
 
 export const FIO_OPS: FioOp[] = [
   { id: 'o1', date: '19.11.2026', type: 'Zlecenie nabycia', instrument: 'Quercus Ochrony Kapitału', account: 'IKE', amount: '−12 000,00 PLN', negative: true, status: 'Środki zablokowane' },
+  { id: 'o6', date: '15.10.2026', type: 'Wypłata dywidendy', instrument: 'Skarbiec Value', account: 'IKE', amount: '+1 050,00 PLN', status: 'Rozliczone' },
   { id: 'o2', date: '15.09.2026', type: 'Nabycie jednostek', instrument: 'Generali Obligacji Uniwersalny · 500,000 j.', account: 'Główny', amount: '−50 000,00 PLN', negative: true, status: 'Rozliczone' },
   { id: 'o3', date: '01.07.2026', type: 'Nabycie jednostek', instrument: 'Skarbiec Value · 206,186 j.', account: 'IKE', amount: '−30 000,00 PLN', negative: true, status: 'Rozliczone' },
   { id: 'o4', date: '18.06.2026', type: 'Odkupienie jednostek', instrument: 'Skarbiec Konserwatywny · 640,000 j.', account: 'Główny', amount: '+83 720,00 PLN', status: 'Rozliczone' },

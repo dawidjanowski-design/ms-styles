@@ -30,6 +30,7 @@ const pln = (v: number) => `${zl(v)} PLN`;
 const plnZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${zl(Math.abs(v))} PLN`;
 const jedn = (v: number) => `${v.toFixed(3).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} j.`;
 const NA_START = 5;
+const klucz = (d: string) => d.split('.').reverse().join('');
 const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'fundusze' : 'funduszy'}`;
 
 
@@ -134,6 +135,13 @@ function Summary() {
     { label: 'Zmiana wyceny 12M', value: v.kwZnak(wynik12m), sub: 'posiadane jednostki' },
     { label: 'Średnie ryzyko', value: `${fioSriSrednie(v.funds).toFixed(1).replace('.', ',')} / 7`, sub: 'SRI funduszy, ważone wartością' },
   ];
+  /* Dywidendy tylko, gdy klient ma fundusz, ktory je wyplaca: suma wyplaconych 12M i najblizsza. */
+  const dyw = v.funds.filter((f) => f.dywidendy);
+  if (dyw.length > 0) {
+    const suma = dyw.reduce((a, f) => a + (f.dywidendy?.wyplacone ?? []).reduce((t, x) => t + x.kwota, 0), 0);
+    const najbl = dyw.map((f) => f.dywidendy?.najblizsza).filter(Boolean).sort((a, b) => klucz(a!).localeCompare(klucz(b!)))[0];
+    stats.push({ label: 'Dywidendy 12M', value: v.kwZnak(suma), sub: najbl ? `najbliższa ${najbl}` : 'wypłacone na rachunek' });
+  }
   return (
     <section className="resultCard">
       <div className="resultCard__lead">
@@ -146,7 +154,7 @@ function Summary() {
         </span>
       </div>
       <div className="divider" />
-      <div className="resultCard__stats">
+      <div className={`resultCard__stats ${stats.length > 4 ? 'resultCard__stats--5' : ''}`}>
         {stats.map((m) => (
           <div className="resultStat" key={m.label}>
             <span className="resultStat__label">{m.label}</span>

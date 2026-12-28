@@ -5084,3 +5084,10 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .dateRange__cal { padding: 4px 0; }
   [data-v12] :is(.fioScreen, .fizScreen) .dateRange--mies .dateRange__months { justify-content: center; }
 }
+
+/* Karta wartosci z piatym kaflem (FIO: dywidendy, gdy klient ma fundusz wyplacajacy). */
+.resultCard__stats--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 767px) {
+  [data-v12] :is(.fioScreen, .fizScreen) .resultCard__stats--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-v12] :is(.fioScreen, .fizScreen) .resultCard__stats--5 > :last-child { grid-column: 1 / -1; }
+}
