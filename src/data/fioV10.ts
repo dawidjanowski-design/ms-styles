@@ -13,7 +13,9 @@
    - ceny jednostek i liczba jednostek (3 miejsca po przecinku);
    - wynik 12M = zmiana wyceny posiadanych jednostek 20 460 PLN (rozbita na fundusze)
      + zrealizowany przy odkupieniu Skarbiec Konserwatywny 3 720 PLN;
-   - jednostki wyceniane codziennie, ostatnia wycena 19.11.2026 (dzien przed stanem). */
+   - jednostki wyceniane codziennie, ostatnia wycena 19.11.2026 (dzien przed stanem);
+   - TFI, klasa aktywow i SRI funduszy (Quercus Ochrony Kapitalu jako mieszany, zeby pokazac
+     trzy klasy z rozmowy z T. Milkosiem 28.12.2026). */
 
 export type FioFund = {
   id: string;
@@ -24,7 +26,16 @@ export type FioFund = {
   /** wycena jednostki, PLN */
   price: number;
   result12m: number;
+  /** towarzystwo funduszy inwestycyjnych */
+  tfi: string;
+  /** klasa aktywow (grupowanie w Ekspozycji i Strukturze portfela) */
+  klasa: FioKlasa;
+  /** wskaznik ryzyka SRI z KID, 1–7 */
+  sri: number;
 };
+
+export type FioKlasa = 'Akcyjne' | 'Mieszane' | 'Dłużne';
+export const FIO_KLASY: FioKlasa[] = ['Akcyjne', 'Mieszane', 'Dłużne'];
 
 export const FIO_PRICE_DATE = '19.11.2026';
 
@@ -39,10 +50,13 @@ export const FIO_FUNDS: FioFund[] = [
     ],
     price: 100,
     result12m: 16020,
+    tfi: 'Generali Investments TFI',
+    klasa: 'Dłużne',
+    sri: 2,
   },
-  { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900 },
-  { id: 'quercus', name: 'Quercus Ochrony Kapitału', umbrella: 'Quercus Parasolowy SFIO', accounts: [{ name: 'OKI', units: 312.5, value: 30000 }], price: 96, result12m: 1000 },
-  { id: 'investor', name: 'Investor Obligacji', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540 },
+  { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900, tfi: 'Skarbiec TFI', klasa: 'Akcyjne', sri: 6 },
+  { id: 'quercus', name: 'Quercus Ochrony Kapitału', umbrella: 'Quercus Parasolowy SFIO', accounts: [{ name: 'OKI', units: 312.5, value: 30000 }], price: 96, result12m: 1000, tfi: 'Quercus TFI', klasa: 'Mieszane', sri: 3 },
+  { id: 'investor', name: 'Investor Obligacji', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540, tfi: 'Investors TFI', klasa: 'Dłużne', sri: 2 },
 ];
 
 export const fioValue = (f: FioFund) => f.accounts.reduce((a, x) => a + x.value, 0);
@@ -124,3 +138,9 @@ export const FIO_REALIZED = 3720;
 /* „Aktualnie posiadane” w Analizie: bez odkupionego Skarbiec Konserwatywny (zrealizowany
    3 720 PLN). ZALOZENIE SZKICU: stopy zwrotu samych posiadanych jednostek. */
 export const FIO_IRR_HELD = { '12M': '+3,62%', 'dłużej': '+3,63%' } as const;
+
+/* Srednie ryzyko portfela: SRI funduszy wazone ich wartoscia (rozmowa z T. Milkosiem 28.12.2026). */
+export const fioSriSrednie = (funds: FioFund[]) => {
+  const suma = funds.reduce((a, f) => a + fioValue(f), 0);
+  return suma ? funds.reduce((a, f) => a + f.sri * fioValue(f), 0) / suma : 0;
+};
