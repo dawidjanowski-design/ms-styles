@@ -32,6 +32,8 @@ export type FioFund = {
   klasa: FioKlasa;
   /** wskaznik ryzyka SRI z KID, 1–7 */
   sri: number;
+  /** waluta funduszu; kwoty w danych zawsze w PLN, w widoku waluty przeliczane kursem */
+  waluta?: 'PLN' | 'USD';
 };
 
 export type FioKlasa = 'Akcyjne' | 'Mieszane' | 'Dłużne';
@@ -56,13 +58,20 @@ export const FIO_FUNDS: FioFund[] = [
   },
   { id: 'skarbiec', name: 'Skarbiec Value', umbrella: 'Skarbiec FIO', accounts: [{ name: 'IKE', units: 466.667, value: 70000 }], price: 150, result12m: 2900, tfi: 'Skarbiec TFI', klasa: 'Akcyjne', sri: 6 },
   { id: 'quercus', name: 'Quercus Ochrony Kapitału', umbrella: 'Quercus Parasolowy SFIO', accounts: [{ name: 'OKI', units: 312.5, value: 30000 }], price: 96, result12m: 1000, tfi: 'Quercus TFI', klasa: 'Mieszane', sri: 3 },
-  { id: 'investor', name: 'Investor Obligacji', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540, tfi: 'Investors TFI', klasa: 'Dłużne', sri: 2 },
+  { id: 'investor', name: 'Investor Obligacji USD', umbrella: 'Investor Parasol FIO', accounts: [{ name: 'Główny', units: 148.148, value: 20000 }], price: 135, result12m: 540, tfi: 'Investors TFI', klasa: 'Dłużne', sri: 2, waluta: 'USD' },
 ];
 
 export const fioValue = (f: FioFund) => f.accounts.reduce((a, x) => a + x.value, 0);
 export const fioUnits = (f: FioFund) => f.accounts.reduce((a, x) => a + x.units, 0);
 
 export const FIO_SUMMARY = { share: '13,7% wartości całego portfela' };
+
+/* Przelacznik walut jak w obligacjach (rozmowa z T. Milkosiem 28.12.2026): Investor Obligacji
+   rozliczany w USD, reszta w PLN, EUR pusta. ZALOZENIE SZKICU: kurs USD z dnia wyceny i stopy
+   zwrotu w widokach jednowalutowych — do podmiany na dane z systemu. */
+export const FIO_KURS = { PLN: 1, USD: 4 } as const;
+export const FIO_IRR_WALUTY = { PLN: '+4,31%', USD: '+2,77%' } as const;
+export const fioWaluta = (f: FioFund) => f.waluta ?? 'PLN';
 
 export const FIO_RESULT = {
   value: '+24 180,00 PLN',

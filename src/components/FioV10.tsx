@@ -19,7 +19,8 @@ import { Modal } from './Modal';
 import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_KROTKIE, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+import { CURRENCIES, type Currency } from '../data/currencies';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_KROTKIE, FIO_IRR_SINCE_START, FIO_IRR_WALUTY, FIO_KONTA, FIO_KURS, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, fioWaluta, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -34,6 +35,34 @@ const funduszeOdm = (n: number) => `${n} ${n === 1 ? 'fundusz' : n % 10 >= 2 && 
 const wartosc = FIO_FUNDS.reduce((a, f) => a + fioValue(f), 0);
 const wynik12m = FIO_FUNDS.reduce((a, f) => a + f.result12m, 0);
 const rachunki = new Set(FIO_FUNDS.flatMap((f) => f.accounts.map((a) => a.name)));
+
+/* Widok waluty: Lacznie sumuje wszystko w PLN; PLN i USD pokazuja tylko fundusze w tej walucie,
+   kwoty w tej walucie (dane w PLN, USD przeliczane kursem z dnia wyceny). */
+type Widok = {
+  waluta: Currency;
+  funds: FioFund[];
+  wartosc: number;
+  wynik12m: number;
+  rachunki: Set<string>;
+  kw: (v: number) => string;
+  kwZnak: (v: number) => string;
+};
+const widok = (waluta: Currency): Widok => {
+  const funds = waluta === 'Łącznie' ? FIO_FUNDS : FIO_FUNDS.filter((f) => fioWaluta(f) === waluta);
+  const kurs = waluta === 'USD' ? FIO_KURS.USD : 1;
+  const jedn = waluta === 'USD' ? 'USD' : 'PLN';
+  return {
+    waluta,
+    funds,
+    wartosc: funds.reduce((a, f) => a + fioValue(f), 0),
+    wynik12m: funds.reduce((a, f) => a + f.result12m, 0),
+    rachunki: new Set(funds.flatMap((f) => f.accounts.map((a) => a.name))),
+    kw: (v) => `${zl(v / kurs)} ${jedn}`,
+    kwZnak: (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${zl(Math.abs(v) / kurs)} ${jedn}`,
+  };
+};
+const WidokCtx = createContext<Widok>(widok('Łącznie'));
+const WALUTA_NAZWA: Record<string, string> = { PLN: 'złotych', EUR: 'euro', USD: 'dolarach' };
 
 /* Analiza: 12M z FIO_RESULT; 24M i Od poczatku (pierwsze jednostki w I 2025) skladane
    z miesiecy — zmiana wyceny + zrealizowany przy odkupieniach. */
@@ -84,22 +113,27 @@ export const FIO_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
 };
 
 function Summary() {
-  const [calosc, dec] = zl(wartosc).split(',');
+  const v = useContext(WidokCtx);
+  const { wartosc, wynik12m, rachunki } = v;
+  const lacznie = v.waluta === 'Łącznie';
+  const [calosc, dec] = v.kw(wartosc).split(',');
+  /* Odkupiony Skarbiec Konserwatywny byl w PLN — jego zrealizowany wynik wchodzi do Lacznie i PLN. */
+  const zreal = v.waluta === 'USD' ? 0 : FIO_REALIZED;
   const stats = [
-    { label: 'Wynik 12M', value: FIO_RESULT.value, sub: 'wycena i odkupienia' },
-    { label: 'Stopa zwrotu 12M (IRR)', value: FIO_RESULT.irr, sub: 'ostatnie 12 miesięcy' },
-    { label: 'Zmiana wyceny 12M', value: plnZnak(wynik12m), sub: 'posiadane jednostki' },
-    { label: 'Średnie ryzyko', value: `${fioSriSrednie(FIO_FUNDS).toFixed(1).replace('.', ',')} / 7`, sub: 'SRI funduszy, ważone wartością' },
+    { label: 'Wynik 12M', value: lacznie ? FIO_RESULT.value : v.kwZnak(wynik12m + zreal), sub: zreal ? 'wycena i odkupienia' : 'zmiana wyceny jednostek' },
+    { label: 'Stopa zwrotu 12M (IRR)', value: lacznie ? FIO_RESULT.irr : FIO_IRR_WALUTY[v.waluta as 'PLN' | 'USD'], sub: 'ostatnie 12 miesięcy' },
+    { label: 'Zmiana wyceny 12M', value: v.kwZnak(wynik12m), sub: 'posiadane jednostki' },
+    { label: 'Średnie ryzyko', value: `${fioSriSrednie(v.funds).toFixed(1).replace('.', ',')} / 7`, sub: 'SRI funduszy, ważone wartością' },
   ];
   return (
     <section className="resultCard">
       <div className="resultCard__lead">
         <span className="resultCard__caption">Wartość bieżąca</span>
         <div className="resultCard__amountRow">
-          <Amount int={calosc} dec={`,${dec} PLN`} className="resultCard__amount" />
+          <Amount int={calosc} dec={`,${dec}`} className="resultCard__amount" />
         </div>
         <span className="resultCard__note resultCard__note--left">
-          {FIO_SUMMARY.share}
+          {lacznie ? FIO_SUMMARY.share : `wszystkie fundusze w ${WALUTA_NAZWA[v.waluta]}`}
         </span>
       </div>
       <div className="divider" />
@@ -115,10 +149,10 @@ function Summary() {
       <div className="divider" />
       <div className="corpCounters">
         <span className="corpCounter">
-          Fundusze<strong>{FIO_FUNDS.length}</strong>
+          Fundusze<strong>{v.funds.length}</strong>
         </span>
         <span className="corpCounter">
-          TFI<strong>{new Set(FIO_FUNDS.map((f) => f.tfi)).size}</strong>
+          TFI<strong>{new Set(v.funds.map((f) => f.tfi)).size}</strong>
         </span>
         <span className="corpCounter">
           Rachunki<strong>{rachunki.size}</strong>
@@ -135,11 +169,13 @@ function Summary() {
    funduszy — szybki rzut na ryzyko portfela, gdy funduszy jest kilka albo kilkanascie (rozmowa
    z T. Milkosiem 28.12.2026). Przelacznik Klasy / Ryzyko w naglowku sekcji. */
 function Exposure() {
+  const v = useContext(WidokCtx);
+  const { wartosc } = v;
   const [widok, setWidok] = useState('Klasy');
   const ryzyko = widok === 'Ryzyko';
   const grupy = ryzyko
-    ? [...new Set(FIO_FUNDS.map((f) => f.sri))].sort((a, b) => a - b).map((r) => ({ k: `SRI ${r}`, fs: FIO_FUNDS.filter((f) => f.sri === r) }))
-    : FIO_KLASY.map((k) => ({ k: k as string, fs: FIO_FUNDS.filter((f) => f.klasa === k) })).filter((x) => x.fs.length > 0);
+    ? [...new Set(v.funds.map((f) => f.sri))].sort((a, b) => a - b).map((r) => ({ k: `SRI ${r}`, fs: v.funds.filter((f) => f.sri === r) }))
+    : FIO_KLASY.map((k) => ({ k: k as string, fs: v.funds.filter((f) => f.klasa === k) })).filter((x) => x.fs.length > 0);
   const wiersze = grupy.map((g) => ({ k: g.k, n: g.fs.length, value: g.fs.reduce((a, f) => a + fioValue(f), 0) }));
   return (
     <section className="corpSection">
@@ -147,7 +183,7 @@ function Exposure() {
         <div className="corpSection__text">
           <h2 className="sectionTitle">Ekspozycja portfela</h2>
           <span className="corpNote">
-            {ryzyko ? `według ryzyka SRI · średnio ${fioSriSrednie(FIO_FUNDS).toFixed(1).replace('.', ',')} / 7` : 'według klasy aktywów'}
+            {ryzyko ? `według ryzyka SRI · średnio ${fioSriSrednie(v.funds).toFixed(1).replace('.', ',')} / 7` : 'według klasy aktywów'}
           </span>
         </div>
         <div className="corpSection__actions">
@@ -162,7 +198,7 @@ function Exposure() {
                 {x.k}
                 <span className="fioExp__sub">{funduszeOdm(x.n)}</span>
               </span>
-              <span className="amExp__val">{pln(x.value)}</span>
+              <span className="amExp__val">{v.kw(x.value)}</span>
               <span className="amExp__pct">{pct1((x.value / wartosc) * 100)}</span>
               <span className="amExp__bar">
                 <span style={{ width: `${(x.value / wartosc) * 100}%` }} />
@@ -177,17 +213,17 @@ function Exposure() {
 
 /* Pelna tabela FIO: wszystkie kolumny funduszu, sortowanie, wybor kolumn, eksport. */
 const pct1 = (v: number) => `${v.toFixed(1).replace('.', ',')}%`;
-const FULL_COLS: FullCol<FioFund>[] = [
+const fullCols = (v: Widok): FullCol<FioFund>[] => [
   { id: 'name', label: 'Fundusz', w: 'minmax(260px, 1fr)', get: (f) => f.name, show: (f) => f.name, sub: (f) => f.umbrella },
   { id: 'klasa', label: 'Klasa', w: '100px', get: (f) => f.klasa, show: (f) => f.klasa },
   { id: 'sri', label: 'Ryzyko', num: true, w: '80px', get: (f) => f.sri, show: (f) => `SRI ${f.sri}` },
   { id: 'tfi', label: 'TFI', w: '190px', get: (f) => f.tfi, show: (f) => f.tfi },
   { id: 'units', label: 'Jednostki', num: true, w: '130px', get: fioUnits, show: (f) => jedn(fioUnits(f)) },
-  { id: 'price', label: 'Wycena jednostki', num: true, w: '150px', get: (f) => f.price, show: (f) => pln(f.price), sub: () => FIO_PRICE_DATE },
-  { id: 'value', label: 'Wartość bieżąca', num: true, w: '150px', get: fioValue, show: (f) => pln(fioValue(f)) },
-  { id: 'result', label: 'Wynik 12M', num: true, w: '150px', get: (f) => f.result12m, show: (f) => plnZnak(f.result12m) },
+  { id: 'price', label: 'Wycena jednostki', num: true, w: '150px', get: (f) => f.price, show: (f) => `${zl(f.price / FIO_KURS[fioWaluta(f)])} ${fioWaluta(f)}`, sub: () => FIO_PRICE_DATE },
+  { id: 'value', label: 'Wartość bieżąca', num: true, w: '150px', get: fioValue, show: (f) => v.kw(fioValue(f)) },
+  { id: 'result', label: 'Wynik 12M', num: true, w: '150px', get: (f) => f.result12m, show: (f) => v.kwZnak(f.result12m) },
   { id: 'accounts', label: 'Rachunki', w: '140px', get: (f) => f.accounts.map((a) => a.name).join(', '), show: (f) => f.accounts.map((a) => a.name).join(', ') },
-  { id: 'share', label: 'Udział', num: true, w: '72px', get: fioValue, show: (f) => pct1((fioValue(f) / wartosc) * 100) },
+  { id: 'share', label: 'Udział', num: true, w: '72px', get: fioValue, show: (f) => pct1((fioValue(f) / v.wartosc) * 100) },
 ];
 
 /* Struktura portfela pogrupowana wg klasy aktywow (akcyjne, mieszane, dluzne) — wiersz klasy
@@ -201,10 +237,12 @@ const procZnak = (wyn: number, wart: number) => {
 const sri1 = (v: number) => `SRI ${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')}`;
 
 function Structure({ scope }: { scope: ReactNode }) {
+  const v = useContext(WidokCtx);
+  const { wartosc, wynik12m, rachunki } = v;
   const [full, setFull] = useState(false);
-  const opis = `${funduszeOdm(FIO_FUNDS.length)} · ${rachunki.size} rachunki`;
+  const opis = `${funduszeOdm(v.funds.length)} · ${rachunki.size} rachunki`;
   const grupy = FIO_KLASY.map((k) => {
-    const fs = FIO_FUNDS.filter((f) => f.klasa === k).sort((x, y) => fioValue(y) - fioValue(x));
+    const fs = v.funds.filter((f) => f.klasa === k).sort((x, y) => fioValue(y) - fioValue(x));
     return { k, fs, value: fs.reduce((t, f) => t + fioValue(f), 0), wynik: fs.reduce((t, f) => t + f.result12m, 0) };
   }).filter((g) => g.fs.length > 0);
   const [otwarte, setOtwarte] = useState<string[]>([]);
@@ -217,9 +255,9 @@ function Structure({ scope }: { scope: ReactNode }) {
         onClose={() => setFull(false)}
         scope={scope}
         sub={`${TITLE} · ${opis}`}
-        rows={FIO_FUNDS}
-        cols={FULL_COLS}
-        razem={{ klasa: '—', sri: sri1(fioSriSrednie(FIO_FUNDS)), tfi: '—', units: '—', price: '—', value: pln(wartosc), result: plnZnak(wynik12m), accounts: [...rachunki].join(', '), share: '100,0%' }}
+        rows={v.funds}
+        cols={fullCols(v)}
+        razem={{ klasa: '—', sri: sri1(fioSriSrednie(v.funds)), tfi: '—', units: '—', price: '—', value: v.kw(wartosc), result: v.kwZnak(wynik12m), accounts: [...rachunki].join(', '), share: '100,0%' }}
         razemSub={opis}
         file="struktura-fio"
       />
@@ -260,10 +298,10 @@ function Structure({ scope }: { scope: ReactNode }) {
                   <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)}</span>
                   <span className="fioGrp__cell">{pct1((g.value / wartosc) * 100)}</span>
                   <span className="fioGrp__meta">{`${funduszeOdm(g.fs.length)} · ${sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)} · ${pct1((g.value / wartosc) * 100)}`}</span>
-                  <span className="fioGrp__val">{pln(g.value)}</span>
+                  <span className="fioGrp__val">{v.kw(g.value)}</span>
                   <span className="fioGrp__res">
                     {procZnak(g.wynik, g.value)}
-                    <span className="fioGrp__sub">{plnZnak(g.wynik)}</span>
+                    <span className="fioGrp__sub">{v.kwZnak(g.wynik)}</span>
                   </span>
                   <span className="fioGrp__chev" aria-hidden="true">
                     <ChevronDown size={16} />
@@ -281,10 +319,10 @@ function Structure({ scope }: { scope: ReactNode }) {
                       <span className="fioGrp__cell">{sri1(f.sri)}</span>
                       <span className="fioGrp__cell">{pct1((fioValue(f) / wartosc) * 100)}</span>
                       <span className="fioGrp__meta">{`${sri1(f.sri)} · ${pct1((fioValue(f) / wartosc) * 100)}`}</span>
-                      <span className="fioGrp__val">{pln(fioValue(f))}</span>
+                      <span className="fioGrp__val">{v.kw(fioValue(f))}</span>
                       <span className="fioGrp__res">
                         {procZnak(f.result12m, fioValue(f))}
-                        <span className="fioGrp__sub">{plnZnak(f.result12m)}</span>
+                        <span className="fioGrp__sub">{v.kwZnak(f.result12m)}</span>
                       </span>
                       <span />
                     </div>
@@ -296,13 +334,13 @@ function Structure({ scope }: { scope: ReactNode }) {
         <div className="corpShell__foot">
           <div className="fioGrp__row fioGrp__row--sum">
             <span className="fioGrp__name">Razem</span>
-            <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(FIO_FUNDS) * 10) / 10)}</span>
+            <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10)}</span>
             <span className="fioGrp__cell">100,0%</span>
-            <span className="fioGrp__meta">{`${sri1(Math.round(fioSriSrednie(FIO_FUNDS) * 10) / 10)} · 100,0%`}</span>
-            <span className="fioGrp__val">{pln(wartosc)}</span>
+            <span className="fioGrp__meta">{`${sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10)} · 100,0%`}</span>
+            <span className="fioGrp__val">{v.kw(wartosc)}</span>
             <span className="fioGrp__res">
               {procZnak(wynik12m, wartosc)}
-              <span className="fioGrp__sub">{plnZnak(wynik12m)}</span>
+              <span className="fioGrp__sub">{v.kwZnak(wynik12m)}</span>
             </span>
             <span />
           </div>
@@ -604,12 +642,46 @@ function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabyci
 export const OdkupienieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="odkupienie" {...p} />;
 export const NabycieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="nabycie" {...p} />;
 
+/* Waluta bez funduszy: zamiast zer — co klient ma w innych walutach i powrot do Lacznie. */
+function PustaWaluta({ waluta, onWaluta }: { waluta: Currency; onWaluta: (c: Currency) => void }) {
+  const inne = (['PLN', 'USD'] as Currency[]).map((c) => widok(c)).filter((x) => x.funds.length > 0);
+  return (
+    <section className="corpEmptyState">
+      <div className="corpEmptyState__mark" aria-hidden="true">
+        <span>{waluta === 'EUR' ? '€' : waluta}</span>
+      </div>
+      <h2 className="corpEmptyState__title">Brak funduszy w {WALUTA_NAZWA[waluta]}</h2>
+      <p className="corpEmptyState__text">Nie masz funduszy otwartych rozliczanych w {WALUTA_NAZWA[waluta]}.</p>
+      <div className="corpEmptyState__actions">
+        <button type="button" className="btn" onClick={() => onWaluta('Łącznie')}>
+          Pokaż wszystkie waluty
+        </button>
+      </div>
+      <div className="corpEmptyState__other">
+        <span className="corpEmptyState__otherLabel">Twoje fundusze w innych walutach</span>
+        <div className="corpEmptyState__list">
+          {inne.map((x) => (
+            <button type="button" className="corpEmptyState__cur" key={x.waluta} onClick={() => onWaluta(x.waluta)}>
+              <span className="corpEmptyState__curCode">{x.waluta}</span>
+              <span className="corpEmptyState__curValue">{x.kw(x.wartosc)}</span>
+              <span className="corpEmptyState__curSub">{funduszeOdm(x.funds.length)}</span>
+              <ChevronRight size={16} className="corpEmptyState__curChev" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
   const KONTA: AccountOption[] = FIO_KONTA;
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const [nowe, setNowe] = useState<FioOrder[]>([]);
   const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
-  const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fio" title={TITLE} onOpenClass={onOpenClass} />, [konta.length]);
+  const [waluta, setWaluta] = useState<Currency>('Łącznie');
+  const w = useMemo(() => widok(waluta), [waluta]);
+  const { holderRef, bar } = useScreenBarV10(true, <ClassSwitch onBack={onBack} compact current="fio" title={TITLE} onOpenClass={onOpenClass} />, [konta.length, waluta]);
   return (
     <ZleceniaCtx.Provider value={[...nowe, ...FIO_ORDERS]}>
     <div className="screenOuter fioScreen">
@@ -630,6 +702,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             <div className="corpHead__dock" ref={holderRef}>
               <div className="corpHead__scope">
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
+                <Pills items={CURRENCIES} value={waluta} onChange={(c) => setWaluta(c as Currency)} />
                 <button type="button" className="btn" onClick={() => setOkno('nabycie')}>
                   Kup jednostki
                 </button>
@@ -639,6 +712,11 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
               </div>
             </div>
           </div>
+          <WidokCtx.Provider value={w}>
+          {w.funds.length === 0 ? (
+            <PustaWaluta waluta={waluta} onWaluta={setWaluta} />
+          ) : (
+          <>
           <Summary />
           <FundAnalysisV10
             okresy={FIO_ANALIZA}
@@ -647,10 +725,20 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
             sub="posiadane jednostki, miesiąc po miesiącu"
           />
           <Exposure />
-          <Structure scope={<AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />} />
+          <Structure
+            scope={
+              <>
+                <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />
+                <Pills items={CURRENCIES} value={waluta} onChange={(c) => setWaluta(c as Currency)} />
+              </>
+            }
+          />
           <Orders />
           <Closed />
           <Ops />
+          </>
+          )}
+          </WidokCtx.Provider>
         </div>
       </div>
       {okno && <ZlecenieFioOkno typ={okno} onClose={() => setOkno(null)} onDone={(o) => setNowe((z) => [o, ...z])} />}
