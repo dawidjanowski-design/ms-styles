@@ -104,6 +104,9 @@ function Summary() {
           Fundusze<strong>{FIO_FUNDS.length}</strong>
         </span>
         <span className="corpCounter">
+          TFI<strong>{new Set(FIO_FUNDS.map((f) => f.tfi)).size}</strong>
+        </span>
+        <span className="corpCounter">
           Rachunki<strong>{rachunki.size}</strong>
         </span>
         <span className="corpCounter">
