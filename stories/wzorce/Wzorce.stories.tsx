@@ -7,6 +7,7 @@ import { OperacjeV10 } from '../../src/components/OperacjeV10';
 import { FizV10 } from '../../src/components/FizV10';
 import { FioV10 } from '../../src/components/FioV10';
 import { AmListaV10 } from '../../src/components/AmListaV10';
+import { SkarbBondsV10 } from '../../src/components/SkarbBondsV10';
 import { AmStrategiaV10 } from '../../src/components/AmStrategiaV10';
 import { CURRENCIES, type Currency } from '../../src/data/currencies';
 
@@ -133,6 +134,18 @@ export const FunduszeOtwarte: StoryObj = {
     <>
       <AppHeader active="Portfel" styleId="10" client="dj" />
       <FioV10 onBack={() => {}} />
+    </>
+  ),
+};
+
+/** Obligacje skarbowe na telefonie: jak korporacyjne bez pierścienia emitentów (jeden emitent) i bez walut. Wskaźniki 2×2, struktura, zamknięte pozycje i operacje jako listy, wykresy bez dymków (odsetki: stuknięcie wybiera miesiąc; zapadalność: wiersz wybranego miesiąca, na start najbliższy przepływ). */
+export const ObligacjeSkarboweTelefon: StoryObj = {
+  name: 'Obligacje skarbowe — telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <SkarbBondsV10 onBack={() => {}} client="dj" />
     </>
   ),
 };
