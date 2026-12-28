@@ -4712,3 +4712,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .skarbScreen .acctFilter__btn { width: 100%; justify-content: space-between; height: 40px; }
   [data-v12] .skarbScreen .acctFilter__menu { left: 0; right: 0; width: auto; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje skarbowe — karta „Wartość bieżąca” ----------
+   Jak korporacyjne: wskazniki w siatce 2×2, kwoty w jednej linii, liczniki z zawijaniem. */
+@media (max-width: 767px) {
+  [data-v12] .skarbScreen .resultCard { padding: 20px; }
+  [data-v12] .skarbScreen .resultCard__amountRow .amount { white-space: nowrap; }
+  [data-v12] .skarbScreen .resultCard__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  [data-v12] .skarbScreen .resultStat { padding: 12px 14px; min-width: 0; }
+  [data-v12] .skarbScreen .resultStat__value { font-size: 15px; white-space: nowrap; }
+  [data-v12] .skarbScreen .corpCounters { flex-wrap: wrap; row-gap: 6px; }
+}
