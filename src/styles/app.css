@@ -4762,3 +4762,26 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .skarbScreen .corpWidget .corpWidget__value { white-space: nowrap; }
   [data-v12] .skarbScreen .corpPart__value { white-space: nowrap; }
 }
+
+/* ---------- RWD (telefon, nr 13): Obligacje skarbowe — Zapadalność i odsetki ----------
+   Jak korporacyjne: rodzaj przeplywow i okres jako dwa dropdowny po polowie, okno okresu na cala
+   szerokosc; wykres nizszy, bez dymka — wiersz wybranego miesiaca nad wykresem zastepuje legende. */
+@media (max-width: 767px) {
+  [data-v12] .skarbScreen .corpFlowsSec .corpSection__head { position: relative; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpSection__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpSection__actions .selectBtn { width: 100%; justify-content: space-between; height: 40px; min-width: 0; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpSection__actions .acctFilter { position: static; min-width: 0; }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange { left: 0; right: 0; top: 100%; width: auto; margin-top: 8px; }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange__body { flex-direction: column; }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange__presets {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: auto; padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--divider);
+  }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange__presets .dropV10__item { justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange__months > :nth-child(n+2) { display: none; }
+  [data-v12] .skarbScreen .corpFlowsSec .dateRange__cal { padding: 4px 0; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpCard { padding: 16px; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpFlows { height: 200px; gap: 2px; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpFlow__label { letter-spacing: -0.02em; }
+  [data-v12] .skarbScreen .corpFlowsSec .corpLegend { display: none; }
+  [data-v12] .skarbScreen .flowPick { --c-corp: var(--c-skarb); }
+}

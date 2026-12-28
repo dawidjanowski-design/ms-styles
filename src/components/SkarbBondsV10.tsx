@@ -265,8 +265,13 @@ function Flows() {
   const [hot, setHot] = useState<number | null>(null);
   const odsMax = Math.max(...FL.map((m) => m.interest));
   const nomMax = Math.max(...FL.map((m) => m.nominal));
+  /* Telefon: zamiast dymka wiersz nad wykresem z wybranym miesiacem; na start najblizszy miesiac
+     z jakimkolwiek przeplywem (odsetki albo wykup). Stukniecie w slupek zmienia wybor. */
+  const tel = useTelefon();
+  const [pick, setPick] = useState(() => Math.max(0, FL.findIndex((m) => m.nominal > 0 || m.interest > 0)));
+  const p = FL[pick];
   return (
-    <section className="corpSection">
+    <section className="corpSection corpFlowsSec">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Zapadalność i odsetki</h2>
@@ -281,8 +286,26 @@ function Flows() {
       </div>
       <div className="corpCard">
         <FlowsLegend />
-        <div className="corpFlows" onMouseLeave={() => setHot(null)}>
-          {hot !== null && (
+        {tel && (
+          <div className="flowPick" aria-live="polite">
+            <span className="flowPick__title">{p.full}</span>
+            <span className="flowPick__rows">
+              {p.nominal > 0 && (
+                <span className="flowPick__row">
+                  <span className="chartTip__dot" style={{ background: 'var(--c-corp)' }} />
+                  Wartość nominalna<strong>{pln(p.nominal)}</strong>
+                </span>
+              )}
+              <span className="flowPick__row">
+                <span className="chartTip__dot" style={{ background: 'var(--c-interest, var(--c-corp-soft))' }} />
+                Odsetki<strong>{p.interest ? pln(p.interest) : 'brak'}</strong>
+              </span>
+            </span>
+            {p.note && <span className="flowPick__note">{p.note}</span>}
+          </div>
+        )}
+        <div className={`corpFlows ${tel ? 'has-pick' : ''}`} onMouseLeave={() => setHot(null)}>
+          {!tel && hot !== null && (
             <Tooltip at={((hot + 0.5) / FL.length) * 100}>
               <span className="chartTip__title">{FL[hot].full}</span>
               {FL[hot].nominal > 0 && (
@@ -304,11 +327,13 @@ function Flows() {
           {FL.map((m, i) => (
             <button
               type="button"
-              className={`corpFlow ${hot === i ? 'is-hot' : ''}`}
+              className={`corpFlow ${(tel ? pick : hot) === i ? 'is-hot' : ''}`}
               key={m.label}
-              onMouseEnter={() => setHot(i)}
-              onFocus={() => setHot(i)}
-              onBlur={() => setHot(null)}
+              aria-pressed={tel ? pick === i : undefined}
+              onClick={tel ? () => setPick(i) : undefined}
+              onMouseEnter={tel ? undefined : () => setHot(i)}
+              onFocus={tel ? undefined : () => setHot(i)}
+              onBlur={tel ? undefined : () => setHot(null)}
               aria-label={`${m.full}: nominał ${pln(m.nominal)}, odsetki ${pln(m.interest)}`}
             >
               <span className="corpFlow__stack">
