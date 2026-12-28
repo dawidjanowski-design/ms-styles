@@ -19,7 +19,7 @@ import { Modal } from './Modal';
 import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -75,7 +75,7 @@ function Summary() {
     { label: 'Wynik 12M', value: FIO_RESULT.value, sub: 'wycena i odkupienia' },
     { label: 'Stopa zwrotu 12M (IRR)', value: FIO_RESULT.irr, sub: 'ostatnie 12 miesięcy' },
     { label: 'Zmiana wyceny 12M', value: plnZnak(wynik12m), sub: 'posiadane jednostki' },
-    { label: 'Ostatnia wycena', value: FIO_PRICE_DATE, sub: 'jednostki wyceniane codziennie' },
+    { label: 'Średnie ryzyko', value: `${fioSriSrednie(FIO_FUNDS).toFixed(1).replace('.', ',')} / 7`, sub: 'SRI funduszy, ważone wartością' },
   ];
   return (
     <section className="resultCard">
@@ -85,7 +85,7 @@ function Summary() {
           <Amount int={calosc} dec={`,${dec} PLN`} className="resultCard__amount" />
         </div>
         <span className="resultCard__note resultCard__note--left">
-          {FIO_SUMMARY.share} · wycena jednostek z {FIO_PRICE_DATE}
+          {FIO_SUMMARY.share}
         </span>
       </div>
       <div className="divider" />
