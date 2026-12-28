@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pills, RollText } from './ui';
 import { TrendValue } from './Portfolio';
 import { DropdownV10 } from './DropdownV10';
+import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
 import { Tooltip } from './CorpBondsV10';
 import { zl } from './kwota';
 import { useTelefon } from './useTelefon';
@@ -26,6 +27,35 @@ export type FundPeriod = {
   resultSub: string;
 };
 export type FundZakres = 'Wszystkie pozycje' | 'Aktualnie posiadane';
+
+/* Wybor okresu z kalendarzem miesiecy: nazwy gotowych zakresow i miesiace z podpisow „XI 2026”. */
+const NAZWY: Record<string, string> = {
+  '1M': 'Ostatni miesiąc', '3M': '3 miesiące', '6M': '6 miesięcy', YTD: 'Od początku roku',
+  '12M': '12 miesięcy', '24M': '24 miesiące', 'Od początku': 'Od początku',
+};
+const RZYM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const naDate = (m: string) => {
+  const [mc, rok] = m.split(' ');
+  return new Date(Number(rok), RZYM.indexOf(mc), 1);
+};
+/* Wlasny zakres: wycinek najdluzszego okresu. Stopa zwrotu i wynik z odkupien nie sa liczone
+   dla dowolnych miesiecy — tylko zmiana wyceny. */
+function wycinek(baza: FundPeriod, od: Date, doo: Date): FundPeriod {
+  const ok = baza.months.map((m) => naDate(m)).map((d) => d >= od && d <= doo);
+  const months = baza.months.filter((_, i) => ok[i]);
+  const series = baza.series.map((x) => ({ ...x, values: x.values.filter((_, i) => ok[i]) }));
+  const suma = series.reduce((a, x) => a + x.values.reduce((t, v) => t + v, 0), 0);
+  return {
+    range: months.length > 1 ? `${months[0]} – ${months[months.length - 1]}` : months[0] ?? '',
+    months,
+    series,
+    value: plnZnak(suma),
+    irr: '—',
+    result: plnZnak(suma),
+    resultSub: 'zmiana wyceny w wybranym zakresie',
+    parts: [{ label: baza.parts[0]?.label ?? 'Zmiana wyceny', value: plnZnak(suma) }],
+  };
+}
 
 export function FundAnalysisV10({
   okresy,
@@ -48,7 +78,19 @@ export function FundAnalysisV10({
   const tel = useTelefon();
   const [pick, setPick] = useState<number | null>(null);
   useEffect(() => setPick(null), [okres, zakres, tel]);
-  const { range, months, series, value, irr, result, parts, resultSub } = okresy[zakres][okres];
+  const lista = okresy[zakres];
+  const kalendarz = Object.keys(lista).length > 3;
+  const baza = Object.values(lista).reduce((a, x) => (x.months.length > a.months.length ? x : a));
+  const pierwszy = baza.months.find((_, i) => baza.series.some((x) => x.values[i] !== 0)) ?? baza.months[0];
+  const presety = Object.entries(lista).map(([k, x]) => ({
+    label: NAZWY[k] ?? k,
+    from: naDate(x.months.find((m) => naDate(m) >= naDate(pierwszy)) ?? x.months[0]),
+    to: naDate(x.months[x.months.length - 1]),
+  }));
+  const [wlasny, setWlasny] = useState<DateRangeValue | null>(null);
+  useEffect(() => setPick(null), [wlasny]);
+  const okresNaKalendarz: DateRangeValue = wlasny ?? { ...presety[Object.keys(lista).indexOf(okres)], preset: NAZWY[okres] ?? okres };
+  const { range, months, series, value, irr, result, parts, resultSub } = wlasny ? wycinek(baza, wlasny.from, wlasny.to) : lista[okres];
   /* Przy dluzszych okresach podpisy tylko co kwartal (I, IV, VII, X), styczen z rokiem. */
   const podpis = (m: string) => {
     const [mc, rok] = m.split(' ');
@@ -78,8 +120,20 @@ export function FundAnalysisV10({
         </div>
         <div className="corpSection__actions">
           <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={(z) => setZakres(z as FundZakres)} />
-          {Object.keys(okresy[zakres]).length > 3 ? (
-            <DropdownV10 label="Okres" options={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
+          {kalendarz ? (
+            <DateRangeV10
+              miesiace
+              presety={presety}
+              today={naDate(baza.months[baza.months.length - 1])}
+              min={naDate(pierwszy)}
+              value={okresNaKalendarz}
+              onChange={(r) => {
+                setHot(null);
+                const k = Object.keys(lista).find((x) => (NAZWY[x] ?? x) === r.preset);
+                if (k) return setOkres(k), setWlasny(null);
+                setWlasny(r);
+              }}
+            />
           ) : (
             <Pills items={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
           )}

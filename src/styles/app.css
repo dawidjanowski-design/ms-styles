@@ -5073,3 +5073,15 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .dateRange__grid--mies .dateRange__day { width: auto; height: 40px; }
 .dateRange--mies .dateRange__month { width: 216px; }
 
+/* ---------- RWD (telefon, nr 13): FIO/FIZ — wybor okresu Analizy na cala szerokosc ---------- */
+@media (max-width: 767px) {
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange { left: 0; right: 0; top: 100%; width: auto; margin-top: 8px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange__body { flex-direction: column; }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange__presets {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: auto; padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--divider);
+  }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange__presets .dropV10__item { justify-content: center; text-align: center; padding-left: 6px; padding-right: 6px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange__months > :nth-child(n+2) { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange__cal { padding: 4px 0; }
+  [data-v12] :is(.fioScreen, .fizScreen) .dateRange--mies .dateRange__months, [data-v12] :is(.fioScreen, .fizScreen) .dateRange--mies .dateRange__month { width: 100%; }
+}
