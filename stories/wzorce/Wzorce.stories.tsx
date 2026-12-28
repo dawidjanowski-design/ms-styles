@@ -138,6 +138,30 @@ export const FunduszeOtwarte: StoryObj = {
   ),
 };
 
+/** FIO na telefonie: filtr rachunków na całą szerokość, Kup / Zleć po połowie, wskaźniki 2×2, analiza bez dymków (stuknięcie wybiera miesiąc), struktura, zlecenia, zamknięte pozycje i operacje jako listy. */
+export const FunduszeOtwarteTelefon: StoryObj = {
+  name: 'Fundusze Inwestycyjne Otwarte — telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FioV10 onBack={() => {}} />
+    </>
+  ),
+};
+
+/** FIZ na telefonie: jak FIO; „Złóż żądanie wykupu” na całą szerokość, okna wykupu jako lista z trzema datami. */
+export const FunduszeZamknieteTelefon: StoryObj = {
+  name: 'Fundusze Inwestycyjne Zamknięte — telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FizV10 onBack={() => {}} />
+    </>
+  ),
+};
+
 /** Obligacje skarbowe na telefonie: jak korporacyjne bez pierścienia emitentów (jeden emitent) i bez walut. Wskaźniki 2×2, struktura, zamknięte pozycje i operacje jako listy, wykresy bez dymków (odsetki: stuknięcie wybiera miesiąc; zapadalność: wiersz wybranego miesiąca, na start najbliższy przepływ). */
 export const ObligacjeSkarboweTelefon: StoryObj = {
   name: 'Obligacje skarbowe — telefon',
