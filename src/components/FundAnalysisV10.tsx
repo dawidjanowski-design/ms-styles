@@ -8,6 +8,7 @@ import { TrendValue } from './Portfolio';
 import { DropdownV10 } from './DropdownV10';
 import { Tooltip } from './CorpBondsV10';
 import { zl } from './kwota';
+import { useTelefon } from './useTelefon';
 
 const plnZnak = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${zl(Math.abs(v))} PLN`;
 
@@ -39,6 +40,11 @@ export function FundAnalysisV10({
   const [zakres, setZakres] = useState<FundZakres>('Wszystkie pozycje');
   const [okres, setOkres] = useState(Object.keys(okresy['Wszystkie pozycje'])[0]);
   const [hot, setHot] = useState<number | null>(null);
+  /* Telefon: bez dymka — stukniecie w slupek wybiera miesiac (reszta przygaszona), a kwota i podpis
+     karty pokazuja ten miesiac; drugie stukniecie, inny okres albo zakres wraca do sumy okresu. */
+  const tel = useTelefon();
+  const [pick, setPick] = useState<number | null>(null);
+  useEffect(() => setPick(null), [okres, zakres, tel]);
   const { range, months, series, value, irr, result, parts, resultSub } = okresy[zakres][okres];
   /* Przy dluzszych okresach podpisy tylko co kwartal (I, IV, VII, X), styczen z rokiem. */
   const podpis = (m: string) => {
@@ -78,9 +84,15 @@ export function FundAnalysisV10({
             <div>
               <h3 className="corpWidget__title">{title}</h3>
               <div className="corpWidget__value">
-                <RollText text={value} />
+                <RollText text={tel && pick !== null ? plnZnak(series.reduce((a, x) => a + x.values[pick], 0)) : value} />
               </div>
-              <span className="corpWidget__sub">{sub}</span>
+              <span className="corpWidget__sub">
+                {tel && pick !== null
+                  ? series.length > 1
+                    ? `${months[pick]} · ${series.map((x) => `${x.name.toLowerCase()} ${x.values[pick] ? plnZnak(x.values[pick]) : 'brak'}`).join(' · ')}`
+                    : months[pick]
+                  : sub}
+              </span>
             </div>
             {series.length > 1 && (
               <div className="corpLegend">
@@ -93,8 +105,8 @@ export function FundAnalysisV10({
               </div>
             )}
           </div>
-          <div className={`corpSpark fundChart ${widac ? 'is-in' : ''}`} ref={chartRef} onMouseLeave={() => setHot(null)}>
-            {hot !== null && (
+          <div className={`corpSpark fundChart ${widac ? 'is-in' : ''} ${tel && pick !== null ? 'has-pick' : ''}`} ref={chartRef} onMouseLeave={() => setHot(null)}>
+            {!tel && hot !== null && (
               <Tooltip at={((hot + 0.5) / months.length) * 100}>
                 <span className="chartTip__title">{months[hot]}</span>
                 {series.map((s) => (
@@ -110,11 +122,13 @@ export function FundAnalysisV10({
                 <button
                   type="button"
                   key={m}
-                  className={`corpSpark__slot fundChart__slot ${hot === i ? 'is-hot' : ''}`}
+                  className={`corpSpark__slot fundChart__slot ${(tel ? pick : hot) === i ? 'is-hot' : ''}`}
                   style={{ ['--i' as string]: i }}
-                  onMouseEnter={() => setHot(i)}
-                  onFocus={() => setHot(i)}
-                  onBlur={() => setHot(null)}
+                  aria-pressed={tel ? pick === i : undefined}
+                  onClick={tel ? () => setPick(pick === i ? null : i) : undefined}
+                  onMouseEnter={tel ? undefined : () => setHot(i)}
+                  onFocus={tel ? undefined : () => setHot(i)}
+                  onBlur={tel ? undefined : () => setHot(null)}
                   aria-label={`${m}: ${series.map((s) => `${s.name} ${s.values[i] ? plnZnak(s.values[i]) : 'brak'}`).join(', ')}`}
                 >
                   {sumy[i] === 0 ? (

@@ -4863,3 +4863,26 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .resultStat__value { font-size: 15px; white-space: nowrap; }
   [data-v12] :is(.fioScreen, .fizScreen) .corpCounters { flex-wrap: wrap; row-gap: 6px; }
 }
+
+/* ---------- RWD (telefon, nr 13): FIO i FIZ — Analiza portfela ----------
+   Naglowki sekcji: tytul, pod nim sterowanie na cala szerokosc (jak Obligacje). Analiza: zakres pozycji
+   i okres jedno pod drugim; karty jedna pod druga, stopa zwrotu nad wynikiem. Wykres bez dymka
+   (useTelefon): stukniecie wybiera miesiac, kwota i podpis karty pokazuja ten miesiac. */
+@media (max-width: 767px) {
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection__head { flex-direction: column; align-items: stretch; height: auto; gap: 12px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection__actions { flex-wrap: wrap; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .corpSection__actions { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .acctFilter { width: 100%; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .acctFilter__btn { width: 100%; justify-content: space-between; height: 40px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .dropV10 { left: 0; right: 0; width: auto; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundAnalysis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundAnalysis__head { flex-direction: column; gap: 12px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpWidget .corpWidget__value { white-space: nowrap; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundChart__bars { height: 140px; gap: 6px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundChart__axis { gap: 6px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundResult { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundResult__col:first-child { padding-right: 0; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fundResult__col--parts { padding-left: 0; padding-top: 20px; border-left: 0; border-top: 1px solid var(--divider); }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpPart__value { white-space: nowrap; }
+}
