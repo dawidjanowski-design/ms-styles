@@ -4990,3 +4990,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.corpSection__actions .btn) .opsRow > :nth-child(3) { grid-column: 1; grid-row: 3; padding-left: 34px; color: var(--muted); }
   [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.corpSection__actions .btn) .opsRow > :nth-child(5) { grid-column: 2; grid-row: 3; }
 }
+
+/* ---------- RWD (telefon, nr 13): FIO i FIZ — okresy analizy zawsze w jednej linii ---------- */
+@media (max-width: 767px) {
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fundAnalysis) .pills button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+}
