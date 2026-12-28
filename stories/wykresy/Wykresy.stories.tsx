@@ -204,3 +204,15 @@ export const AnalizaFIZ: S = {
     </div>
   ),
 };
+
+/** Analiza FIZ na telefonie: bez dymka. Stuknięcie w słupek wybiera miesiąc (reszta przygaszona) — kwota karty to suma miesiąca, podpis rozpisuje zmianę wyceny i dochody; drugie stuknięcie wraca do sumy okresu. Legenda pod tytułem, stopa zwrotu nad wynikiem. */
+export const AnalizaFIZTelefon: S = {
+  name: 'Analiza funduszy — telefon (wybór miesiąca)',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => (
+    <div className="fizScreen" style={{ padding: 16 }}>
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+    </div>
+  ),
+};
