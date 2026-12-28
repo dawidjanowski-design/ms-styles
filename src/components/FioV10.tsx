@@ -117,24 +117,32 @@ function Summary() {
   );
 }
 
-/* Ekspozycja: udzial klas aktywow w wartosci funduszy (akcyjne, mieszane, dluzne) — szybki rzut
-   na ryzyko portfela, gdy funduszy jest kilka albo kilkanascie (rozmowa z T. Milkosiem 28.12.2026). */
+/* Ekspozycja: udzial klas aktywow (akcyjne, mieszane, dluzne) albo poziomow ryzyka SRI w wartosci
+   funduszy — szybki rzut na ryzyko portfela, gdy funduszy jest kilka albo kilkanascie (rozmowa
+   z T. Milkosiem 28.12.2026). Przelacznik Klasy / Ryzyko w naglowku sekcji. */
 function Exposure() {
-  const klasy = FIO_KLASY.map((k) => {
-    const fs = FIO_FUNDS.filter((f) => f.klasa === k);
-    return { k, n: fs.length, value: fs.reduce((a, f) => a + fioValue(f), 0) };
-  }).filter((x) => x.n > 0);
+  const [widok, setWidok] = useState('Klasy');
+  const ryzyko = widok === 'Ryzyko';
+  const grupy = ryzyko
+    ? [...new Set(FIO_FUNDS.map((f) => f.sri))].sort((a, b) => a - b).map((r) => ({ k: `SRI ${r}`, fs: FIO_FUNDS.filter((f) => f.sri === r) }))
+    : FIO_KLASY.map((k) => ({ k: k as string, fs: FIO_FUNDS.filter((f) => f.klasa === k) })).filter((x) => x.fs.length > 0);
+  const wiersze = grupy.map((g) => ({ k: g.k, n: g.fs.length, value: g.fs.reduce((a, f) => a + fioValue(f), 0) }));
   return (
     <section className="corpSection">
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Ekspozycja portfela</h2>
-          <span className="corpNote">według klasy aktywów</span>
+          <span className="corpNote">
+            {ryzyko ? `według ryzyka SRI · średnio ${fioSriSrednie(FIO_FUNDS).toFixed(1).replace('.', ',')} / 7` : 'według klasy aktywów'}
+          </span>
+        </div>
+        <div className="corpSection__actions">
+          <Pills items={['Klasy', 'Ryzyko']} value={widok} onChange={setWidok} />
         </div>
       </div>
       <div className="corpCard fioExp">
         <div className="amExp">
-          {klasy.map((x) => (
+          {wiersze.map((x) => (
             <div className="amExp__row" key={x.k}>
               <span className="amExp__name">
                 {x.k}

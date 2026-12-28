@@ -4997,8 +4997,16 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 }
 
 /* FIO — Ekspozycja portfela wedlug klasy aktywow (paski udzialow jak w strategii AM, kolor klasy FIO). */
-.fioExp { padding: 22px 24px; }
+.fioExp { display: block; min-height: 0; }
 .fioExp .amExp { gap: 18px; }
 .fioExp .amExp__name { display: flex; align-items: baseline; gap: 8px; }
 .fioExp__sub { color: var(--muted); }
 .fioExp .amExp__bar span { background: var(--c-fio); }
+
+/* ---------- RWD (telefon, nr 13): FIO — przelacznik Klasy / Ryzyko w Ekspozycji na cala szerokosc ---------- */
+@media (max-width: 767px) {
+  [data-v12] .fioScreen .corpSection:has(.fioExp) .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+}
+@media (max-width: 767px) {
+  [data-v12] .fioScreen .fioExp .amExp__name { flex-wrap: wrap; column-gap: 6px; row-gap: 2px; white-space: nowrap; }
+}
