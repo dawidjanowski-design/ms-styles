@@ -4914,3 +4914,32 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] :is(.fioScreen, .fizScreen) .strV13__foot { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
   [data-v12] :is(.fioScreen, .fizScreen) .strV13__sum--value { grid-column: 1 / -1; text-align: left; }
 }
+
+/* ---------- RWD (telefon, nr 13): FIO — Zlecenia w realizacji, FIZ — Okna wykupu jako listy ----------
+   Zlecenia jak operacje Obligacji: data u gory, ikona z typem i kwota, pod nimi fundusz z rachunkiem
+   i status. Okna wykupu: fundusz (sztuki i wartosc pod nazwa) i status w pierwszej linii, nizej
+   trzy daty z etykietami po lewej i wartoscia po prawej. */
+@media (max-width: 767px) {
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow--head,
+  [data-v12] .fizScreen .opsRow--head.fizWin { display: none; }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: start; padding: 14px 20px;
+  }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow > :nth-child(1) { grid-column: 1 / -1; color: var(--muted); }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow > :nth-child(2) { grid-column: 1; grid-row: 2; font-size: 14px; font-weight: 500; }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow > :nth-child(4) { grid-column: 2; grid-row: 2; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow > :nth-child(3) { grid-column: 1; grid-row: 3; padding-left: 34px; color: var(--muted); }
+  [data-v12] .fioScreen .corpSection:not(:has(.corpSection__actions)) .opsRow > :nth-child(5) { grid-column: 2; grid-row: 3; }
+  [data-v12] .fizScreen .opsRow.fizWin {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: start; padding: 14px 20px;
+  }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(1) { grid-column: 1; grid-row: 1; font-size: 14px; font-weight: 500; }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(1) .opsRow__sub { font-weight: 400; }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(5) { grid-column: 2; grid-row: 1; white-space: nowrap; color: var(--muted); }
+  [data-v12] .fizScreen .opsRow.fizWin > :is(:nth-child(2), :nth-child(3), :nth-child(4)) { grid-column: 1 / -1; display: flex; justify-content: space-between; white-space: nowrap; }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(2) { margin-top: 6px; }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(2)::before { content: 'Złóż żądanie do'; color: var(--muted); }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(3)::before { content: 'Dzień wykupu'; color: var(--muted); }
+  [data-v12] .fizScreen .opsRow.fizWin > :nth-child(4)::before { content: 'Środki na rachunku do'; color: var(--muted); }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection__foot { flex-wrap: wrap; row-gap: 6px; }
+}
