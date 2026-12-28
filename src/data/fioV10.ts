@@ -138,6 +138,12 @@ export const FIO_REALIZED = 3720;
 /* „Aktualnie posiadane” w Analizie: bez odkupionego Skarbiec Konserwatywny (zrealizowany
    3 720 PLN). ZALOZENIE SZKICU: stopy zwrotu samych posiadanych jednostek. */
 export const FIO_IRR_HELD = { '12M': '+3,62%', 'dłużej': '+3,63%' } as const;
+/* Krotkie okresy Analizy: 1M, 3M, 6M i od poczatku roku (rozmowa z T. Milkosiem 28.12.2026).
+   ZALOZENIE SZKICU: stopy zwrotu dla tych okresow — do podmiany na wyliczenia z systemu. */
+export const FIO_IRR_KROTKIE = {
+  wszystkie: { '1M': '+3,41%', '3M': '+3,52%', '6M': '+3,71%', YTD: '+3,66%' },
+  posiadane: { '1M': '+3,41%', '3M': '+3,52%', '6M': '+3,58%', YTD: '+3,60%' },
+} as const;
 
 /* Srednie ryzyko portfela: SRI funduszy wazone ich wartoscia (rozmowa z T. Milkosiem 28.12.2026). */
 export const fioSriSrednie = (funds: FioFund[]) => {

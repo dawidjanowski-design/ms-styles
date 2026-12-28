@@ -190,7 +190,7 @@ export const AnalizaFIO: S = {
   name: 'Analiza funduszy — FIO',
   render: () => (
     <div className="fioScreen" style={{ maxWidth: 1280 }}>
-      <FundAnalysisV10 okresy={FIO_ANALIZA} title="Zmiana wyceny" sub="posiadane jednostki, miesiąc po miesiącu" />
+      <FundAnalysisV10 okresy={FIO_ANALIZA} start="12M" title="Zmiana wyceny" sub="posiadane jednostki, miesiąc po miesiącu" />
     </div>
   ),
 };

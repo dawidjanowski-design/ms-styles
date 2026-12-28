@@ -19,7 +19,7 @@ import { Modal } from './Modal';
 import { PickSelect } from './ChoiceV10';
 import { AmountInput } from './Inputs';
 import { parseZl, zl } from './kwota';
-import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
+import { FIO_CLOSED, FIO_FUNDS, FIO_GAIN_12M, FIO_GAIN_2025, FIO_IRR_HELD, FIO_IRR_KROTKIE, FIO_IRR_SINCE_START, FIO_KONTA, FIO_REALIZED, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_RESULT, FIO_SUMMARY, FIO_KLASY, fioSriSrednie, fioUnits, fioValue, type FioFund, type FioOrder } from '../data/fioV10';
 
 /* Zlecenia zlozone w tej sesji + te z danych — wspolne dla podsumowania i sekcji zlecen. */
 const ZleceniaCtx = createContext<FioOrder[]>(FIO_ORDERS);
@@ -37,9 +37,9 @@ const rachunki = new Set(FIO_FUNDS.flatMap((f) => f.accounts.map((a) => a.name))
 
 /* Analiza: 12M z FIO_RESULT; 24M i Od poczatku (pierwsze jednostki w I 2025) skladane
    z miesiecy — zmiana wyceny + zrealizowany przy odkupieniach. */
-function okresFio(range: string, mies: { label: string; value: number }[], irr: string, posiadane = false): FundPeriod {
+function okresFio(range: string, mies: { label: string; value: number }[], irr: string, posiadane = false, zOdkupieniem = true): FundPeriod {
   const zmiana = mies.reduce((a, m) => a + m.value, 0);
-  const zreal = posiadane ? 0 : FIO_REALIZED;
+  const zreal = posiadane || !zOdkupieniem ? 0 : FIO_REALIZED;
   return {
     range,
     months: mies.map((m) => m.label),
@@ -50,19 +50,33 @@ function okresFio(range: string, mies: { label: string; value: number }[], irr: 
     resultSub: posiadane ? 'posiadane jednostki, bez odkupionych' : 'wycena i odkupienia',
     parts: [
       { label: 'Zmiana wyceny jednostek', value: plnZnak(zmiana) },
-      ...(posiadane ? [] : [{ label: 'Zrealizowany przy odkupieniach', value: plnZnak(FIO_REALIZED) }]),
+      ...(posiadane || !zreal ? [] : [{ label: 'Zrealizowany przy odkupieniach', value: plnZnak(zreal) }]),
     ],
   };
 }
 const M24 = [{ label: 'XII 2024', value: 0 }, ...FIO_GAIN_2025, ...FIO_GAIN_12M];
 const MSTART = [...FIO_GAIN_2025, ...FIO_GAIN_12M];
+/* Krotkie okresy z ostatnich miesiecy; odkupienie Skarbiec Konserwatywny 18.06.2026 wpada w 6M i YTD. */
+const OST = (n: number) => FIO_GAIN_12M.slice(-n);
+const YTD = FIO_GAIN_12M.filter((m) => m.label.endsWith('2026'));
+const krotkie = (posiadane: boolean) => {
+  const irr = FIO_IRR_KROTKIE[posiadane ? 'posiadane' : 'wszystkie'];
+  return {
+    '1M': okresFio('XI 2026', OST(1), irr['1M'], posiadane, false),
+    '3M': okresFio('IX – XI 2026', OST(3), irr['3M'], posiadane, false),
+    '6M': okresFio('VI – XI 2026', OST(6), irr['6M'], posiadane),
+    YTD: okresFio('I – XI 2026', YTD, irr.YTD, posiadane),
+  };
+};
 export const FIO_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
   'Wszystkie pozycje': {
+    ...krotkie(false),
     '12M': okresFio('XII 2025 – XI 2026', FIO_GAIN_12M, FIO_RESULT.irr),
     '24M': okresFio('XII 2024 – XI 2026', M24, FIO_IRR_SINCE_START),
     'Od początku': okresFio('I 2025 – XI 2026', MSTART, FIO_IRR_SINCE_START),
   },
   'Aktualnie posiadane': {
+    ...krotkie(true),
     '12M': okresFio('XII 2025 – XI 2026', FIO_GAIN_12M, FIO_IRR_HELD['12M'], true),
     '24M': okresFio('XII 2024 – XI 2026', M24, FIO_IRR_HELD['dłużej'], true),
     'Od początku': okresFio('I 2025 – XI 2026', MSTART, FIO_IRR_HELD['dłużej'], true),
@@ -628,6 +642,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <Summary />
           <FundAnalysisV10
             okresy={FIO_ANALIZA}
+            start="12M"
             title="Zmiana wyceny"
             sub="posiadane jednostki, miesiąc po miesiącu"
           />

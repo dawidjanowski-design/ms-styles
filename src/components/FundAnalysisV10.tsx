@@ -29,16 +29,19 @@ export type FundZakres = 'Wszystkie pozycje' | 'Aktualnie posiadane';
 
 export function FundAnalysisV10({
   okresy,
+  start,
   title,
   sub,
 }: {
   /** zakres pozycji -> pigulka okresu -> dane; „Aktualnie posiadane” bez wyniku z pozycji zamknietych */
   okresy: Record<FundZakres, Record<string, FundPeriod>>;
+  /** okres na start; bez niego pierwszy z listy. Wiecej niz 3 okresy: wybor z listy zamiast pigulek */
+  start?: string;
   title: string;
   sub: string;
 }) {
   const [zakres, setZakres] = useState<FundZakres>('Wszystkie pozycje');
-  const [okres, setOkres] = useState(Object.keys(okresy['Wszystkie pozycje'])[0]);
+  const [okres, setOkres] = useState(start ?? Object.keys(okresy['Wszystkie pozycje'])[0]);
   const [hot, setHot] = useState<number | null>(null);
   /* Telefon: bez dymka — stukniecie w slupek wybiera miesiac (reszta przygaszona), a kwota i podpis
      karty pokazuja ten miesiac; drugie stukniecie, inny okres albo zakres wraca do sumy okresu. */
@@ -75,7 +78,11 @@ export function FundAnalysisV10({
         </div>
         <div className="corpSection__actions">
           <DropdownV10 label="Zakres pozycji" options={['Wszystkie pozycje', 'Aktualnie posiadane']} value={zakres} onChange={(z) => setZakres(z as FundZakres)} />
-          <Pills items={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
+          {Object.keys(okresy[zakres]).length > 3 ? (
+            <DropdownV10 label="Okres" options={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
+          ) : (
+            <Pills items={Object.keys(okresy[zakres])} value={okres} onChange={(o) => (setOkres(o), setHot(null))} />
+          )}
         </div>
       </div>
       <div className="corpWidgets fundAnalysis">
