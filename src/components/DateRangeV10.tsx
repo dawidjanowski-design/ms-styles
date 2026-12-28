@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMenuAlign } from './menuAlign';
+import { useTelefon } from './useTelefon';
 import { ChevronDown, ChevronRight } from '../icons/Feather';
 
 /* Nr 10: wybor okresu — gotowe zakresy po lewej, kalendarz po prawej.
@@ -111,13 +112,58 @@ function Month({
   );
 }
 
+/* Tryb miesieczny (analiza: wycena miesiac po miesiacu) — zamiast dni rok z 12 miesiacami. */
+const RZYM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const MIES_KROTKO = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'];
+const mIdx = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+export const fmtMies = (d: Date) => `${RZYM[d.getMonth()]} ${d.getFullYear()}`;
+
+function Year({ year, range, draftFrom, onPick, min, max }: { year: number; range: Range; draftFrom: Date | null; onPick: (d: Date) => void; min?: Date; max?: Date }) {
+  const from = mIdx(draftFrom ?? range.from);
+  const to = draftFrom ? null : mIdx(range.to);
+  return (
+    <div className="dateRange__month dateRange__year">
+      <div className="dateRange__monthName">{year}</div>
+      <div className="dateRange__grid dateRange__grid--mies">
+        {MIES_KROTKO.map((m, i) => {
+          const d = new Date(year, i, 1);
+          const k = mIdx(d);
+          const start = k === from;
+          const end = to !== null && k === to;
+          const inside = to !== null && k > from && k < to;
+          return (
+            <button
+              type="button"
+              key={m}
+              className={`dateRange__day ${start || end ? 'is-edge' : ''} ${inside ? 'is-in' : ''} ${start && to !== null ? 'is-start' : ''} ${end ? 'is-end' : ''}`}
+              disabled={(min && k < mIdx(min)) || (max && k > mIdx(max)) || undefined}
+              onClick={() => onPick(d)}
+            >
+              {m}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function DateRangeV10({
   today,
   wstecz = false,
   start = today,
   value,
   onChange,
+  presety,
+  miesiace = false,
+  min,
 }: {
+  /** wlasna lista gotowych zakresow (zamiast domyslnych w przod / wstecz) */
+  presety?: { label: string; from: Date; to: Date }[];
+  /** kalendarz miesiecy zamiast dni — dla danych miesiecznych (Analiza funduszy) */
+  miesiace?: boolean;
+  /** najwczesniejsza data do wyboru w kalendarzu */
+  min?: Date;
   today: Date;
   /** zakresy wstecz od dnia stanu (historia) zamiast w przod (przeplywy) */
   wstecz?: boolean;
@@ -127,10 +173,15 @@ export function DateRangeV10({
   value?: DateRangeValue;
   onChange?: (r: DateRangeValue) => void;
 }) {
-  const presets = wstecz ? PRESETS_WSTECZ : PRESETS;
+  const presets: Preset[] = presety
+    ? presety.map((p) => ({ label: p.label, range: () => [p.from, p.to] as [Date, Date] }))
+    : wstecz ? PRESETS_WSTECZ : PRESETS;
+  const pokaz = miesiace ? fmtMies : fmt;
+  /* Telefon pokazuje jeden rok (miesiac) — startuje od roku konca zakresu. */
+  const tel = useTelefon();
   const [open, setOpen] = useState(false);
   const [own, setOwn] = useState<Range>(() => {
-    const p = wstecz ? PRESETS_WSTECZ[3] : PRESETS[5];
+    const p = presety ? presets[0] : wstecz ? PRESETS_WSTECZ[3] : PRESETS[5];
     const [from, to] = p.range(today, start);
     return { from, to, preset: p.label };
   });
@@ -157,7 +208,7 @@ export function DateRangeV10({
   const otworz = () => {
     setDraft(range);
     setDraftFrom(null);
-    setView(new Date(range.from.getFullYear(), range.from.getMonth(), 1));
+    setView(miesiace ? new Date(range.to.getFullYear() - (tel ? 0 : 1), 0, 1) : new Date(range.from.getFullYear(), range.from.getMonth(), 1));
     setOpen((o) => !o);
   };
 
@@ -175,11 +226,14 @@ export function DateRangeV10({
     const [from, to] = p.range(today, start);
     setDraft({ from, to, preset: p.label });
     setDraftFrom(null);
-    setView(new Date(from.getFullYear(), from.getMonth(), 1));
+    if (!miesiace) setView(new Date(from.getFullYear(), from.getMonth(), 1));
   };
 
-  const next = new Date(view.getFullYear(), view.getMonth() + 1, 1);
-  const label = range.preset ?? `${fmt(range.from)} – ${fmt(range.to)}`;
+  const next = miesiace ? new Date(view.getFullYear() + 1, 0, 1) : new Date(view.getFullYear(), view.getMonth() + 1, 1);
+  const krok = (n: number) => setView(miesiace ? new Date(view.getFullYear() + n, 0, 1) : new Date(view.getFullYear(), view.getMonth() + n, 1));
+  const label = range.preset ?? `${pokaz(range.from)} – ${pokaz(range.to)}`;
+  const minD = min ?? (wstecz ? start : undefined);
+  const maxD = wstecz || miesiace ? today : undefined;
 
   return (
     <div className="acctFilter" ref={ref}>
@@ -194,7 +248,7 @@ export function DateRangeV10({
         <ChevronDown size={14} className="acctFilter__chev" />
       </button>
       {open && (
-        <div className={`acctFilter__menu dateRange ${wstecz ? 'dateRange--wstecz' : ''}`} role="dialog" aria-label="Wybierz okres">
+        <div className={`acctFilter__menu dateRange ${wstecz || presety ? 'dateRange--wstecz' : ''} ${miesiace ? 'dateRange--mies' : ''}`} role="dialog" aria-label="Wybierz okres">
           <div className="dateRange__body">
             <div className="dateRange__presets">
               {presets.map((p) => (
@@ -213,29 +267,40 @@ export function DateRangeV10({
                 <button
                   type="button"
                   className="dateRange__arrow dateRange__arrow--prev"
-                  aria-label="Poprzedni miesiąc"
-                  onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
+                  aria-label={miesiace ? 'Poprzedni rok' : 'Poprzedni miesiąc'}
+                  disabled={(miesiace && minD && view.getFullYear() <= minD.getFullYear()) || undefined}
+                  onClick={() => krok(-1)}
                 >
                   <ChevronRight size={16} />
                 </button>
                 <button
                   type="button"
                   className="dateRange__arrow"
-                  aria-label="Następny miesiąc"
-                  onClick={() => setView(next)}
+                  aria-label={miesiace ? 'Następny rok' : 'Następny miesiąc'}
+                  disabled={(miesiace && maxD && next.getFullYear() >= maxD.getFullYear()) || undefined}
+                  onClick={() => krok(1)}
                 >
                   <ChevronRight size={16} />
                 </button>
               </div>
               <div className="dateRange__months">
-                <Month year={view.getFullYear()} month={view.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={wstecz ? start : undefined} max={wstecz ? today : undefined} />
-                <Month year={next.getFullYear()} month={next.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={wstecz ? start : undefined} max={wstecz ? today : undefined} />
+                {miesiace ? (
+                  <>
+                    <Year year={view.getFullYear()} range={draft} draftFrom={draftFrom} onPick={pick} min={minD} max={maxD} />
+                    <Year year={next.getFullYear()} range={draft} draftFrom={draftFrom} onPick={pick} min={minD} max={maxD} />
+                  </>
+                ) : (
+                  <>
+                    <Month year={view.getFullYear()} month={view.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={minD} max={maxD} />
+                    <Month year={next.getFullYear()} month={next.getMonth()} range={draft} draftFrom={draftFrom} onPick={pick} min={minD} max={maxD} />
+                  </>
+                )}
               </div>
             </div>
           </div>
           <div className="acctFilter__foot dateRange__foot">
             <span className="dateRange__sum">
-              {draftFrom ? `${fmt(draftFrom)} – wybierz koniec` : `${fmt(draft.from)} – ${fmt(draft.to)}`}
+              {draftFrom ? `${pokaz(draftFrom)} – wybierz koniec` : `${pokaz(draft.from)} – ${pokaz(draft.to)}`}
             </span>
             <div className="dateRange__btns">
               <button type="button" className="acctFilter__link" onClick={() => setOpen(false)}>

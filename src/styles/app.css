@@ -5067,3 +5067,9 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioScreen .corpHead__scope .pills button[aria-pressed='true'] { color: #161618; }
   [data-v12] .fioScreen .corpHead__scope .pills__glide { top: 6px; height: 44px; background: #ffffff; box-shadow: none; }
 }
+
+/* Wybor okresu w trybie miesiecznym (Analiza FIO): dwa lata obok siebie, po 12 miesiecy w siatce 3 x 4. */
+.dateRange__grid--mies { grid-template-columns: repeat(3, 1fr); row-gap: 2px; }
+.dateRange__grid--mies .dateRange__day { width: auto; height: 40px; }
+.dateRange--mies .dateRange__month { width: 216px; }
+
