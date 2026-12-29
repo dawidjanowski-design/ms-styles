@@ -247,7 +247,7 @@ function PriceChart({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => voi
                 {etykieta(k)}
               </text>
             ))}
-            <g key={`${a}-${b}-${W}`} className="amChart2__lines">
+            <g key={`${a}-${b}`} className="amChart2__lines">
               <path d={pole} fill="url(#fundFill)" />
               <path d={linia} className="amChart2__st" />
             </g>
