@@ -29,6 +29,9 @@ export function FlowChartV10({
   animKey,
   gradientId = 'amCapFill',
   onZoom,
+  tip,
+  xLabel,
+  czas = false,
 }: {
   pts: FlowPkt[];
   ops: FlowOp[];
@@ -47,6 +50,12 @@ export function FlowChartV10({
   gradientId?: string;
   /** przyblizenie zaznaczonego zakresu: indeksy w `pts` */
   onZoom?: (a: number, b: number) => void;
+  /** wlasna zawartosc dymka pod kursorem (bez rzedu liczb); domyslnie wartosc, wplacone, wynik */
+  tip?: (i: number) => ReactNode;
+  /** podpis osi X */
+  xLabel?: (d: Date) => string;
+  /** os X wedlug dat (punkty w nierownych odstepach, np. tylko dni wyceny); domyslnie rowno co punkt */
+  czas?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const [hotOp, setHotOp] = useState<number | null>(null);
@@ -77,7 +86,10 @@ export function FlowChartV10({
   const pad = (hi - lo) * 0.08 || 1000;
   const yMin = Math.max(0, lo - pad);
   const yMax = hi + pad;
-  const x = (i: number) => P.l + (i / Math.max(1, n - 1)) * (W - P.l - P.r);
+  const t0 = pts[0].d.getTime();
+  const t1 = pts[n - 1].d.getTime();
+  const pos = pts.map((q, k) => (czas ? (q.d.getTime() - t0) / Math.max(1, t1 - t0) : k / Math.max(1, n - 1)));
+  const x = (i: number) => P.l + pos[i] * (W - P.l - P.r);
   const y = (v: number) => P.t + (1 - (v - yMin) / (yMax - yMin)) * (H - P.t - P.b);
 
   /* Wartosc skacze razem z kapitalem: w dniu wplaty linia wartosci tez idzie pionowo. */
@@ -104,7 +116,16 @@ export function FlowChartV10({
   }, [yMin, yMax, steps]);
   const dlugi = n > 300;
   const nLab = W < 640 ? 3 : 6;
-  const xLab = Array.from({ length: nLab }, (_, k) => Math.round((k / (nLab - 1)) * (n - 1)));
+  const xLab = czas
+    ? Array.from({ length: nLab }, (_, k) => {
+        const f = k / (nLab - 1);
+        let best = 0;
+        pos.forEach((v, j) => {
+          if (Math.abs(v - f) < Math.abs(pos[best] - f)) best = j;
+        });
+        return best;
+      }).filter((v, k, all) => all.indexOf(v) === k)
+    : Array.from({ length: nLab }, (_, k) => Math.round((k / (nLab - 1)) * (n - 1)));
 
   const zaznacz = drag && drag[0] !== drag[1] ? ([Math.min(...drag), Math.max(...drag)] as [number, number]) : null;
   const i = hover === null ? n - 1 : Math.min(hover, n - 1);
@@ -117,7 +138,14 @@ export function FlowChartV10({
   const idx = (cx: number) => {
     const r = svg.current!.getBoundingClientRect();
     const fx = ((cx - r.left) / r.width) * W;
-    return Math.max(0, Math.min(n - 1, Math.round(((fx - P.l) / (W - P.l - P.r)) * (n - 1))));
+    const f = (fx - P.l) / (W - P.l - P.r);
+    if (!czas) return Math.max(0, Math.min(n - 1, Math.round(f * (n - 1))));
+    /* najblizszy punkt; z dwoch w tym samym dniu (przed i po nabyciu) — ten po */
+    let best = 0;
+    pos.forEach((v, k) => {
+      if (Math.abs(v - f) <= Math.abs(pos[best] - f)) best = k;
+    });
+    return best;
   };
   const tipX = Math.min(Math.max(x(i), 130), W - 130);
 
@@ -215,7 +243,7 @@ export function FlowChartV10({
           ))}
           {xLab.map((k) => (
             <text key={k} x={x(k)} y={H - 8} className="amChart2__xl" textAnchor={k === 0 ? 'start' : k === n - 1 ? 'end' : 'middle'}>
-              {dlugi ? `${MIES[pts[k].d.getMonth()]} ${String(pts[k].d.getFullYear()).slice(2)}` : `${pts[k].d.getDate()} ${MIES[pts[k].d.getMonth()]}`}
+              {xLabel ? xLabel(pts[k].d) : dlugi ? `${MIES[pts[k].d.getMonth()]} ${String(pts[k].d.getFullYear()).slice(2)}` : `${pts[k].d.getDate()} ${MIES[pts[k].d.getMonth()]}`}
             </text>
           ))}
           {zaznacz && <rect x={x(zaznacz[0])} width={x(zaznacz[1]) - x(zaznacz[0])} y={P.t} height={H - P.t - P.b} className="amChart2__sel" />}
@@ -265,6 +293,8 @@ export function FlowChartV10({
         {/* Bez rzedu liczb: liczby dnia w dymku pod kursorem. */}
         {!stats && !tel && hover !== null && !op && !zaznacz && (
           <div className="amTip" style={{ left: tipX, top: Math.max(0, Math.min(y(p.val), y(p.kap)) - 104) }}>
+            {tip ? tip(i) : (
+            <>
             <span className="amTip__date">{dd(p.d)}</span>
             <span className="amTip__row">
               Wartość <strong>{kw(p.val)}</strong>
@@ -275,6 +305,8 @@ export function FlowChartV10({
             <span className="amTip__row">
               Wynik <strong>{kwZnak(wynik)}</strong>
             </span>
+            </>
+            )}
           </div>
         )}
       </div>
