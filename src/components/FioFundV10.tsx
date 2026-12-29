@@ -6,7 +6,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
 import { Amount } from './ui';
-import { ChevronDown } from '../icons/Feather';
+import { ChevronDown, Download } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ZlecenieFioOkno, ZlecenieMenu } from './FioV10';
 import { zl } from './kwota';
@@ -408,6 +408,74 @@ function Rejestry({ f }: { f: FioFund }) {
   );
 }
 
+/* ---------------------------------- o funduszu ---------------------------------- */
+
+function OFunduszu({ f }: { f: FioFund }) {
+  const p = FIO_DETAIL[f.id].produkt;
+  const proc = (v: number) => `${znak(v)}${pct1(Math.abs(v))}`;
+  const fakty: [string, string][] = [
+    ['TFI', f.tfi],
+    ['Subfundusz w', f.umbrella],
+    ['Ryzyko (SRI)', `${f.sri} / 7`],
+    ['Opłata za zarządzanie', p.oplata],
+    ['Minimalna wpłata', p.minWplata],
+    ['Wycena jednostek', p.wycenaCzestosc],
+    ['Działa od', p.start],
+  ];
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">O funduszu</h2>
+        </div>
+      </div>
+      <div className="corpCard">
+        <div className="fundInfo">
+        <div className="fundInfo__main">
+          <div className="fundInfo__block">
+            <span className="fundInfo__label">Polityka inwestycyjna</span>
+            <p className="fundInfo__text">{p.polityka}</p>
+          </div>
+          <dl className="fundInfo__facts">
+            {fakty.map(([l, v]) => (
+              <div className="fundInfo__fact" key={l}>
+                <dt>{l}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="fundInfo__side">
+          <div className="fundInfo__returns">
+            <div className="fundInfo__rRow fundInfo__rRow--head">
+              <span className="table__th">Stopa zwrotu</span>
+              <span className="table__th is-right">Fundusz</span>
+              <span className="table__th is-right">Benchmark</span>
+            </div>
+            {p.stopy.map((r) => (
+              <div className="fundInfo__rRow" key={r.okres}>
+                <span>{r.okres}</span>
+                <span className="is-right fundInfo__strong">{proc(r.fundusz)}</span>
+                <span className="is-right">{proc(r.benchmark)}</span>
+              </div>
+            ))}
+            <span className="fundInfo__bm">Benchmark: {p.benchmark}</span>
+          </div>
+          <div className="fundInfo__docs">
+            {p.dokumenty.map((dok) => (
+              <button type="button" className="btn btn--sm" key={dok}>
+                <Download size={14} />
+                {dok}
+              </button>
+            ))}
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () => void; onOpenFio: () => void }) {
   const f = FIO_FUNDS.find((x) => x.id === id) ?? FIO_FUNDS[0];
   const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
@@ -437,6 +505,7 @@ export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () =
           <Summary f={f} />
           <PriceChart f={f} onOpenOp={(nr) => document.getElementById(`op-${nr}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
           <Rejestry f={f} />
+          <OFunduszu f={f} />
         </div>
       </div>
       {okno && <ZlecenieFioOkno typ={okno} fundId={f.id} onClose={() => setOkno(null)} onDone={() => undefined} />}
