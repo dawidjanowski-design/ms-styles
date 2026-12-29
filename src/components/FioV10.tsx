@@ -187,7 +187,7 @@ function Summary() {
 /* Ekspozycja: udzial klas aktywow (akcyjne, mieszane, dluzne) albo poziomow ryzyka SRI w wartosci
    funduszy — szybki rzut na ryzyko portfela, gdy funduszy jest kilka albo kilkanascie (rozmowa
    z T. Milkosiem 28.12.2026). Przelacznik Klasy / Ryzyko w naglowku sekcji. */
-function Exposure() {
+export function Exposure() {
   const v = useContext(WidokCtx);
   const { wartosc } = v;
   const [widok, setWidok] = useState('Klasy');

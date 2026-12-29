@@ -107,7 +107,7 @@ const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'pa
 type OkresId = (typeof OKRESY)[number];
 const KONIEC = zDaty(FIO_PRICE_DATE);
 
-function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void }) {
+export function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void }) {
   const det = FIO_DETAIL[f.id];
   const { kw, kwZnak } = kwotaFunduszu(f);
   const k = FIO_KURS[fioWaluta(f)];

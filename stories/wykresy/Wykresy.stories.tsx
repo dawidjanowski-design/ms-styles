@@ -9,7 +9,9 @@ import { V10_ALLOCATION } from '../../src/data/portfolio';
 import { CORP_WIDGETS } from '../../src/data/corpV10';
 import { VIEWS } from '../../src/data/currencies';
 import { FundAnalysisV10 } from '../../src/components/FundAnalysisV10';
-import { FIO_ANALIZA } from '../../src/components/FioV10';
+import { Exposure, FIO_ANALIZA } from '../../src/components/FioV10';
+import { FundFlow } from '../../src/components/FioFundV10';
+import { FIO_FUNDS } from '../../src/data/fioV10';
 import { FIZ_ANALIZA } from '../../src/components/FizV10';
 
 /**
@@ -147,7 +149,7 @@ export const KursStrategiiTelefon: S = {
   ),
 };
 
-/** Wpłacony kapitał kontra wartość: linia schodkowa wpłat, linia wartości, pole wyniku, znaczniki operacji. */
+/** Wpłacony kapitał kontra wartość (`FlowChartV10`, wspólny dla strategii AM i ekranu funduszu): linia schodkowa wpłat, linia wartości, pole wyniku, znaczniki operacji. W dniu wpłaty obie linie skaczą pionowo razem ze znacznikiem. */
 export const WplaconeWartosc: S = {
   name: 'Wpłacone vs wartość',
   render: () => (
@@ -182,6 +184,48 @@ export const Sklad: S = {
         ]}
       />
     </Karta>
+  ),
+};
+
+/** Analiza FIO: siedem okresów, więc zamiast pigułek wybór z kalendarzem miesięcy (gotowe zakresy po lewej, własny zakres w kalendarzu — wtedy tylko zmiana wyceny, stopa zwrotu „—”). Stopa zwrotu i wynik rozbite na bieżące (fundusze w portfelu) i historyczne / zrealizowane (fundusze sprzedane); bez wyboru zakresu pozycji (`bezZakresu`). */
+export const AnalizaFIOKalendarz: S = {
+  name: 'Analiza funduszy — FIO (kalendarz, bieżąca i historyczna)',
+  render: () => (
+    <div className="fioScreen" style={{ maxWidth: 1280, minHeight: 760 }}>
+      <FundAnalysisV10 okresy={FIO_ANALIZA} start="12M" bezZakresu title="Analiza portfela" sub="zmiana wyceny jednostek miesiąc po miesiącu" />
+    </div>
+  ),
+};
+
+/** Ekspozycja portfela FIO: paski udziału (jak w strategii AM) z liczbą funduszy i kwotą. Przełącznik Klasy / Ryzyko w nagłówku sekcji: klasy aktywów albo poziomy SRI ze średnią w podtytule. */
+export const Ekspozycja: S = {
+  name: 'Ekspozycja — klasy aktywów / ryzyko SRI',
+  render: () => (
+    <div className="fioScreen" style={{ maxWidth: 1180 }}>
+      <Exposure />
+    </div>
+  ),
+};
+
+/** Wykres wpływów na ekranie funduszu (`FlowChartV10` z opcjami): punkty tylko w dni wyceny (`czas` — oś według dat), nad wykresem wycena jednostki, wartość i wynik od zakupu z dywidendami (`head`), znaczniki „+” to nabycia z numerem zlecenia w dymku. Przeciągnięcie zaznacza zakres → „Przybliż zakres” (okres „Inne”). */
+export const WplywyFunduszu: S = {
+  name: 'Wpływy funduszu (dni wyceny, przybliżenie)',
+  render: () => (
+    <div className="fioScreen fioFundScreen" style={{ maxWidth: 1240 }}>
+      <FundFlow f={FIO_FUNDS.find((f) => f.id === 'skarbiec')!} onOpenOp={() => {}} />
+    </div>
+  ),
+};
+
+/** Wpływy funduszu na telefonie: liczby w siatce (wynik w pełnym wierszu), wykres 220 px na całą szerokość, palec przesuwa dzień — bez zaznaczania zakresu. */
+export const WplywyFunduszuTelefon: S = {
+  name: 'Wpływy funduszu — telefon',
+  tags: ['!autodocs'],
+  parameters: TELEFON,
+  render: () => (
+    <div className="fioScreen fioFundScreen" style={{ padding: 16 }}>
+      <FundFlow f={FIO_FUNDS.find((f) => f.id === 'skarbiec')!} onOpenOp={() => {}} />
+    </div>
   ),
 };
 
