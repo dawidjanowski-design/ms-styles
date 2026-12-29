@@ -5105,3 +5105,19 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fioGrp__row--fund.is-link { cursor: pointer; }
 .fioGrp__row--fund.is-link:hover { background: var(--row-hover); }
 .fioGrp__row--fund.is-link:hover .fioGrp__fund { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Ekran funduszu FIO: wycena jednostki z momentami zakupu i dywidend. */
+.fioFundScreen .amChart2 { cursor: default; }
+.fundMark { cursor: pointer; outline: none; }
+.fundMark__hit { fill: transparent; }
+.fundMark__dot { stroke: #ffffff; stroke-width: 2; transition: r 0.15s var(--ease); }
+.fundMark--buy .fundMark__dot { fill: var(--value-strong); }
+.fundMark--div .fundMark__dot { fill: #ffffff; stroke: var(--value-strong); stroke-width: 2; }
+.fundMark.is-on .fundMark__dot { r: 8; }
+.fundLeg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.fundLeg--buy { background: var(--value-strong); }
+.fundLeg--div { border: 2px solid var(--value-strong); box-sizing: border-box; }
+.fioFundScreen .amChart2__st { stroke: var(--c-fio); }
+.fioFundScreen .amChart2__stopA { stop-color: var(--c-fio); }
+.fioFundScreen .amChart2__stopB { stop-color: var(--c-fio); }
+.fioFundScreen .amChart2__dotSt, .fioFundScreen .amDot--st { fill: var(--c-fio); background: var(--c-fio); }
