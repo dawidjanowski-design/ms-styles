@@ -4663,7 +4663,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .amScreen .amCap__hint { margin-left: 0; align-self: end; }
   [data-v12] .amScreen .amCap__pick { display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
   [data-v12] .amScreen .amCap__pick strong { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  [data-v12] .amScreen .amCap__svg { height: 220px; }
 }
 
 /* ---------- RWD (telefon, nr 13): Asset Management — ekspozycja i oplaty ----------
@@ -5144,7 +5143,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioFundScreen .amCap__stat .amStat__label { white-space: nowrap; }
   [data-v12] .fioFundScreen .amCap__hint { grid-column: 1 / -1; margin-left: 0; }
   [data-v12] .fioFundScreen .amCap__hint:empty, [data-v12] .fioFundScreen .amCap__hint:not(:has(*)):is(:empty) { display: none; }
-  [data-v12] .fioFundScreen .amCap__svg { height: 220px; }
   [data-v12] .fioFundScreen .amLegend { flex-wrap: wrap; gap: 8px 20px; }
   [data-v12] .fioFundScreen .amLegend__hint { display: none !important; }
 }

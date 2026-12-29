@@ -14,7 +14,6 @@ export type FlowOp = { i: number; date: string; label: string; value: number; su
 
 const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 export const dd = (d: Date) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-const H = 280;
 const P = { l: 8, r: 64, t: 16, b: 30 };
 
 export function FlowChartV10({
@@ -82,6 +81,9 @@ export function FlowChartV10({
     setDrag(null);
   }
 
+  /* Telefon: nizszy wykres rysowany w tej wysokosci (nie skalowany CSS-em), na cala szerokosc. */
+  const tel = useTelefon();
+  const H = tel ? 220 : 280;
   const n = pts.length;
   const vals = pts.flatMap((p) => [p.kap, p.val]);
   const lo = Math.min(...vals);
@@ -137,7 +139,6 @@ export function FlowChartV10({
   const op = hotOp === null ? null : ops[hotOp];
   /* Telefon: bez dymka — stukniecie w znacznik wplaty/wyplaty pokazuje ja w miejscu podpisu okresu
      pod liczbami; drugie stukniecie (lub inny okres) chowa. */
-  const tel = useTelefon();
   const idx = (cx: number) => {
     const r = svg.current!.getBoundingClientRect();
     const fx = ((cx - r.left) / r.width) * W;
