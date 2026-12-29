@@ -238,7 +238,7 @@ function PriceChart({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => voi
               <g key={t}>
                 <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="amChart2__grid" />
                 <text x={W - PAD.r + 10} y={y(t) + 4} className="amChart2__yl">
-                  {zl(t)}
+                  {zl(t / FIO_KURS[fioWaluta(f)])}
                 </text>
               </g>
             ))}
