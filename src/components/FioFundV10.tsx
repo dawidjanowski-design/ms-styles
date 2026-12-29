@@ -530,7 +530,7 @@ export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () =
   const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
   const [nowe, setNowe] = useState<FioOrder[]>([]);
   return (
-    <div className="screenOuter fioFundScreen">
+    <div className="screenOuter fioScreen fioFundScreen">
       <div className="screen">
         <div className="content content--airy">
           <Breadcrumbs
