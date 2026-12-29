@@ -100,7 +100,7 @@ function Summary() {
           <Amount int={calosc} dec={`,${dec} PLN`} className="resultCard__amount" />
         </div>
         <span className="resultCard__note resultCard__note--left">
-          {FIZ_SUMMARY.share} · wycena certyfikatów na {FIZ_SUMMARY.priceDate}
+          {FIZ_SUMMARY.share}
         </span>
       </div>
       <div className="divider" />
