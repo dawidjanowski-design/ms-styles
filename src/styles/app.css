@@ -5129,3 +5129,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fundOps .opsRow { grid-template-columns: 110px 170px minmax(0, 2fr) 140px 150px 120px; }
 .fundOps .opsRow__muted { color: var(--muted); font-variant-numeric: tabular-nums; }
 .fundOps .opsRow:target, .fundOps .opsRow.is-flash { background: var(--row-hover); }
+
+/* ---------- RWD (telefon, nr 13): ekran funduszu FIO — Twoje srodki w okresie ----------
+   Jak w strategii AM: okresy na cala szerokosc, liczby w siatce 2 kolumn (wynik w pelnym wierszu),
+   wykres nizszy, bez podpowiedzi o przeciaganiu (na telefonie palec przesuwa dzien). */
+@media (max-width: 767px) {
+  [data-v12] .fioFundScreen .corpSection__actions .pills { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  [data-v12] .fioFundScreen .corpSection__actions .pills button { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+  [data-v12] .fioFundScreen .amCap { padding: 20px; }
+  [data-v12] .fioFundScreen .amCap__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; align-items: start; }
+  [data-v12] .fioFundScreen .amCap__stat:nth-child(3) { grid-column: 1 / -1; }
+  [data-v12] .fioFundScreen .amCap__num { font-size: clamp(15px, 4.6vw, 18px); white-space: nowrap; }
+  [data-v12] .fioFundScreen .amCap__stat .amStat__label { white-space: nowrap; }
+  [data-v12] .fioFundScreen .amCap__hint { grid-column: 1 / -1; margin-left: 0; }
+  [data-v12] .fioFundScreen .amCap__hint:empty, [data-v12] .fioFundScreen .amCap__hint:not(:has(*)):is(:empty) { display: none; }
+  [data-v12] .fioFundScreen .amCap__svg { height: 220px; }
+  [data-v12] .fioFundScreen .amLegend { flex-wrap: wrap; gap: 8px 20px; }
+  [data-v12] .fioFundScreen .amLegend__hint { display: none !important; }
+}
