@@ -3,8 +3,9 @@
    i sekcje zawezone do jednego funduszu. Rozmowa z T. Milkosiem 28.12.2026: klient ma widziec,
    kiedy i po jakiej cenie kupil, numer zlecenia i dane samego produktu. */
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Amount, Pills, RollText } from './ui';
+import { useMemo, useState } from 'react';
+import { Amount, Pills } from './ui';
+import { FlowChartV10, dd, type FlowOp, type FlowPkt } from './FlowChartV10';
 import { ChevronDown, Download } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
 import { OpStatus, OpType } from './OpsBitsV10';
@@ -89,7 +90,6 @@ function Summary({ f }: { f: FioFund }) {
 /* ------------------------- wycena jednostki z momentami zakupu ------------------------- */
 
 const RZYM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 const naDate = (m: string) => {
   const [mc, rok] = m.split(' ');
   return new Date(Number(rok), RZYM.indexOf(mc), 1);
@@ -104,56 +104,38 @@ const pozycja = (d: Date) => {
   const i = FIO_MIESIACE.findIndex((m) => { const x = naDate(m); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth(); });
   return Math.max(0, i - 1 + d.getDate() / 31);
 };
-/* „Twoje srodki w okresie” jak w strategii AM (AmFlowV10): wartosc kontra wplacone netto,
-   pole miedzy nimi to wynik, znaczniki na linii wplat to nabycia. Do tego przyblizenie jak
-   w „Kursie strategii” (AmChartV10): przeciagniecie zaznacza zakres, „Przybliz zakres”. */
-const P = { l: 8, r: 72, t: 16, b: 30 };
-const H = 280;
+/* Wartosc kontra wplacone — wspolny wykres wplywow (FlowChartV10) jak w strategii AM, bez rzedu
+   liczb (sa w karcie wartosci powyzej), z przyblizeniem zakresu. Znaczniki „+” to nabycia. */
 const OKRESY = ['6M', 'YTD', '1R', 'Od początku', 'Inne'] as const;
 type OkresId = (typeof OKRESY)[number];
 const KONIEC = zDaty(FIO_PRICE_DATE);
-const dd = (d: Date) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-
-type Pkt = { d: Date; kap: number; val: number };
-type Op = { i: number; date: string; label: string; value: number; nr: string };
 
 function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void }) {
   const det = FIO_DETAIL[f.id];
   const { kw, kwZnak } = kwotaFunduszu(f);
   const k = FIO_KURS[fioWaluta(f)];
-  /* Dzienne punkty od pierwszego zakupu: wycena z miesiecznej linii, jednostki i koszt z nabyc. */
-  const wszystko: Pkt[] = useMemo(() => {
-    const out: Pkt[] = [];
+  /* Dzienne punkty (dni robocze) od pierwszego zakupu: wycena z miesiecznej linii, jednostki i koszt
+     z nabyc. Skala tak, by ostatni dzien dawal wartosc z karty (jednostki x wycena po zaokragleniu). */
+  const wszystko: FlowPkt[] = useMemo(() => {
     const naLinii = (d: Date) => {
       const xx = pozycja(d);
       const i = Math.floor(xx);
       return det.ceny[i] + (det.ceny[Math.min(i + 1, det.ceny.length - 1)] - det.ceny[i]) * (xx - i);
     };
+    const skala = fioValue(f) / (fioUnits(f) * f.price);
+    const out: FlowPkt[] = [];
     for (let d = zDaty(det.nabycia[0].wycena); d <= KONIEC; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
       if (d.getDay() === 0 || d.getDay() === 6) continue;
-      const kupione = det.nabycia.filter((n) => zDaty(n.wycena) <= d);
-      const units = kupione.reduce((t, n) => t + n.units, 0);
-      const kap = kupione.reduce((t, n) => t + n.units * n.price, 0);
-      out.push({ d, kap, val: units * (d.getTime() === KONIEC.getTime() ? f.price : naLinii(d)) });
+      const kupione = det.nabycia.filter((x) => zDaty(x.wycena) <= d);
+      const units = kupione.reduce((t, x) => t + x.units, 0);
+      const kap = Math.round(kupione.reduce((t, x) => t + x.units * x.price, 0) * 100) / 100;
+      const cena = d.getTime() === KONIEC.getTime() ? f.price : naLinii(d);
+      out.push({ d, kap, val: Math.round(units * cena * skala * 100) / 100 });
     }
     return out;
   }, [f, det]);
   const [okres, setOkres] = useState<OkresId>('Od początku');
   const [inne, setInne] = useState<[number, number] | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
-  const [hotOp, setHotOp] = useState<number | null>(null);
-  const [drag, setDrag] = useState<[number, number] | null>(null);
-  const [W, setW] = useState(1000);
-  const box = useRef<HTMLDivElement>(null);
-  const svg = useRef<SVGSVGElement>(null);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   const [a, b] = useMemo((): [number, number] => {
     const last = wszystko.length - 1;
     if (okres === 'Inne' && inne) return inne;
@@ -165,45 +147,17 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
     return [Math.max(0, wszystko.findIndex((q) => q.d >= start)), last];
   }, [wszystko, okres, inne]);
   const pts = wszystko.slice(a, b + 1);
-  const n = pts.length;
-  const ops: Op[] = det.nabycia
-    .map((x) => ({ i: pts.findIndex((q) => q.d >= zDaty(x.wycena)), date: x.wycena, label: `Nabycie ${jedn(x.units)} po ${kw(x.price)} · ${x.account}`, value: x.units * x.price, nr: x.nr }))
-    .filter((o) => o.i > 0 || (o.i === 0 && a === 0));
-
-  const vals = pts.flatMap((q) => [q.kap, q.val]);
-  const lo = Math.min(...vals);
-  const hi = Math.max(...vals);
-  const pad = (hi - lo) * 0.08 || 1000;
-  const yMin = Math.max(0, lo - pad);
-  const yMax = hi + pad;
-  const x = (i: number) => P.l + (i / Math.max(1, n - 1)) * (W - P.l - P.r);
-  const y = (v: number) => P.t + (1 - (v - yMin) / (yMax - yMin)) * (H - P.t - P.b);
-  const liniaVal = pts.map((q, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(q.val).toFixed(1)}`).join('');
-  const liniaKap = pts.map((q, i) => (i ? `L${x(i).toFixed(1)},${y(pts[i - 1].kap).toFixed(1)}L${x(i).toFixed(1)},${y(q.kap).toFixed(1)}` : `M${x(0)},${y(q.kap).toFixed(1)}`)).join('');
-  const pole = `${liniaVal}${[...pts].map((q, i) => ({ q, i })).reverse().map(({ q, i }) => `L${x(i).toFixed(1)},${y(q.kap).toFixed(1)}`).join('')}Z`;
-  const krok = [1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000].find((st) => (yMax - yMin) / st <= 5) ?? 100000;
-  const ticks: number[] = [];
-  for (let v = Math.ceil(yMin / krok) * krok; v <= yMax; v += krok) ticks.push(v);
+  const ops: FlowOp[] = det.nabycia
+    .map((x) => ({
+      i: pts.findIndex((q) => q.d >= zDaty(x.wycena)),
+      date: x.wycena,
+      label: `Nabycie ${jedn(x.units)} po ${kw(x.price)} · ${x.account}`,
+      sub: `Zlecenie ${x.nr}`,
+      value: x.units * x.price,
+      onClick: () => onOpenOp(x.nr),
+    }))
+    .filter((o) => o.i >= 0 && (o.i > 0 || a === 0));
   const tys = (v: number) => (v / k >= 1000 ? `${Math.round(v / k / 1000)} tys.` : zl(v / k));
-  const nLab = 6;
-  const xLab = Array.from({ length: nLab }, (_, j) => Math.round((j / (nLab - 1)) * (n - 1)));
-  const etykieta = (d: Date) => (n > 300 ? `${MIES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` : `${d.getDate()} ${MIES[d.getMonth()]}`);
-
-  const idx = (cx: number) => {
-    const r = svg.current!.getBoundingClientRect();
-    const fx = ((cx - r.left) / r.width) * W;
-    return Math.max(0, Math.min(n - 1, Math.round(((fx - P.l) / (W - P.l - P.r)) * (n - 1))));
-  };
-  const zaznacz = drag && drag[0] !== drag[1] ? ([Math.min(...drag), Math.max(...drag)] as [number, number]) : null;
-  const i = hover === null ? n - 1 : Math.min(hover, n - 1);
-  const q = pts[i];
-  let opis = { val: q.val, kap: q.kap, tytul: hover === null ? 'dziś' : `na ${dd(q.d)}` };
-  if (zaznacz) opis = { val: pts[zaznacz[1]].val, kap: pts[zaznacz[1]].kap, tytul: `na ${dd(pts[zaznacz[1]].d)}` };
-  const wynik = opis.val - opis.kap;
-  const spokoj = hover === null && !zaznacz;
-  const L = (t: string) => (spokoj ? <RollText text={t} /> : t);
-  const op = hotOp === null ? null : ops[hotOp];
-  const reset = () => (setHover(null), setHotOp(null), setDrag(null));
 
   return (
     <section className="corpSection">
@@ -211,7 +165,7 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
         <div className="corpSection__text">
           <h2 className="sectionTitle">Twoje środki w okresie</h2>
           <p className="corpHead__sub">
-            {dd(pts[0].d)} – {dd(pts[n - 1].d)}
+            {dd(pts[0].d)} – {dd(pts[pts.length - 1].d)}
           </p>
         </div>
         <div className="corpSection__actions">
@@ -220,160 +174,26 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
             value={okres}
             onChange={(v) => {
               const o = v as OkresId;
-              reset();
               if (o === 'Inne' && !inne) setInne([Math.max(0, wszystko.length - 130), wszystko.length - 1]);
               setOkres(o);
             }}
           />
         </div>
       </div>
-      <div className="acctCard amCard amCap">
-        <div className="amCap__stats" aria-live="polite">
-          <div className="amCap__stat">
-            <span className="amStat__label">
-              <i className="amCap__key amCap__key--val" />
-              Wartość {opis.tytul}
-            </span>
-            <span className="amCap__num">{L(kw(opis.val))}</span>
-          </div>
-          <div className="amCap__stat">
-            <span className="amStat__label">
-              <i className="amCap__key amCap__key--kap" />
-              Wpłacone
-            </span>
-            <span className="amCap__num">{L(kw(opis.kap))}</span>
-          </div>
-          <div className="amCap__stat">
-            <span className="amStat__label">
-              <i className={`amCap__key amCap__key--area ${wynik < 0 ? 'is-neg' : ''}`} />
-              Wynik
-            </span>
-            <span className={`amCap__num ${wynik >= 0 ? 'otTone--pos' : 'otTone--neg'}`}>{L(kwZnak(wynik))}</span>
-          </div>
-          <span className="amCap__hint">{zaznacz ? `${dd(pts[zaznacz[0]].d)} – ${dd(pts[zaznacz[1]].d)}` : hover === null ? `wycena jednostki ${kw(f.price)}` : ' '}</span>
-        </div>
-        <div className="amChartBox" ref={box}>
-          <svg
-            ref={svg}
-            className="amChart2 amCap__svg"
-            width={W}
-            height={H}
-            viewBox={`0 0 ${W} ${H}`}
-            role="img"
-            tabIndex={0}
-            aria-label={`Wpłacone ${kw(pts[n - 1].kap)}, wartość ${kw(pts[n - 1].val)}. Strzałki przesuwają dzień.`}
-            onPointerMove={(e) => {
-              const j = idx(e.clientX);
-              setHover(j);
-              if (drag && e.buttons) setDrag([drag[0], j]);
-            }}
-            onPointerDown={(e) => {
-              if ((e.target as Element).closest('.amCap__op')) return;
-              const j = idx(e.clientX);
-              (e.target as Element).setPointerCapture?.(e.pointerId);
-              setDrag([j, j]);
-            }}
-            onPointerUp={() => drag && drag[0] === drag[1] && setDrag(null)}
-            onPointerLeave={(e) => {
-              if (!e.buttons) setHover(null);
-              setHotOp(null);
-            }}
-            onKeyDown={(e) => {
-              const st = e.shiftKey ? 5 : 1;
-              if (e.key === 'ArrowLeft') setHover(Math.max(0, (hover ?? n - 1) - st));
-              else if (e.key === 'ArrowRight') setHover(Math.min(n - 1, (hover ?? n - 1) + st));
-              else if (e.key === 'Escape') reset();
-              else return;
-              e.preventDefault();
-            }}
-          >
-            <defs>
-              <linearGradient id="fundCapFill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" className="amCap__stopA" />
-                <stop offset="100%" className="amCap__stopB" />
-              </linearGradient>
-            </defs>
-            {ticks.map((t) => (
-              <g key={t}>
-                <line x1={P.l} x2={W - P.r} y1={y(t)} y2={y(t)} className="amChart2__grid" />
-                <text x={W - P.r + 10} y={y(t) + 4} className="amChart2__yl">
-                  {tys(t)}
-                </text>
-              </g>
-            ))}
-            {xLab.map((j, m) => (
-              <text key={j} x={x(j)} y={H - 8} className="amChart2__xl" textAnchor={m === 0 ? 'start' : m === nLab - 1 ? 'end' : 'middle'}>
-                {etykieta(pts[j].d)}
-              </text>
-            ))}
-            {zaznacz && <rect x={x(zaznacz[0])} width={x(zaznacz[1]) - x(zaznacz[0])} y={P.t} height={H - P.t - P.b} className="amChart2__sel" />}
-            <g key={`${a}-${b}`} className="amChart2__lines">
-              <path d={pole} fill="url(#fundCapFill)" />
-              <path d={liniaKap} className="amCap__kap" />
-              <path d={liniaVal} className="amCap__val" />
-            </g>
-            {hover !== null && !zaznacz && (
-              <g>
-                <line x1={x(i)} x2={x(i)} y1={P.t} y2={H - P.b} className="amChart2__vline" />
-                <line x1={x(i)} x2={x(i)} y1={y(q.val)} y2={y(q.kap)} className="amCap__gap" />
-                <circle cx={x(i)} cy={y(q.kap)} r={4} className="amCap__dotKap" />
-                <circle cx={x(i)} cy={y(q.val)} r={5} className="amCap__dotVal" />
-              </g>
-            )}
-            {ops.map((o, j) => (
-              <g
-                key={o.nr}
-                className={`amCap__op ${hotOp === j ? 'is-hot' : ''}`}
-                tabIndex={0}
-                role="button"
-                aria-label={`${o.date}: ${o.label}, ${kwZnak(o.value)}`}
-                onPointerEnter={() => setHotOp(j)}
-                onPointerLeave={() => setHotOp(null)}
-                onFocus={() => setHotOp(j)}
-                onBlur={() => setHotOp(null)}
-                onClick={() => onOpenOp(o.nr)}
-                onKeyDown={(e) => e.key === 'Enter' && onOpenOp(o.nr)}
-              >
-                <circle cx={x(o.i)} cy={y(pts[o.i].kap)} r={14} className="amCap__opHit" />
-                <circle cx={x(o.i)} cy={y(pts[o.i].kap)} r={9} className="amCap__opDot" />
-                <text x={x(o.i)} y={y(pts[o.i].kap) + 4} textAnchor="middle" className="amCap__opSign">
-                  +
-                </text>
-              </g>
-            ))}
-          </svg>
-          {op && (
-            <div className="amTip amCap__tip" style={{ left: Math.min(Math.max(x(op.i), 150), W - 150), top: Math.max(0, y(pts[op.i].kap) - 108) }}>
-              <span className="amTip__date">{op.date} · wycena</span>
-              <span>{op.label}</span>
-              <span className="amTip__date">Zlecenie {op.nr}</span>
-              <strong className="otTone--pos">{kwZnak(op.value)}</strong>
-            </div>
-          )}
-        </div>
-        <div className="amLegend">
-          {zaznacz ? (
-            <span className="amLegend__actions">
-              <button type="button" className="btn btn--sm" onClick={() => setDrag(null)}>
-                Wyczyść
-              </button>
-              <button
-                type="button"
-                className="btn btn--sm"
-                onClick={() => {
-                  setInne([a + zaznacz[0], a + zaznacz[1]]);
-                  setOkres('Inne');
-                  reset();
-                }}
-              >
-                Przybliż zakres
-              </button>
-            </span>
-          ) : (
-            <span className="amLegend__hint">Przeciągnij po wykresie, aby przybliżyć zakres</span>
-          )}
-        </div>
-      </div>
+      <FlowChartV10
+        pts={pts}
+        ops={ops}
+        kw={kw}
+        kwZnak={kwZnak}
+        tick={tys}
+        steps={[1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000]}
+        animKey={`${a}-${b}`}
+        gradientId="fundCapFill"
+        onZoom={(za, zb) => {
+          setInne([a + za, a + zb]);
+          setOkres('Inne');
+        }}
+      />
     </section>
   );
 }
