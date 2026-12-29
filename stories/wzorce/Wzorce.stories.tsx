@@ -6,6 +6,7 @@ import { CorpBondsV10 } from '../../src/components/CorpBondsV10';
 import { OperacjeV10 } from '../../src/components/OperacjeV10';
 import { FizV10 } from '../../src/components/FizV10';
 import { FioV10 } from '../../src/components/FioV10';
+import { FioFundV10 } from '../../src/components/FioFundV10';
 import { AmListaV10 } from '../../src/components/AmListaV10';
 import { SkarbBondsV10 } from '../../src/components/SkarbBondsV10';
 import { AmStrategiaV10 } from '../../src/components/AmStrategiaV10';
@@ -127,7 +128,7 @@ export const FunduszeZamkniete: StoryObj = {
   ),
 };
 
-/** Fundusze Inwestycyjne Otwarte (wireframe B06): jednostki z wyceną dzienną, zlecenia w realizacji, zmiana wyceny zamiast odsetek. */
+/** Fundusze Inwestycyjne Otwarte (wireframe B06, uzupełnione po rozmowie z T. Miłkosiem 28.12.2026): karta wartości ze średnim ryzykiem SRI, licznikiem TFI i kaflem dywidend; przełącznik walut; ekspozycja Klasy / Ryzyko; analiza z kalendarzem miesięcy i stopą bieżącą / historyczną; struktura jako tabela z grupami (klasy → fundusze, wiersz funduszu prowadzi do ekranu funduszu); „Nowe zlecenie” jako przycisk z listą. */
 export const FunduszeOtwarte: StoryObj = {
   name: 'Fundusze Inwestycyjne Otwarte',
   render: () => (
@@ -146,6 +147,29 @@ export const FunduszeOtwarteTelefon: StoryObj = {
     <>
       <AppHeader active="Portfel" styleId="10" client="dj" />
       <FioV10 onBack={() => {}} />
+    </>
+  ),
+};
+
+/** Ekran funduszu FIO (wejście z wiersza funduszu w Strukturze): karta wartości (wpłacone, wynik od zakupu, średnia cena nabycia, wycena jednostki), wykres wpływów w dni wyceny z nabyciami i przybliżeniem, rejestry i nabycia (tabela z grupami, numer zlecenia), zlecenia w realizacji, „O funduszu” z dokumentami pod przyciskiem z listą, historia operacji z numerem zlecenia. */
+export const EkranFunduszu: StoryObj = {
+  name: 'Fundusz FIO — ekran funduszu',
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FioFundV10 id="generali" onBack={() => {}} onOpenFio={() => {}} />
+    </>
+  ),
+};
+
+/** Ekran funduszu na telefonie: okruszki jako powrót do funduszy otwartych, „Nowe zlecenie” na całą szerokość, kafle 2×2, wykres 220 px z liczbami w siatce, rejestry jako lista z numerem zlecenia, „O funduszu” w jednej kolumnie, historia z kwotą, numerem i statusem po prawej. */
+export const EkranFunduszuTelefon: StoryObj = {
+  name: 'Fundusz FIO — ekran funduszu, telefon',
+  parameters: TELEFON,
+  render: () => (
+    <>
+      <AppHeader active="Portfel" styleId="10" client="dj" />
+      <FioFundV10 id="generali" onBack={() => {}} onOpenFio={() => {}} />
     </>
   ),
 };
