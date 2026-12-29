@@ -12,7 +12,8 @@ import { GroupTableV10, type GroupItem, type GroupRow } from '../../src/componen
  * - Pozycja może prowadzić dalej (`onOpen`): cały wiersz jest linkiem, hover podświetla tło.
  * - Telefon: lista — tytuł i wartość w pierwszej linii, `meta` (skrót parametrów) i wynik w drugiej, `meta2` w trzeciej.
  *
- * Używają: Struktura portfela FIO (klasy aktywów → fundusze), ekran funduszu (rachunki → nabycia).
+ * Używają: Struktura portfela FIO (klasy aktywów → fundusze), Struktura portfela FIZ (fundusz → serie certyfikatów),
+ * ekran funduszu FIO (rachunki → nabycia).
  */
 const meta: Meta = { title: 'Dane/Tabela z grupami', parameters: { layout: 'padded' } };
 export default meta;
@@ -156,6 +157,56 @@ export const RachunkiNabycia: S = {
             },
           ]}
           sum={{ key: 'razem', title: 'Razem', cells: [null, '4 206,100 j.', '96,02 PLN'], meta: '4 206,100 j. · śr. 96,02 PLN', value: '420 610,00 PLN', res: { main: '+4,2%', sub: '+16 941,96 PLN' } }}
+        />
+      </div>
+    );
+  },
+};
+
+/** Fundusz → serie certyfikatów (Struktura portfela FIZ): cztery kolumny parametrów, komórka w dwóch liniach (`fioGrp__stack`: wycena z datą, wykup z częstotliwością); seria ma własną cenę nabycia i wynik. */
+export const FunduszSerie: S = {
+  name: 'Fundusz → serie (FIZ, komórki w dwóch liniach)',
+  render: function Render() {
+    const [open, setOpen] = useState<string[]>(['fok']);
+    const stos = (a: string, b: string) => (
+      <span className="fioGrp__stack">
+        {a}
+        <span className="fioGrp__sub">{b}</span>
+      </span>
+    );
+    const seria = (key: string, nazwa: string, data: string, szt: string, cena: string, wartosc: string, proc: string, kwota: string): GroupRow => ({
+      key,
+      title: nazwa,
+      sub: `nabyta ${data}`,
+      cells: [szt, cena, '1 432,20 PLN', null],
+      meta: `${szt} po ${cena}`,
+      value: wartosc,
+      res: { main: proc, sub: kwota },
+    });
+    return (
+      <div style={{ maxWidth: 1180 }}>
+        <GroupTableV10
+          className="fizGrp"
+          cols="minmax(0, 1fr) 90px 120px 130px 120px 140px 130px 16px"
+          head={['Fundusz / seria', 'Certyfikaty', 'Cena nabycia', 'Wycena certyfikatu', 'Najbliższy wykup', 'Wartość bieżąca', 'Wynik od zakupu']}
+          open={open}
+          onToggle={(k) => setOpen((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]))}
+          groups={[
+            {
+              key: 'fok',
+              title: 'Fundusz Obligacji Korporacyjnych FIZ',
+              sub: 'serie B i D · Główny',
+              cells: ['120 szt.', stos('1 282,20 PLN', 'średnio'), stos('1 432,20 PLN', '30.09.2026'), stos('31.12.2026', 'co kwartał')],
+              meta: '120 szt. · wykup 31.12.2026',
+              value: '171 864,00 PLN',
+              res: { main: '+11,7%', sub: '+18 000,00 PLN' },
+              rows: [
+                seria('b', 'Seria B', '15.03.2024', '70 szt.', '1 250,00 PLN', '100 254,00 PLN', '+14,6%', '+12 754,00 PLN'),
+                seria('d', 'Seria D', '10.10.2025', '50 szt.', '1 327,28 PLN', '71 610,00 PLN', '+7,9%', '+5 246,00 PLN'),
+              ],
+            },
+          ]}
+          sum={{ key: 'razem', title: 'Razem', cells: ['120 szt.', null, null, null], meta: '1 fundusz · 120 szt.', value: '171 864,00 PLN', res: { main: '+11,7%', sub: '+18 000,00 PLN' } }}
         />
       </div>
     );

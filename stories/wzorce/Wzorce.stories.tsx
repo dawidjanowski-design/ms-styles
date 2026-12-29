@@ -117,7 +117,7 @@ export const HistoriaOperacji: StoryObj = {
   ),
 };
 
-/** Fundusze Inwestycyjne Zamknięte (wireframe B07): akcja klasy „Złóż żądanie wykupu” obok zakresu rachunków, okna wykupu zamiast zapadalności, dochody zamiast odsetek. */
+/** Fundusze Inwestycyjne Zamknięte (wireframe B07, uzupełnione po rozmowie z T. Miłkosiem 28.12.2026): karta wartości z kaflem „Dochody 12M” (tylko fundusz wypłacający); analiza z kalendarzem miesięcy i stopą bieżącą / historyczną; struktura jako tabela z grupami — fundusz rozwija się do serii certyfikatów (cena nabycia i wynik każdej serii); okna wykupu jak wcześniej. */
 export const FunduszeZamkniete: StoryObj = {
   name: 'Fundusze Inwestycyjne Zamknięte',
   render: () => (
@@ -174,7 +174,7 @@ export const EkranFunduszuTelefon: StoryObj = {
   ),
 };
 
-/** FIZ na telefonie: jak FIO; „Złóż żądanie wykupu” na całą szerokość, okna wykupu jako lista z trzema datami. */
+/** FIZ na telefonie: jak FIO; „Złóż żądanie wykupu” na całą szerokość, kafel dochodów w pełnym wierszu, struktura jako lista (fundusz → serie), okna wykupu jako lista z trzema datami. */
 export const FunduszeZamknieteTelefon: StoryObj = {
   name: 'Fundusze Inwestycyjne Zamknięte — telefon',
   parameters: TELEFON,

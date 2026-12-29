@@ -239,12 +239,12 @@ export const AnalizaFIO: S = {
   ),
 };
 
-/** Ten sam komponent z dwiema seriami: zmiana wyceny certyfikatów (raz na kwartał) i jaśniejsze dochody ułożone na niej; legenda w prawym górnym rogu. */
+/** Ten sam komponent z dwiema seriami: zmiana wyceny certyfikatów (raz na kwartał) i jaśniejsze dochody ułożone na niej; legenda w prawym górnym rogu. Jak FIO: siedem okresów z kalendarzem miesięcy, stopa i wynik rozbite na bieżące (certyfikaty w portfelu) i historyczne (fundusze wykupione). */
 export const AnalizaFIZ: S = {
   name: 'Analiza funduszy — FIZ (dwie serie)',
   render: () => (
     <div className="fizScreen" style={{ maxWidth: 1280 }}>
-      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" bezZakresu title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
     </div>
   ),
 };
@@ -256,7 +256,7 @@ export const AnalizaFIZTelefon: S = {
   parameters: TELEFON,
   render: () => (
     <div className="fizScreen" style={{ padding: 16 }}>
-      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" bezZakresu title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
     </div>
   ),
 };
