@@ -61,11 +61,11 @@ function okresFiz(range: string, n: number, irr: string, posiadane = false): Fun
     value: plnZnak(zmiana + doch),
     irr,
     result: plnZnak(zmiana + doch + zreal),
-    resultSub: posiadane ? 'posiadane certyfikaty, bez wykupionych' : 'wycena, dochody i wykupy',
+    resultSub: posiadane ? 'posiadane certyfikaty, bez wykupionych' : 'fundusze w portfelu i wykupione',
     parts: [
-      { label: 'Zmiana wyceny certyfikatów', value: plnZnak(zmiana) },
-      { label: 'Dochody wypłacone przez fundusze', value: plnZnak(doch) },
-      ...(posiadane ? [] : [{ label: 'Zrealizowany przy wykupach', value: plnZnak(FIZ_REALIZED) }]),
+      { label: posiadane ? 'Zmiana wyceny certyfikatów' : 'Bieżący — zmiana wyceny certyfikatów', value: plnZnak(zmiana) },
+      { label: posiadane ? 'Dochody wypłacone przez fundusze' : 'Bieżący — dochody wypłacone', value: plnZnak(doch) },
+      ...(posiadane ? [] : [{ label: 'Zrealizowany — fundusze wykupione', value: plnZnak(FIZ_REALIZED) }]),
     ],
   };
 }
@@ -94,6 +94,15 @@ export const FIZ_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
     'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR_HELD['Od początku'], true),
   },
 };
+
+/* Stopa zwrotu rozdzielona jak na FIO (T. Milkos, 28.12.2026): biezaca na certyfikatach w portfelu
+   i historyczna na funduszach wykupionych (Rockbridge FIZ, z pozycji zamknietych), obok lacznej. */
+for (const [k, w] of Object.entries(FIZ_ANALIZA['Wszystkie pozycje'])) {
+  w.irrParts = [
+    { label: 'Bieżąca — certyfikaty w portfelu', value: FIZ_ANALIZA['Aktualnie posiadane'][k].irr },
+    { label: 'Historyczna — fundusze wykupione', value: `+${FIZ_CLOSED[0].irr}` },
+  ];
+}
 
 function Summary() {
   const [calosc, dec] = zl(wartosc).split(',');
@@ -561,6 +570,7 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <FundAnalysisV10
             okresy={FIZ_ANALIZA}
             start="12M"
+            bezZakresu
             title="Zmiana wyceny i dochody"
             sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
           />
