@@ -5157,3 +5157,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioFundScreen .fundReg .fioGrp__meta--2 { grid-row: 3; grid-column: 1 / -1; }
   [data-v12] .fioFundScreen .fundReg .fioGrp__meta { white-space: normal; }
 }
+
+/* ---------- RWD (telefon, nr 13): ekran funduszu FIO — O funduszu w jednej kolumnie ---------- */
+@media (max-width: 767px) {
+  [data-v12] .fioFundScreen .fundInfo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  [data-v12] .fioFundScreen .fundInfo__facts { gap: 12px 16px; }
+  [data-v12] .fioFundScreen .fundInfo__side { order: -1; }
+  [data-v12] .fioFundScreen .fundInfo__rRow { grid-template-columns: minmax(0, 1fr) 84px 84px; }
+  [data-v12] .fioFundScreen .fundInfo__docs { display: grid; grid-template-columns: minmax(0, 1fr); }
+  [data-v12] .fioFundScreen .fundInfo__docs .btn { justify-content: center; }
+}
