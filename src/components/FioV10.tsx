@@ -5,6 +5,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMenuAlign } from './menuAlign';
+import { GroupTableV10 } from './GroupTableV10';
 import { Check, ChevronDown, ChevronRight, Download, Maximize2 } from '../icons/Feather';
 import { FundsFullTable, type FullCol } from './FundsFullTableV10';
 import { Amount, Pills } from './ui';
@@ -294,83 +295,42 @@ function Structure({ scope, onOpenFund }: { scope: ReactNode; onOpenFund?: (id: 
           </button>
         </div>
       </div>
-      <div className="corpCard corpShell fioGrp">
-        <div className="corpShell__inner">
-          <div className="fioGrp__row fioGrp__row--head">
-            <span className="table__th">Klasa / fundusz</span>
-            <span className="table__th is-right">Ryzyko</span>
-            <span className="table__th is-right">Udział</span>
-            <span className="table__th is-right">Wartość bieżąca</span>
-            <span className="table__th is-right">Wynik 12M</span>
-            <span />
-          </div>
-          {grupy.map((g) => {
-            const open = otwarte.includes(g.k);
-            return (
-              <div className={`fioGrp__group${open ? ' is-open' : ''}`} key={g.k}>
-                <button type="button" className="fioGrp__row fioGrp__row--class" aria-expanded={open} onClick={() => przelacz(g.k)}>
-                  <span className="fioGrp__title">
-                    <span className="fioGrp__name">{g.k}</span>
-                    <span className="fioGrp__sub">{funduszeOdm(g.fs.length)}</span>
-                  </span>
-                  <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)}</span>
-                  <span className="fioGrp__cell">{pct1((g.value / wartosc) * 100)}</span>
-                  <span className="fioGrp__meta">{`${funduszeOdm(g.fs.length)} · ${sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10)} · ${pct1((g.value / wartosc) * 100)}`}</span>
-                  <span className="fioGrp__val">{v.kw(g.value)}</span>
-                  <span className="fioGrp__res">
-                    {procZnak(g.wynik, g.value)}
-                    <span className="fioGrp__sub">{v.kwZnak(g.wynik)}</span>
-                  </span>
-                  <span className="fioGrp__chev" aria-hidden="true">
-                    <ChevronDown size={16} />
-                  </span>
-                </button>
-                {open &&
-                  g.fs.map((f: FioFund) => (
-                    <div
-                      className={`fioGrp__row fioGrp__row--fund ${onOpenFund ? 'is-link' : ''}`}
-                      key={f.id}
-                      role={onOpenFund ? 'link' : undefined}
-                      tabIndex={onOpenFund ? 0 : undefined}
-                      onClick={onOpenFund && (() => onOpenFund(f.id))}
-                      onKeyDown={onOpenFund && ((e) => e.key === 'Enter' && onOpenFund(f.id))}
-                    >
-                      <span className="fioGrp__title">
-                        <span className="fioGrp__fund">{f.name}</span>
-                        <span className="fioGrp__sub">
-                          {f.tfi} · {f.accounts.map((x) => x.name).join(', ')}
-                        </span>
-                      </span>
-                      <span className="fioGrp__cell">{sri1(f.sri)}</span>
-                      <span className="fioGrp__cell">{pct1((fioValue(f) / wartosc) * 100)}</span>
-                      <span className="fioGrp__meta">{`${sri1(f.sri)} · ${pct1((fioValue(f) / wartosc) * 100)}`}</span>
-                      <span className="fioGrp__val">{v.kw(fioValue(f))}</span>
-                      <span className="fioGrp__res">
-                        {procZnak(f.result12m, fioValue(f))}
-                        <span className="fioGrp__sub">{v.kwZnak(f.result12m)}</span>
-                      </span>
-                      <span />
-                    </div>
-                  ))}
-              </div>
-            );
-          })}
-        </div>
-        <div className="corpShell__foot">
-          <div className="fioGrp__row fioGrp__row--sum">
-            <span className="fioGrp__name">Razem</span>
-            <span className="fioGrp__cell">{sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10)}</span>
-            <span className="fioGrp__cell">100,0%</span>
-            <span className="fioGrp__meta">{`${sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10)} · 100,0%`}</span>
-            <span className="fioGrp__val">{v.kw(wartosc)}</span>
-            <span className="fioGrp__res">
-              {procZnak(wynik12m, wartosc)}
-              <span className="fioGrp__sub">{v.kwZnak(wynik12m)}</span>
-            </span>
-            <span />
-          </div>
-        </div>
-      </div>
+      <GroupTableV10
+        head={['Klasa / fundusz', 'Ryzyko', 'Udział', 'Wartość bieżąca', 'Wynik 12M']}
+        open={otwarte}
+        onToggle={przelacz}
+        groups={grupy.map((g) => {
+          const sri = sri1(Math.round(fioSriSrednie(g.fs) * 10) / 10);
+          const udzial = pct1((g.value / wartosc) * 100);
+          return {
+            key: g.k,
+            title: g.k,
+            sub: funduszeOdm(g.fs.length),
+            cells: [sri, udzial],
+            meta: `${funduszeOdm(g.fs.length)} · ${sri} · ${udzial}`,
+            value: v.kw(g.value),
+            res: { main: procZnak(g.wynik, g.value), sub: v.kwZnak(g.wynik) },
+            rows: g.fs.map((f: FioFund) => ({
+              key: f.id,
+              title: f.name,
+              sub: `${f.tfi} · ${f.accounts.map((x) => x.name).join(', ')}`,
+              cells: [sri1(f.sri), pct1((fioValue(f) / wartosc) * 100)],
+              meta: `${sri1(f.sri)} · ${pct1((fioValue(f) / wartosc) * 100)}`,
+              value: v.kw(fioValue(f)),
+              res: { main: procZnak(f.result12m, fioValue(f)), sub: v.kwZnak(f.result12m) },
+              onOpen: onOpenFund && (() => onOpenFund(f.id)),
+            })),
+          };
+        })}
+        sum={{
+          key: 'razem',
+          title: 'Razem',
+          cells: [sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10), '100,0%'],
+          meta: `${sri1(Math.round(fioSriSrednie(v.funds) * 10) / 10)} · 100,0%`,
+          value: v.kw(wartosc),
+          res: { main: procZnak(wynik12m, wartosc), sub: v.kwZnak(wynik12m) },
+        }}
+      />
     </section>
   );
 }

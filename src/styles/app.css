@@ -5012,7 +5012,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* FIO — Struktura portfela pogrupowana wg klasy aktywow; wiersz klasy rozwija fundusze. */
 .fioGrp__row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 90px 80px 160px 150px 16px;
+  display: grid; grid-template-columns: var(--grp-cols, minmax(0, 1fr) 90px 80px 160px 150px 16px);
   align-items: center; gap: 16px; width: 100%; padding: 14px 20px;
   border: 0; border-bottom: 1px solid var(--divider); background: transparent;
   font: inherit; font-size: 13px; color: var(--ink); text-align: left; font-variant-numeric: tabular-nums;
@@ -5105,7 +5105,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fioGrp__row--fund.is-link { cursor: pointer; }
 .fioGrp__row--fund.is-link:hover { background: var(--row-hover); }
 
-.fundReg .fioGrp__row { grid-template-columns: minmax(0, 1fr) 110px 130px 130px 150px 150px 16px; }
 
 /* Ekran funduszu FIO: „O funduszu” — polityka i parametry po lewej, stopy zwrotu i dokumenty po prawej. */
 .fundInfo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; }

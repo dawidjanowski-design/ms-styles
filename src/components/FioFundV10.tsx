@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMenuAlign } from './menuAlign';
+import { GroupTableV10 } from './GroupTableV10';
 import { Amount, Pills, RollText } from './ui';
 import { FlowChartV10, dd, type FlowOp, type FlowPkt } from './FlowChartV10';
 import { ChevronDown, Download } from '../icons/Feather';
@@ -250,92 +251,49 @@ function Rejestry({ f }: { f: FioFund }) {
           <h2 className="sectionTitle">Rejestry i nabycia</h2>
         </div>
       </div>
-      <div className="corpCard corpShell fioGrp fundReg">
-        <div className="corpShell__inner">
-          <div className="fioGrp__row fioGrp__row--head">
-            <span className="table__th">Rachunek / nabycie</span>
-            <span className="table__th is-right">Data wyceny</span>
-            <span className="table__th is-right">Jednostki</span>
-            <span className="table__th is-right">Cena nabycia</span>
-            <span className="table__th is-right">Wartość bieżąca</span>
-            <span className="table__th is-right">Wynik od zakupu</span>
-            <span />
-          </div>
-          {f.accounts.map((r) => {
-            const nab = d.nabycia.filter((n) => n.account === r.name);
-            const k = fioKoszt(d, r.name);
-            const open = otwarte.includes(r.name);
-            return (
-              <div className={`fioGrp__group${open ? ' is-open' : ''}`} key={r.name}>
-                <button
-                  type="button"
-                  className="fioGrp__row fioGrp__row--class"
-                  aria-expanded={open}
-                  onClick={() => setOtwarte((o) => (o.includes(r.name) ? o.filter((x) => x !== r.name) : [...o, r.name]))}
-                >
-                  <span className="fioGrp__title">
-                    <span className="fioGrp__name">{r.name}</span>
-                    <span className="fioGrp__sub">
-                      {nab.length} {nab.length === 1 ? 'nabycie' : 'nabycia'} · od {nab[0]?.wycena}
-                    </span>
-                  </span>
-                  <span className="fioGrp__cell" />
-                  <span className="fioGrp__cell">{jedn(r.units)}</span>
-                  <span className="fioGrp__cell">{kw(k / r.units)}</span>
-                  <span className="fioGrp__meta">{`${nab.length} ${nab.length === 1 ? 'nabycie' : 'nabycia'} · ${jedn(r.units)}`}</span>
-                  <span className="fioGrp__val">{kw(r.value)}</span>
-                  <span className="fioGrp__res">
-                    {proc(r.value - k, k)}
-                    <span className="fioGrp__sub">{kwZnak(r.value - k)}</span>
-                  </span>
-                  <span className="fioGrp__chev" aria-hidden="true">
-                    <ChevronDown size={16} />
-                  </span>
-                </button>
-                {open &&
-                  nab.map((n) => {
-                    const kn = n.units * n.price;
-                    const wn = n.units * f.price;
-                    return (
-                      <div className="fioGrp__row fioGrp__row--fund" key={n.nr}>
-                        <span className="fioGrp__title">
-                          <span className="fioGrp__fund">Nabycie {n.date}</span>
-                          <span className="fioGrp__sub">Zlecenie {n.nr}</span>
-                        </span>
-                        <span className="fioGrp__cell">{n.wycena}</span>
-                        <span className="fioGrp__cell">{jedn(n.units)}</span>
-                        <span className="fioGrp__cell">{kw(n.price)}</span>
-                        <span className="fioGrp__meta">{`${jedn(n.units)} po ${kw(n.price)}`}</span>
-                        <span className="fioGrp__meta fioGrp__meta--2">{`Zlecenie ${n.nr} · wycena ${n.wycena}`}</span>
-                        <span className="fioGrp__val">{kw(wn)}</span>
-                        <span className="fioGrp__res">
-                          {proc(wn - kn, kn)}
-                          <span className="fioGrp__sub">{kwZnak(wn - kn)}</span>
-                        </span>
-                        <span />
-                      </div>
-                    );
-                  })}
-              </div>
-            );
-          })}
-        </div>
-        <div className="corpShell__foot">
-          <div className="fioGrp__row fioGrp__row--sum">
-            <span className="fioGrp__name">Razem</span>
-            <span className="fioGrp__cell" />
-            <span className="fioGrp__cell">{jedn(fioUnits(f))}</span>
-            <span className="fioGrp__cell">{kw(koszt / fioUnits(f))}</span>
-            <span className="fioGrp__meta">{`${jedn(fioUnits(f))} · śr. ${kw(koszt / fioUnits(f))}`}</span>
-            <span className="fioGrp__val">{kw(wartosc)}</span>
-            <span className="fioGrp__res">
-              {proc(wartosc - koszt, koszt)}
-              <span className="fioGrp__sub">{kwZnak(wartosc - koszt)}</span>
-            </span>
-            <span />
-          </div>
-        </div>
-      </div>
+      <GroupTableV10
+        className="fundReg"
+        cols="minmax(0, 1fr) 110px 130px 130px 150px 150px 16px"
+        head={['Rachunek / nabycie', 'Data wyceny', 'Jednostki', 'Cena nabycia', 'Wartość bieżąca', 'Wynik od zakupu']}
+        open={otwarte}
+        onToggle={(key) => setOtwarte((o) => (o.includes(key) ? o.filter((x) => x !== key) : [...o, key]))}
+        groups={f.accounts.map((r) => {
+          const nab = d.nabycia.filter((n) => n.account === r.name);
+          const k = fioKoszt(d, r.name);
+          const ile = `${nab.length} ${nab.length === 1 ? 'nabycie' : 'nabycia'}`;
+          return {
+            key: r.name,
+            title: r.name,
+            sub: `${ile} · od ${nab[0]?.wycena}`,
+            cells: [null, jedn(r.units), kw(k / r.units)],
+            meta: `${ile} · ${jedn(r.units)}`,
+            value: kw(r.value),
+            res: { main: proc(r.value - k, k), sub: kwZnak(r.value - k) },
+            rows: nab.map((n) => {
+              const kn = n.units * n.price;
+              const wn = n.units * f.price;
+              return {
+                key: n.nr,
+                title: `Nabycie ${n.date}`,
+                sub: `Zlecenie ${n.nr}`,
+                cells: [n.wycena, jedn(n.units), kw(n.price)],
+                meta: `${jedn(n.units)} po ${kw(n.price)}`,
+                meta2: `Zlecenie ${n.nr} · wycena ${n.wycena}`,
+                value: kw(wn),
+                res: { main: proc(wn - kn, kn), sub: kwZnak(wn - kn) },
+              };
+            }),
+          };
+        })}
+        sum={{
+          key: 'razem',
+          title: 'Razem',
+          cells: [null, jedn(fioUnits(f)), kw(koszt / fioUnits(f))],
+          meta: `${jedn(fioUnits(f))} · śr. ${kw(koszt / fioUnits(f))}`,
+          value: kw(wartosc),
+          res: { main: proc(wartosc - koszt, koszt), sub: kwZnak(wartosc - koszt) },
+        }}
+      />
     </section>
   );
 }
