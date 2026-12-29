@@ -32,6 +32,7 @@ export function FlowChartV10({
   tip,
   xLabel,
   czas = false,
+  head,
 }: {
   pts: FlowPkt[];
   ops: FlowOp[];
@@ -56,6 +57,8 @@ export function FlowChartV10({
   xLabel?: (d: Date) => string;
   /** os X wedlug dat (punkty w nierownych odstepach, np. tylko dni wyceny); domyslnie rowno co punkt */
   czas?: boolean;
+  /** wlasny rzad liczb nad wykresem (zamiast wartosc / wplacone / wynik); i = punkt pod kursorem albo ostatni */
+  head?: (i: number, kursor: boolean) => ReactNode;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const [hotOp, setHotOp] = useState<number | null>(null);
@@ -152,7 +155,12 @@ export function FlowChartV10({
   return (
     <div className="acctCard amCard amCap">
       {/* Liczby przewijaja sie przy zmianie okresu; pod kursorem zmieniaja sie bez animacji. */}
-      {stats && (
+      {head && (
+        <div className="amCap__stats" aria-live="polite">
+          {head(i, hover !== null)}
+        </div>
+      )}
+      {stats && !head && (
         <div className="amCap__stats" aria-live="polite">
           <div className="amCap__stat">
             <span className="amStat__label">
@@ -291,7 +299,7 @@ export function FlowChartV10({
           </div>
         )}
         {/* Bez rzedu liczb: liczby dnia w dymku pod kursorem. */}
-        {!stats && !tel && hover !== null && !op && !zaznacz && (
+        {!stats && !head && !tel && hover !== null && !op && !zaznacz && (
           <div className="amTip" style={{ left: tipX, top: Math.max(0, Math.min(y(p.val), y(p.kap)) - 104) }}>
             {tip ? tip(i) : (
             <>
