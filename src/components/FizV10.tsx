@@ -4,7 +4,7 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, Download, Maximize2 } from '../icons/Feather';
-import { Amount, Pills } from './ui';
+import { Amount } from './ui';
 import { Breadcrumbs } from './Breadcrumbs';
 import { AccountFilterV10, type AccountOption } from './AccountFilterV10';
 import { DropdownV10 } from './DropdownV10';
@@ -19,7 +19,8 @@ import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
-import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_IRR_HELD, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizValue, type FizFund } from '../data/fizV10';
+import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_IRR_HELD, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizSerie, fizValue, type FizFund } from '../data/fizV10';
+import { GroupTableV10 } from './GroupTableV10';
 
 const TITLE = 'Fundusze Inwestycyjne Zamknięte';
 const pln = (v: number) => `${zl(v)} PLN`;
@@ -132,70 +133,82 @@ function Summary() {
   );
 }
 
+/* Struktura portfela: fundusz rozwija sie do serii certyfikatow (rozmowa z T. Milkosiem 28.12.2026 —
+   klient czesto ma kilka serii tego samego funduszu i chce widziec wynik kazdej). Tabela z grupami
+   jak na FIO; wartosc i wynik od zakupu w osobnych kolumnach zamiast przelacznika. */
+const procOd = (wyn: number, koszt: number) => {
+  const v = koszt > 0 ? (wyn / koszt) * 100 : 0;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1).replace('.', ',')}%`;
+};
+const stos = (a: ReactNode, b: ReactNode) => (
+  <span className="fioGrp__stack">
+    {a}
+    <span className="fioGrp__sub">{b}</span>
+  </span>
+);
+
 function Structure({ scope }: { scope: ReactNode }) {
-  const [miara, setMiara] = useState('Wartość');
   const [full, setFull] = useState(false);
-  const wynik = miara === 'Wynik';
   const wiersze = [...FIZ_FUNDS].sort((a, b) => fizValue(b) - fizValue(a));
-  const suma = wynik ? wartosc - koszt : wartosc;
+  const [otwarte, setOtwarte] = useState<string[]>([]);
+  const wszystkie = otwarte.length === wiersze.length;
   return (
     <section className="corpSection">
       <FizFullTableV10 open={full} onClose={() => setFull(false)} scope={scope} title={TITLE} />
       <div className="corpSection__head">
         <div className="corpSection__text">
           <h2 className="sectionTitle">Struktura portfela</h2>
+          <span className="corpNote">fundusze i serie certyfikatów</span>
         </div>
         <div className="corpSection__actions">
-          <Pills items={['Wartość', 'Wynik']} value={miara} onChange={setMiara} />
+          <button type="button" className="btn" onClick={() => setOtwarte(wszystkie ? [] : wiersze.map((f) => f.id))}>
+            {wszystkie ? 'Zwiń wszystkie' : 'Rozwiń wszystkie'}
+          </button>
           <button type="button" className="btn" onClick={() => setFull(true)}>
             <Maximize2 size={14} />
             Pełna tabela
           </button>
         </div>
       </div>
-      <div className="corpCard corpShell strV13">
-        <div className="corpShell__inner">
-          <div className="seriesTable">
-            <div className="seriesRow seriesRow--head">
-              <span className="table__th">Fundusz</span>
-              <span className="table__th is-right">Wycena certyfikatu</span>
-              <span className="table__th is-right">Najbliższy wykup</span>
-              <span className="table__th is-right">{wynik ? 'Wynik od zakupu' : 'Wartość bieżąca'}</span>
-              <span />
-            </div>
-            {wiersze.map((f: FizFund) => (
-              <div className="seriesRow is-static" key={f.id}>
-                <span className="seriesRow__titleBlock">
-                  <span className="seriesRow__name">{f.name}</span>
-                  <span className="seriesRow__sub">
-                    {f.series} · {f.count} szt. · {f.account}
-                  </span>
-                </span>
-                <span className="seriesRow__cell seriesRow__cell--stack">
-                  {pln(f.price)}
-                  <span className="seriesRow__cellSub">{f.priceDate}</span>
-                </span>
-                <span className="seriesRow__cell seriesRow__cell--stack">
-                  {f.window}
-                  <span className="seriesRow__cellSub">{f.frequency}</span>
-                </span>
-                <span className="seriesRow__value">{wynik ? plnZnak(fizValue(f) - f.cost) : pln(fizValue(f))}</span>
-                <span className="seriesRow__chev" aria-hidden="true" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="corpShell__foot">
-          <div className="corpShell__row strV13__foot">
-            <span className="corpNote">
-              {funduszeOdm(FIZ_FUNDS.length)} · {certyfikaty} certyfikatów
-            </span>
-            <span className="corpNote strV13__sum strV13__sum--value">
-              Suma <strong>{wynik ? plnZnak(suma) : pln(suma)}</strong>
-            </span>
-          </div>
-        </div>
-      </div>
+      <GroupTableV10
+        className="fizGrp"
+        cols="minmax(0, 1fr) 90px 120px 130px 120px 140px 130px 16px"
+        head={['Fundusz / seria', 'Certyfikaty', 'Cena nabycia', 'Wycena certyfikatu', 'Najbliższy wykup', 'Wartość bieżąca', 'Wynik od zakupu']}
+        open={otwarte}
+        onToggle={(k) => setOtwarte((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]))}
+        groups={wiersze.map((f: FizFund) => {
+          const serie = fizSerie(f);
+          return {
+            key: f.id,
+            title: f.name,
+            sub: `${f.series} · ${f.account}`,
+            cells: [`${f.count} szt.`, stos(pln(f.cost / f.count), 'średnio'), stos(pln(f.price), f.priceDate), stos(f.window, f.frequency)],
+            meta: `${f.count} szt. · wykup ${f.window}`,
+            value: pln(fizValue(f)),
+            res: { main: procOd(fizValue(f) - f.cost, f.cost), sub: plnZnak(fizValue(f) - f.cost) },
+            rows: serie.map((sr) => {
+              const wart = Math.round(sr.count * f.price * 100) / 100;
+              return {
+                key: `${f.id}-${sr.name}`,
+                title: sr.name.charAt(0).toUpperCase() + sr.name.slice(1),
+                sub: sr.date ? `nabyta ${sr.date}` : f.account,
+                cells: [`${sr.count} szt.`, pln(sr.cost / sr.count), pln(f.price), null],
+                meta: `${sr.count} szt. po ${pln(sr.cost / sr.count)}`,
+                value: pln(wart),
+                res: { main: procOd(wart - sr.cost, sr.cost), sub: plnZnak(wart - sr.cost) },
+              };
+            }),
+          };
+        })}
+        sum={{
+          key: 'razem',
+          title: 'Razem',
+          cells: [`${certyfikaty} szt.`, null, null, null],
+          meta: `${funduszeOdm(FIZ_FUNDS.length)} · ${certyfikaty} szt.`,
+          value: pln(wartosc),
+          res: { main: procOd(wartosc - koszt, koszt), sub: plnZnak(wartosc - koszt) },
+        }}
+      />
     </section>
   );
 }

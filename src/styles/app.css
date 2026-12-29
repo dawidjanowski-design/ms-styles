@@ -5038,21 +5038,21 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* ---------- RWD (telefon, nr 13): FIO — Struktura portfela w grupach jako lista ---------- */
 @media (max-width: 767px) {
-  [data-v12] .fioScreen .corpSection:has(.fioGrp) > .corpSection__head .btn:has(svg) { display: none; }
-  [data-v12] .fioScreen .fioGrp__row--head { display: none; }
-  [data-v12] .fioScreen .fioGrp__row { grid-template-columns: minmax(0, 1fr) auto 16px; row-gap: 4px; column-gap: 12px; padding: 14px 16px; align-items: start; }
-  [data-v12] .fioScreen .fioGrp__row--fund { padding-left: 28px; }
-  [data-v12] .fioScreen .fioGrp__row--sum { padding-top: 14px; padding-bottom: 14px; }
-  [data-v12] .fioScreen .fioGrp__title,
-  [data-v12] .fioScreen .fioGrp__row--sum .fioGrp__name { grid-column: 1; grid-row: 1; }
-  [data-v12] .fioScreen .fioGrp__val { grid-column: 2; grid-row: 1; }
-  [data-v12] .fioScreen .fioGrp__chev { grid-column: 3; grid-row: 1; }
-  [data-v12] .fioScreen .fioGrp__cell { display: none; }
-  [data-v12] .fioScreen .fioGrp__meta { display: block; grid-row: 2; grid-column: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  [data-v12] .fioScreen .fioGrp__row--class .fioGrp__sub,
-  [data-v12] .fioScreen .fioGrp__row--fund .fioGrp__title .fioGrp__sub { display: none; }
-  [data-v12] .fioScreen .fioGrp__res { grid-row: 2; grid-column: 2; flex-direction: row; justify-content: flex-end; gap: 6px; }
-  [data-v12] .fioScreen .fioGrp__res .fioGrp__sub { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .corpSection:has(.fioGrp) > .corpSection__head .btn:has(svg) { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--head { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row { grid-template-columns: minmax(0, 1fr) auto 16px; row-gap: 4px; column-gap: 12px; padding: 14px 16px; align-items: start; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--fund { padding-left: 28px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--sum { padding-top: 14px; padding-bottom: 14px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__title,
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--sum .fioGrp__name { grid-column: 1; grid-row: 1; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__val { grid-column: 2; grid-row: 1; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__chev { grid-column: 3; grid-row: 1; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__cell { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__meta { display: block; grid-row: 2; grid-column: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--class .fioGrp__sub,
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__row--fund .fioGrp__title .fioGrp__sub { display: none; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__res { grid-row: 2; grid-column: 2; flex-direction: row; justify-content: flex-end; gap: 6px; }
+  [data-v12] :is(.fioScreen, .fizScreen) .fioGrp__res .fioGrp__sub { display: none; }
 }
 
 /* ---------- RWD (telefon, nr 13): FIO — waluty w ciemnej belce na dole, jak w Obligacjach ---------- */
@@ -5178,3 +5178,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioFundScreen .fundOps .opsRow > :nth-child(5) { grid-column: 2; grid-row: 3; text-align: right; }
   [data-v12] .fioFundScreen .fundOps .opsRow > :nth-child(6) { grid-column: 2; grid-row: 4; justify-self: end; }
 }
+
+/* Tabela z grupami: komorka w dwoch liniach (FIZ: wycena z data, wykup z czestotliwoscia). */
+.fioGrp__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
