@@ -3,12 +3,12 @@
    i sekcje zawezone do jednego funduszu. Rozmowa z T. Milkosiem 28.12.2026: klient ma widziec,
    kiedy i po jakiej cenie kupil, numer zlecenia i dane samego produktu. */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMenuAlign } from './menuAlign';
+import { useMemo, useState } from 'react';
 import { GroupTableV10 } from './GroupTableV10';
+import { MenuButtonV10 } from './MenuButtonV10';
 import { Amount, Pills, RollText } from './ui';
 import { FlowChartV10, dd, type FlowOp, type FlowPkt } from './FlowChartV10';
-import { ChevronDown, Download } from '../icons/Feather';
+import { Download } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
 import { OpStatus, OpType } from './OpsBitsV10';
 import { ZlecenieFioOkno, ZlecenieMenu } from './FioV10';
@@ -302,39 +302,7 @@ function Rejestry({ f }: { f: FioFund }) {
 
 /* Dokumenty funduszu (KID, karta, prospekt…) pod jednym przyciskiem z lista, w naglowku sekcji. */
 function DokumentyMenu({ dokumenty }: { dokumenty: string[] }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useMenuAlign(ref, open);
-  useEffect(() => {
-    if (!open) return;
-    const out = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', out);
-    document.addEventListener('keydown', key);
-    return () => {
-      document.removeEventListener('mousedown', out);
-      document.removeEventListener('keydown', key);
-    };
-  }, [open]);
-  return (
-    <div className="acctFilter docsMenu" ref={ref}>
-      <button type="button" className="btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Download size={14} />
-        Dokumenty
-        <ChevronDown size={14} className="acctFilter__chev" />
-      </button>
-      {open && (
-        <div className="acctFilter__menu dropV10 docsMenu__menu" role="menu" aria-label="Dokumenty funduszu">
-          {dokumenty.map((d) => (
-            <button type="button" role="menuitem" key={d} className="dropV10__item" onClick={() => setOpen(false)}>
-              <Download size={14} />
-              {d}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <MenuButtonV10 label="Dokumenty" icon={<Download size={14} />} className="docsMenu" items={dokumenty.map((d) => ({ key: d, label: d, icon: <Download size={14} /> }))} />;
 }
 
 function OFunduszu({ f }: { f: FioFund }) {
