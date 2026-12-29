@@ -5034,6 +5034,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fioGrp__chev { display: flex; justify-content: flex-end; color: var(--chev); transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1); }
 .fioGrp__group.is-open .fioGrp__chev { transform: rotate(180deg); }
 .fioGrp__meta { display: none; }
+.fioGrp__meta--2 { display: none; }
 
 /* ---------- RWD (telefon, nr 13): FIO — Struktura portfela w grupach jako lista ---------- */
 @media (max-width: 767px) {
@@ -5146,4 +5147,13 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioFundScreen .amCap__svg { height: 220px; }
   [data-v12] .fioFundScreen .amLegend { flex-wrap: wrap; gap: 8px 20px; }
   [data-v12] .fioFundScreen .amLegend__hint { display: none !important; }
+}
+
+/* ---------- RWD (telefon, nr 13): ekran funduszu FIO — Rejestry i nabycia jako lista ----------
+   Jak Struktura portfela FIO: nazwa i wartosc w pierwszej linii, jednostki i cena w drugiej;
+   przy nabyciu zostaje numer zlecenia pod nazwa. */
+@media (max-width: 767px) {
+  [data-v12] .fioFundScreen .fundReg .fioGrp__row { grid-template-columns: minmax(0, 1fr) auto 16px; }
+  [data-v12] .fioFundScreen .fundReg .fioGrp__meta--2 { grid-row: 3; grid-column: 1 / -1; }
+  [data-v12] .fioFundScreen .fundReg .fioGrp__meta { white-space: normal; }
 }

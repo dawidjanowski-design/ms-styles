@@ -281,6 +281,7 @@ function Rejestry({ f }: { f: FioFund }) {
                   <span className="fioGrp__cell" />
                   <span className="fioGrp__cell">{jedn(r.units)}</span>
                   <span className="fioGrp__cell">{kw(k / r.units)}</span>
+                  <span className="fioGrp__meta">{`${nab.length} ${nab.length === 1 ? 'nabycie' : 'nabycia'} · ${jedn(r.units)}`}</span>
                   <span className="fioGrp__val">{kw(r.value)}</span>
                   <span className="fioGrp__res">
                     {proc(r.value - k, k)}
@@ -303,6 +304,8 @@ function Rejestry({ f }: { f: FioFund }) {
                         <span className="fioGrp__cell">{n.wycena}</span>
                         <span className="fioGrp__cell">{jedn(n.units)}</span>
                         <span className="fioGrp__cell">{kw(n.price)}</span>
+                        <span className="fioGrp__meta">{`${jedn(n.units)} po ${kw(n.price)}`}</span>
+                        <span className="fioGrp__meta fioGrp__meta--2">{`Zlecenie ${n.nr} · wycena ${n.wycena}`}</span>
                         <span className="fioGrp__val">{kw(wn)}</span>
                         <span className="fioGrp__res">
                           {proc(wn - kn, kn)}
@@ -322,6 +325,7 @@ function Rejestry({ f }: { f: FioFund }) {
             <span className="fioGrp__cell" />
             <span className="fioGrp__cell">{jedn(fioUnits(f))}</span>
             <span className="fioGrp__cell">{kw(koszt / fioUnits(f))}</span>
+            <span className="fioGrp__meta">{`${jedn(fioUnits(f))} · śr. ${kw(koszt / fioUnits(f))}`}</span>
             <span className="fioGrp__val">{kw(wartosc)}</span>
             <span className="fioGrp__res">
               {proc(wartosc - koszt, koszt)}
