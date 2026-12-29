@@ -62,3 +62,27 @@ export const ZakresDatWstecz: S = {
     </div>
   ),
 };
+
+/* Tryb miesieczny (Analiza funduszy): dane miesieczne, wiec kalendarz miesiecy — dwa lata obok
+   siebie, siatka 4 x 3 o szerokosci kalendarza dni. Wlasna lista gotowych zakresow (`presety`),
+   miesiace przed `min` i po `today` nieaktywne. Na przycisku nazwa zakresu albo „III 2025 – VIII 2026”. */
+export const ZakresMiesiecy: S = {
+  name: 'Zakres miesięcy — analiza funduszy',
+  render: () => {
+    const m = (r: number, mc: number) => new Date(r, mc, 1);
+    const presety = [
+      { label: 'Ostatni miesiąc', from: m(2026, 10), to: m(2026, 10) },
+      { label: '3 miesiące', from: m(2026, 8), to: m(2026, 10) },
+      { label: '6 miesięcy', from: m(2026, 5), to: m(2026, 10) },
+      { label: 'Od początku roku', from: m(2026, 0), to: m(2026, 10) },
+      { label: '12 miesięcy', from: m(2025, 11), to: m(2026, 10) },
+      { label: '24 miesiące', from: m(2025, 0), to: m(2026, 10) },
+      { label: 'Od początku', from: m(2025, 0), to: m(2026, 10) },
+    ];
+    return (
+      <div style={{ minHeight: 460, display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', maxWidth: 760 }}>
+        <DateRangeV10 miesiace presety={presety} today={m(2026, 10)} min={m(2025, 0)} value={{ ...presety[4], preset: presety[4].label }} />
+      </div>
+    );
+  },
+};
