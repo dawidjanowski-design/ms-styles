@@ -6,6 +6,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
 import { Amount } from './ui';
+import { ChevronDown } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
 import { ZlecenieFioOkno, ZlecenieMenu } from './FioV10';
 import { zl } from './kwota';
@@ -305,6 +306,108 @@ function PriceChart({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => voi
   );
 }
 
+/* ------------------------------ rejestry i nabycia ------------------------------ */
+
+function Rejestry({ f }: { f: FioFund }) {
+  const d = FIO_DETAIL[f.id];
+  const { kw, kwZnak } = kwotaFunduszu(f);
+  const [otwarte, setOtwarte] = useState<string[]>(f.accounts.length === 1 ? [f.accounts[0].name] : []);
+  const proc = (wyn: number, koszt: number) => `${znak(wyn)}${pct1(Math.abs((wyn / koszt) * 100))}`;
+  const wartosc = fioValue(f);
+  const koszt = fioKoszt(d);
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Rejestry i nabycia</h2>
+        </div>
+      </div>
+      <div className="corpCard corpShell fioGrp fundReg">
+        <div className="corpShell__inner">
+          <div className="fioGrp__row fioGrp__row--head">
+            <span className="table__th">Rachunek / nabycie</span>
+            <span className="table__th is-right">Data wyceny</span>
+            <span className="table__th is-right">Jednostki</span>
+            <span className="table__th is-right">Cena nabycia</span>
+            <span className="table__th is-right">Wartość bieżąca</span>
+            <span className="table__th is-right">Wynik od zakupu</span>
+            <span />
+          </div>
+          {f.accounts.map((r) => {
+            const nab = d.nabycia.filter((n) => n.account === r.name);
+            const k = fioKoszt(d, r.name);
+            const open = otwarte.includes(r.name);
+            return (
+              <div className={`fioGrp__group${open ? ' is-open' : ''}`} key={r.name}>
+                <button
+                  type="button"
+                  className="fioGrp__row fioGrp__row--class"
+                  aria-expanded={open}
+                  onClick={() => setOtwarte((o) => (o.includes(r.name) ? o.filter((x) => x !== r.name) : [...o, r.name]))}
+                >
+                  <span className="fioGrp__title">
+                    <span className="fioGrp__name">{r.name}</span>
+                    <span className="fioGrp__sub">
+                      {nab.length} {nab.length === 1 ? 'nabycie' : 'nabycia'} · od {nab[0]?.wycena}
+                    </span>
+                  </span>
+                  <span className="fioGrp__cell" />
+                  <span className="fioGrp__cell">{jedn(r.units)}</span>
+                  <span className="fioGrp__cell">{kw(k / r.units)}</span>
+                  <span className="fioGrp__val">{kw(r.value)}</span>
+                  <span className="fioGrp__res">
+                    {proc(r.value - k, k)}
+                    <span className="fioGrp__sub">{kwZnak(r.value - k)}</span>
+                  </span>
+                  <span className="fioGrp__chev" aria-hidden="true">
+                    <ChevronDown size={16} />
+                  </span>
+                </button>
+                {open &&
+                  nab.map((n) => {
+                    const kn = n.units * n.price;
+                    const wn = n.units * f.price;
+                    return (
+                      <div className="fioGrp__row fioGrp__row--fund" key={n.nr}>
+                        <span className="fioGrp__title">
+                          <span className="fioGrp__fund">Nabycie {n.date}</span>
+                          <span className="fioGrp__sub">Zlecenie {n.nr}</span>
+                        </span>
+                        <span className="fioGrp__cell">{n.wycena}</span>
+                        <span className="fioGrp__cell">{jedn(n.units)}</span>
+                        <span className="fioGrp__cell">{kw(n.price)}</span>
+                        <span className="fioGrp__val">{kw(wn)}</span>
+                        <span className="fioGrp__res">
+                          {proc(wn - kn, kn)}
+                          <span className="fioGrp__sub">{kwZnak(wn - kn)}</span>
+                        </span>
+                        <span />
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
+        </div>
+        <div className="corpShell__foot">
+          <div className="fioGrp__row fioGrp__row--sum">
+            <span className="fioGrp__name">Razem</span>
+            <span className="fioGrp__cell" />
+            <span className="fioGrp__cell">{jedn(fioUnits(f))}</span>
+            <span className="fioGrp__cell">{kw(koszt / fioUnits(f))}</span>
+            <span className="fioGrp__val">{kw(wartosc)}</span>
+            <span className="fioGrp__res">
+              {proc(wartosc - koszt, koszt)}
+              <span className="fioGrp__sub">{kwZnak(wartosc - koszt)}</span>
+            </span>
+            <span />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () => void; onOpenFio: () => void }) {
   const f = FIO_FUNDS.find((x) => x.id === id) ?? FIO_FUNDS[0];
   const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
@@ -333,6 +436,7 @@ export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () =
           </div>
           <Summary f={f} />
           <PriceChart f={f} onOpenOp={(nr) => document.getElementById(`op-${nr}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
+          <Rejestry f={f} />
         </div>
       </div>
       {okno && <ZlecenieFioOkno typ={okno} fundId={f.id} onClose={() => setOkno(null)} onDone={() => undefined} />}

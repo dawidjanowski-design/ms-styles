@@ -5121,3 +5121,4 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fioFundScreen .amChart2__stopA { stop-color: var(--c-fio); }
 .fioFundScreen .amChart2__stopB { stop-color: var(--c-fio); }
 .fioFundScreen .amChart2__dotSt, .fioFundScreen .amDot--st { fill: var(--c-fio); background: var(--c-fio); }
+.fundReg .fioGrp__row { grid-template-columns: minmax(0, 1fr) 110px 130px 130px 150px 150px 16px; }
