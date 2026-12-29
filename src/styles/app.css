@@ -5104,7 +5104,6 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 /* FIO: wiersz funduszu w Strukturze prowadzi do ekranu funduszu. */
 .fioGrp__row--fund.is-link { cursor: pointer; }
 .fioGrp__row--fund.is-link:hover { background: var(--row-hover); }
-.fioGrp__row--fund.is-link:hover .fioGrp__fund { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Ekran funduszu FIO: wycena jednostki z momentami zakupu i dywidend. */
 .fioFundScreen .amChart2 { cursor: default; }
