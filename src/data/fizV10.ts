@@ -30,16 +30,31 @@ export type FizFund = {
   frequency: 'co kwartał' | 'co pół roku' | 'raz w roku';
   /** dochody wyplacone przez fundusz w ostatnich 12 miesiacach, PLN */
   income12m?: number;
+  /** serie certyfikatow (rozmowa z T. Milkosiem 28.12.2026: klient czesto ma kilka serii tego
+      samego funduszu i chce widziec wynik kazdej); bez listy — jedna seria z `series` */
+  serie?: FizSeria[];
 };
 
+export type FizSeria = { name: string; count: number; cost: number; date: string };
+
 export const FIZ_FUNDS: FizFund[] = [
-  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'seria B', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał', income12m: 8480.3 },
+  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'serie B i D', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał', income12m: 8480.3,
+    serie: [
+      { name: 'seria B', count: 70, cost: 87500, date: '15.03.2024' },
+      { name: 'seria D', count: 50, cost: 66364, date: '10.10.2025' },
+    ] },
   { id: 'fok2', name: 'Fundusz Obligacji Korporacyjnych II FIZ', series: 'seria A', account: 'Główny', count: 100, price: 1000, priceDate: '30.09.2026', cost: 100000, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał' },
   { id: 'fods', name: 'Fundusz Obligacji Dużych Spółek FIZ', series: 'seria A', account: 'Główny', count: 50, price: 1000, priceDate: '30.09.2026', cost: 50000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'co pół roku' },
-  { id: 'fos', name: 'Fundusz Obligacji Strategicznych FIZ', series: 'seria C', account: 'Główny', count: 80, price: 1250, priceDate: '30.09.2026', cost: 100000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'raz w roku' },
+  { id: 'fos', name: 'Fundusz Obligacji Strategicznych FIZ', series: 'serie C i E', account: 'Główny', count: 80, price: 1250, priceDate: '30.09.2026', cost: 100000, window: '30.06.2027', windowRequest: '14.06.2027', windowPayout: '15.07.2027', frequency: 'raz w roku',
+    serie: [
+      { name: 'seria C', count: 50, cost: 62500, date: '20.06.2024' },
+      { name: 'seria E', count: 30, cost: 37500, date: '18.06.2026' },
+    ] },
 ];
 
 export const fizValue = (f: FizFund) => Math.round(f.count * f.price * 100) / 100;
+/* ZALOZENIE SZKICU: podzial FOK FIZ i FOS FIZ na serie (daty i koszty serii); sumy jak w funduszu. */
+export const fizSerie = (f: FizFund): FizSeria[] => f.serie ?? [{ name: f.series, count: f.count, cost: f.cost, date: '' }];
 
 export const FIZ_SUMMARY = {
   share: '9,8% wartości całego portfela',
