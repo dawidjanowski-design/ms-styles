@@ -98,12 +98,6 @@ const zDaty = (d: string) => {
   const [dzien, mc, rok] = d.split('.').map(Number);
   return new Date(rok, mc - 1, dzien);
 };
-/* Wycena na koniec miesiaca i: punkt X = i. Zdarzenie z dnia d miesiaca m lezy miedzy koncem
-   miesiaca m-1 a koncem miesiaca m. */
-const pozycja = (d: Date) => {
-  const i = FIO_MIESIACE.findIndex((m) => { const x = naDate(m); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth(); });
-  return Math.max(0, i - 1 + d.getDate() / 31);
-};
 /* Wartosc kontra wplacone — wspolny wykres wplywow (FlowChartV10) jak w strategii AM, bez rzedu
    liczb (sa w karcie wartosci powyzej), z przyblizeniem zakresu. Znaczniki „+” to nabycia. */
 const OKRESY = ['6M', 'YTD', '1R', 'Od początku', 'Inne'] as const;
