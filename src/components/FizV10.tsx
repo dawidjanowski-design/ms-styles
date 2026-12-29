@@ -19,7 +19,7 @@ import { FizFullTableV10 } from './FundsFullTableV10';
 import { AmountInput } from './Inputs';
 import { parseZl } from './kwota';
 import { zl } from './kwota';
-import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_IRR_HELD, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizSerie, fizValue, type FizFund } from '../data/fizV10';
+import { FIZ_CLOSED, FIZ_FUNDS, FIZ_EARLIER, FIZ_GAIN_12M, FIZ_INCOME_12M, FIZ_IRR, FIZ_IRR_HELD, FIZ_IRR_KROTKIE, FIZ_REALIZED, FIZ_KONTA, FIZ_OPS, FIZ_RESULT, FIZ_SUMMARY, fizSerie, fizValue, type FizFund } from '../data/fizV10';
 import { GroupTableV10 } from './GroupTableV10';
 
 const TITLE = 'Fundusze Inwestycyjne Zamknięte';
@@ -69,13 +69,26 @@ function okresFiz(range: string, n: number, irr: string, posiadane = false): Fun
     ],
   };
 }
+/* Krotkie okresy z ostatnich miesiecy; wykup Rockbridge (XI 2026) wpada w kazdy z nich. */
+const YTD_N = FIZ_INCOME_12M.filter((m) => m.label.endsWith('2026')).length;
+const krotkie = (posiadane: boolean) => {
+  const irr = FIZ_IRR_KROTKIE[posiadane ? 'posiadane' : 'wszystkie'];
+  return {
+    '1M': okresFiz('XI 2026', 1, irr['1M'], posiadane),
+    '3M': okresFiz('IX – XI 2026', 3, irr['3M'], posiadane),
+    '6M': okresFiz('VI – XI 2026', 6, irr['6M'], posiadane),
+    YTD: okresFiz('I – XI 2026', YTD_N, irr.YTD, posiadane),
+  };
+};
 export const FIZ_ANALIZA: Record<FundZakres, Record<string, FundPeriod>> = {
   'Wszystkie pozycje': {
+    ...krotkie(false),
     '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_RESULT.irr),
     '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR['24M']),
     'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR['Od początku']),
   },
   'Aktualnie posiadane': {
+    ...krotkie(true),
     '12M': okresFiz('XII 2025 – XI 2026', 12, FIZ_IRR_HELD['12M'], true),
     '24M': okresFiz('XII 2024 – XI 2026', 24, FIZ_IRR_HELD['24M'], true),
     'Od początku': okresFiz('III 2024 – XI 2026', MIESIACE.length, FIZ_IRR_HELD['Od początku'], true),
@@ -547,6 +560,7 @@ export function FizV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           <Summary />
           <FundAnalysisV10
             okresy={FIZ_ANALIZA}
+            start="12M"
             title="Zmiana wyceny i dochody"
             sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze"
           />

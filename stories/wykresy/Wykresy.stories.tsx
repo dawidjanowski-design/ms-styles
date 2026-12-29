@@ -244,7 +244,7 @@ export const AnalizaFIZ: S = {
   name: 'Analiza funduszy — FIZ (dwie serie)',
   render: () => (
     <div className="fizScreen" style={{ maxWidth: 1280 }}>
-      <FundAnalysisV10 okresy={FIZ_ANALIZA} title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
     </div>
   ),
 };
@@ -256,7 +256,7 @@ export const AnalizaFIZTelefon: S = {
   parameters: TELEFON,
   render: () => (
     <div className="fizScreen" style={{ padding: 16 }}>
-      <FundAnalysisV10 okresy={FIZ_ANALIZA} title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
+      <FundAnalysisV10 okresy={FIZ_ANALIZA} start="12M" title="Zmiana wyceny i dochody" sub="wycena certyfikatów raz na kwartał, dochody wypłacone przez fundusze" />
     </div>
   ),
 };

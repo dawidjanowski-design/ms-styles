@@ -143,3 +143,9 @@ export const FIZ_REALIZED = 2159.7;
 /* „Aktualnie posiadane” w Analizie: bez wykupionego Rockbridge FIZ (zrealizowany 2 159,70 PLN).
    ZALOZENIE SZKICU: stopy zwrotu samych posiadanych certyfikatow. */
 export const FIZ_IRR_HELD = { '12M': '+6,49%', '24M': '+7,03%', 'Od początku': '+7,15%' } as const;
+/* Krotkie okresy Analizy: 1M, 3M, 6M i od poczatku roku (rozmowa z T. Milkosiem 28.12.2026).
+   ZALOZENIE SZKICU: stopy zwrotu dla tych okresow — do podmiany na wyliczenia z systemu. */
+export const FIZ_IRR_KROTKIE = {
+  wszystkie: { '1M': '+7,64%', '3M': '+7,22%', '6M': '+7,10%', YTD: '+7,05%' },
+  posiadane: { '1M': '+0,00%', '3M': '+6,58%', '6M': '+6,55%', YTD: '+6,51%' },
+} as const;
