@@ -15,6 +15,7 @@ import { OperacjeV10 } from './components/OperacjeV10';
 import { OpsNav } from './components/opsNav';
 import { FizV10 } from './components/FizV10';
 import { FioV10 } from './components/FioV10';
+import { FioFundV10 } from './components/FioFundV10';
 import { SkarbBondsV10 } from './components/SkarbBondsV10';
 import { IssuerV10 } from './components/IssuerV10';
 import { SeriesV10 } from './components/SeriesV10';
@@ -55,6 +56,7 @@ type Screen =
   | { name: 'asset'; id: string }
   | { name: 'am' }
   | { name: 'issuer'; id: string }
+  | { name: 'fund'; id: string }
   | { name: 'series'; id: string }
   | { name: 'account'; id: string }
   | { name: 'cash'; mode: CashMode; account?: string }
@@ -222,7 +224,11 @@ export default function App() {
       )}
       {/* Nr 13: Fundusze Inwestycyjne Otwarte (wireframe B06). */}
       {screen.name === 'asset' && styleId === '10' && screen.id === 'fio' && (
-        <FioV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={openClass} />
+        <FioV10 onBack={() => setScreen({ name: 'portfel' })} onOpenClass={openClass} onOpenFund={(id) => setScreen({ name: 'fund', id })} />
+      )}
+      {/* Nr 13: fundusz FIO — wejscie z wiersza funduszu w Strukturze portfela. */}
+      {screen.name === 'fund' && styleId === '10' && (
+        <FioFundV10 id={screen.id} onBack={() => setScreen({ name: 'portfel' })} onOpenFio={() => setScreen({ name: 'asset', id: 'fio' })} />
       )}
       {screen.name === 'asset' && styleId === '10' && !['skarb', 'fiz', 'fio'].includes(screen.id) && (
         <CorpBondsV10

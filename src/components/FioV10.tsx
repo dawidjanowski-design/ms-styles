@@ -254,7 +254,7 @@ const procZnak = (wyn: number, wart: number) => {
 };
 const sri1 = (v: number) => `SRI ${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')}`;
 
-function Structure({ scope }: { scope: ReactNode }) {
+function Structure({ scope, onOpenFund }: { scope: ReactNode; onOpenFund?: (id: string) => void }) {
   const v = useContext(WidokCtx);
   const { wartosc, wynik12m, rachunki } = v;
   const [full, setFull] = useState(false);
@@ -327,7 +327,14 @@ function Structure({ scope }: { scope: ReactNode }) {
                 </button>
                 {open &&
                   g.fs.map((f: FioFund) => (
-                    <div className="fioGrp__row fioGrp__row--fund" key={f.id}>
+                    <div
+                      className={`fioGrp__row fioGrp__row--fund ${onOpenFund ? 'is-link' : ''}`}
+                      key={f.id}
+                      role={onOpenFund ? 'link' : undefined}
+                      tabIndex={onOpenFund ? 0 : undefined}
+                      onClick={onOpenFund && (() => onOpenFund(f.id))}
+                      onKeyDown={onOpenFund && ((e) => e.key === 'Enter' && onOpenFund(f.id))}
+                    >
                       <span className="fioGrp__title">
                         <span className="fioGrp__fund">{f.name}</span>
                         <span className="fioGrp__sub">
@@ -538,10 +545,10 @@ const WOLNA: Record<string, number> = { Główny: 77394, IKE: 46237, OKI: 30000 
 
 /* Jeden formularz dla obu zlecen FIO: odkupienie (limit = wartosc pozycji, chip „Wszystkie
    jednostki”) i nabycie (limit = wolna gotowka PLN na rachunku). */
-function ZlecenieFioOkno({ typ, onClose, onDone }: { typ: 'odkupienie' | 'nabycie'; onClose: () => void; onDone: (o: FioOrder) => void }) {
+export function ZlecenieFioOkno({ typ, fundId, onClose, onDone }: { typ: 'odkupienie' | 'nabycie'; fundId?: string; onClose: () => void; onDone: (o: FioOrder) => void }) {
   const kup = typ === 'nabycie';
   const [krok, setKrok] = useState<1 | 2 | 3>(1);
-  const [key, setKey] = useState(POZYCJE[0].key);
+  const [key, setKey] = useState((fundId && POZYCJE.find((x) => x.fund.id === fundId)?.key) || POZYCJE[0].key);
   const [kwota, setKwota] = useState('');
   const p = POZYCJE.find((x) => x.key === key) ?? POZYCJE[0];
   const v = parseZl(kwota);
@@ -661,7 +668,7 @@ export const OdkupienieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) =
 export const NabycieOkno = (p: { onClose: () => void; onDone: (o: FioOrder) => void }) => <ZlecenieFioOkno typ="nabycie" {...p} />;
 
 /* Jedna glowna akcja ekranu: „Nowe zlecenie” z lista — nabycie albo odkupienie jednostek. */
-function ZlecenieMenu({ onPick }: { onPick: (t: 'nabycie' | 'odkupienie') => void }) {
+export function ZlecenieMenu({ onPick }: { onPick: (t: 'nabycie' | 'odkupienie') => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useMenuAlign(ref, open);
@@ -740,7 +747,7 @@ function PustaWaluta({ waluta, onWaluta }: { waluta: Currency; onWaluta: (c: Cur
   );
 }
 
-export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClass?: (id: string) => void }) {
+export function FioV10({ onBack, onOpenClass, onOpenFund }: { onBack: () => void; onOpenClass?: (id: string) => void; onOpenFund?: (id: string) => void }) {
   const KONTA: AccountOption[] = FIO_KONTA;
   const [konta, setKonta] = useState<string[]>(KONTA.map((k) => k.id));
   const [nowe, setNowe] = useState<FioOrder[]>([]);
@@ -788,6 +795,7 @@ export function FioV10({ onBack, onOpenClass }: { onBack: () => void; onOpenClas
           />
           <Exposure />
           <Structure
+            onOpenFund={onOpenFund}
             scope={
               <>
                 <AccountFilterV10 options={KONTA} value={konta} onChange={setKonta} />

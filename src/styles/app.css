@@ -5100,3 +5100,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioScreen .corpHead__scope .zlecMenu .btn { width: 100%; }
   [data-v12] .fioScreen .zlecMenu__menu { left: 0; right: 0; width: auto; }
 }
+
+/* FIO: wiersz funduszu w Strukturze prowadzi do ekranu funduszu. */
+.fioGrp__row--fund.is-link { cursor: pointer; }
+.fioGrp__row--fund.is-link:hover { background: var(--row-hover); }
+.fioGrp__row--fund.is-link:hover .fioGrp__fund { text-decoration: underline; text-underline-offset: 3px; }
