@@ -4,7 +4,7 @@
    kiedy i po jakiej cenie kupil, numer zlecenia i dane samego produktu. */
 
 import { useMemo, useState } from 'react';
-import { Amount, Pills } from './ui';
+import { Amount, Pills, RollText } from './ui';
 import { FlowChartV10, dd, type FlowOp, type FlowPkt } from './FlowChartV10';
 import { ChevronDown, Download } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -194,30 +194,33 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
         gradientId="fundCapFill"
         czas
         xLabel={(d) => `${MIES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`}
-        tip={(i) => {
+        head={(i, kursor) => {
           const q = pts[i];
           const wyn = q.val + q.div - q.kap;
+          const L = (t: string) => (kursor ? t : <RollText text={t} />);
           return (
             <>
-              <span className="amTip__date">wycena {dd(q.d)}</span>
-              <span className="amTip__row">
-                Wycena jednostki <strong>{kw(q.cena)}</strong>
-              </span>
-              <span className="amTip__row">
-                Wartość <strong>{kw(q.val)}</strong>
-              </span>
-              <span className="amTip__row">
-                Wynik od zakupu{' '}
-                <strong>
-                  {znak(wyn)}
-                  {pct1(Math.abs((wyn / q.kap) * 100))} · {kwZnak(wyn)}
-                </strong>
-              </span>
-              {q.div > 0 && (
-                <span className="amTip__row">
-                  w tym dywidendy <strong>{kwZnak(q.div)}</strong>
+              <div className="amCap__stat">
+                <span className="amStat__label">Wycena jednostki {kursor ? `na ${dd(q.d)}` : 'dziś'}</span>
+                <span className="amCap__num">{L(kw(q.cena))}</span>
+              </div>
+              <div className="amCap__stat">
+                <span className="amStat__label">
+                  <i className="amCap__key amCap__key--val" />
+                  Wartość
                 </span>
-              )}
+                <span className="amCap__num">{L(kw(q.val))}</span>
+              </div>
+              <div className="amCap__stat">
+                <span className="amStat__label">
+                  <i className={`amCap__key amCap__key--area ${wyn < 0 ? 'is-neg' : ''}`} />
+                  Wynik od zakupu
+                </span>
+                <span className={`amCap__num ${wyn >= 0 ? 'otTone--pos' : 'otTone--neg'}`}>
+                  {L(`${znak(wyn)}${pct1(Math.abs((wyn / q.kap) * 100))} · ${kwZnak(wyn)}`)}
+                </span>
+              </div>
+              <span className="amCap__hint">{q.div > 0 ? `w tym dywidendy ${kwZnak(q.div)}` : ' '}</span>
             </>
           );
         }}
