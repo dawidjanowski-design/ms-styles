@@ -115,6 +115,12 @@ function Summary() {
     { label: 'Stopa zwrotu 12M (IRR)', value: FIZ_RESULT.irr, sub: 'ostatnie 12 miesięcy' },
     { label: 'Najbliższe okno wykupu', value: najblizsze.window, sub: wszystkieZlozone ? 'żądania wykupu złożone' : `złóż żądanie do ${najblizsze.windowRequest}` },
   ];
+  /* Dochody (dywidendy) tylko, gdy klient ma fundusz, ktory je wyplaca: suma 12M i najblizsza wyplata. */
+  const dyst = FIZ_FUNDS.filter((f) => f.income12m);
+  if (dyst.length > 0) {
+    const najbl = dyst.map((f) => f.dochodNajblizszy).filter(Boolean).sort((a, b) => klucz(a!).localeCompare(klucz(b!)))[0];
+    stats.push({ label: 'Dochody 12M', value: plnZnak(dyst.reduce((a, f) => a + (f.income12m ?? 0), 0)), sub: najbl ? `najbliższa wypłata ${najbl}` : 'wypłacone na rachunek' });
+  }
   return (
     <section className="resultCard">
       <div className="resultCard__lead">
@@ -127,7 +133,7 @@ function Summary() {
         </span>
       </div>
       <div className="divider" />
-      <div className="resultCard__stats">
+      <div className={`resultCard__stats ${stats.length > 4 ? 'resultCard__stats--5' : ''}`}>
         {stats.map((m) => (
           <div className="resultStat" key={m.label}>
             <span className="resultStat__label">{m.label}</span>

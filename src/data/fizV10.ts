@@ -33,12 +33,14 @@ export type FizFund = {
   /** serie certyfikatow (rozmowa z T. Milkosiem 28.12.2026: klient czesto ma kilka serii tego
       samego funduszu i chce widziec wynik kazdej); bez listy — jedna seria z `series` */
   serie?: FizSeria[];
+  /** najblizsza wyplata dochodu (fundusz dystrybuujacy) */
+  dochodNajblizszy?: string;
 };
 
 export type FizSeria = { name: string; count: number; cost: number; date: string };
 
 export const FIZ_FUNDS: FizFund[] = [
-  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'serie B i D', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał', income12m: 8480.3,
+  { id: 'fok', name: 'Fundusz Obligacji Korporacyjnych FIZ', series: 'serie B i D', account: 'Główny', count: 120, price: 1432.2, priceDate: '30.09.2026', cost: 153864, window: '31.12.2026', windowRequest: '15.12.2026', windowPayout: '15.01.2027', frequency: 'co kwartał', income12m: 8480.3, dochodNajblizszy: '31.12.2026',
     serie: [
       { name: 'seria B', count: 70, cost: 87500, date: '15.03.2024' },
       { name: 'seria D', count: 50, cost: 66364, date: '10.10.2025' },
