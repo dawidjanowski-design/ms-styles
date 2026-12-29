@@ -5181,3 +5181,7 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 
 /* Tabela z grupami: komorka w dwoch liniach (FIZ: wycena z data, wykup z czestotliwoscia). */
 .fioGrp__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+/* Tabela z grupami: ostatni wiersz karty (pozycja na szarym tle albo grupa z hoverem) dostaje
+   zaokraglenie karty — tlo nie wystaje poza zaokraglone rogi nad stopka „Razem”. */
+.fioGrp .fioGrp__group:last-child > .fioGrp__row:last-child { border-radius: 0 0 var(--card-radius) var(--card-radius); }
