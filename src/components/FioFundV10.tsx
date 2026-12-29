@@ -107,6 +107,7 @@ const pozycja = (d: Date) => {
 /* Wartosc kontra wplacone — wspolny wykres wplywow (FlowChartV10) jak w strategii AM, bez rzedu
    liczb (sa w karcie wartosci powyzej), z przyblizeniem zakresu. Znaczniki „+” to nabycia. */
 const OKRESY = ['6M', 'YTD', '1R', 'Od początku', 'Inne'] as const;
+const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 type OkresId = (typeof OKRESY)[number];
 const KONIEC = zDaty(FIO_PRICE_DATE);
 
@@ -114,25 +115,33 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
   const det = FIO_DETAIL[f.id];
   const { kw, kwZnak } = kwotaFunduszu(f);
   const k = FIO_KURS[fioWaluta(f)];
-  /* Dzienne punkty (dni robocze) od pierwszego zakupu: wycena z miesiecznej linii, jednostki i koszt
-     z nabyc. Skala tak, by ostatni dzien dawal wartosc z karty (jednostki x wycena po zaokragleniu). */
-  const wszystko: FlowPkt[] = useMemo(() => {
-    const naLinii = (d: Date) => {
-      const xx = pozycja(d);
-      const i = Math.floor(xx);
-      return det.ceny[i] + (det.ceny[Math.min(i + 1, det.ceny.length - 1)] - det.ceny[i]) * (xx - i);
-    };
+  /* Punkty tylko w dni wyceny, ktore znamy: koniec kazdego miesiaca (wycena z danych) i dzien
+     wyceny kazdego nabycia (cena zakupu). Przed nabyciem punkt z tego samego dnia z jednostkami
+     sprzed zakupu — linia wartosci skacze pionowo razem z wplaconymi. Dywidendy do wyniku w dymku. */
+  const wszystko: (FlowPkt & { cena: number; units: number; div: number })[] = useMemo(() => {
     const skala = fioValue(f) / (fioUnits(f) * f.price);
-    const out: FlowPkt[] = [];
-    for (let d = zDaty(det.nabycia[0].wycena); d <= KONIEC; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
-      if (d.getDay() === 0 || d.getDay() === 6) continue;
-      const kupione = det.nabycia.filter((x) => zDaty(x.wycena) <= d);
-      const units = kupione.reduce((t, x) => t + x.units, 0);
-      const kap = Math.round(kupione.reduce((t, x) => t + x.units * x.price, 0) * 100) / 100;
-      const cena = d.getTime() === KONIEC.getTime() ? f.price : naLinii(d);
-      out.push({ d, kap, val: Math.round(units * cena * skala * 100) / 100 });
-    }
-    return out;
+    const zakupy = det.nabycia.map((x) => ({ d: zDaty(x.wycena), cena: x.price, n: x }));
+    const konce = FIO_MIESIACE.map((m, i) => {
+      const x = naDate(m);
+      const d = i === FIO_MIESIACE.length - 1 ? KONIEC : new Date(x.getFullYear(), x.getMonth() + 1, 0);
+      return { d, cena: i === FIO_MIESIACE.length - 1 ? f.price : det.ceny[i] };
+    }).filter((q) => q.d >= zakupy[0].d);
+    const stan = (d: Date, wlacznie: boolean) => {
+      const kup = det.nabycia.filter((x) => (wlacznie ? zDaty(x.wycena) <= d : zDaty(x.wycena) < d));
+      return {
+        units: kup.reduce((t, x) => t + x.units, 0),
+        kap: Math.round(kup.reduce((t, x) => t + x.units * x.price, 0) * 100) / 100,
+        div: (f.dywidendy?.wyplacone ?? []).filter((w) => zDaty(w.date) <= d).reduce((t, w) => t + w.kwota, 0),
+      };
+    };
+    const pkt = (d: Date, cena: number, wlacznie: boolean) => {
+      const st = stan(d, wlacznie);
+      return { d, cena, ...st, val: Math.round(st.units * cena * skala * 100) / 100 };
+    };
+    return [
+      ...zakupy.flatMap((z, i) => (i === 0 ? [pkt(z.d, z.cena, true)] : [pkt(z.d, z.cena, false), pkt(z.d, z.cena, true)])),
+      ...konce.filter((q) => !zakupy.some((z) => z.d.getTime() === q.d.getTime())).map((q) => pkt(q.d, q.cena, true)),
+    ].sort((p1, p2) => p1.d.getTime() - p2.d.getTime() || p1.kap - p2.kap);
   }, [f, det]);
   const [okres, setOkres] = useState<OkresId>('Od początku');
   const [inne, setInne] = useState<[number, number] | null>(null);
@@ -149,7 +158,7 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
   const pts = wszystko.slice(a, b + 1);
   const ops: FlowOp[] = det.nabycia
     .map((x) => ({
-      i: pts.findIndex((q) => q.d >= zDaty(x.wycena)),
+      i: pts.map((q) => q.d.getTime()).lastIndexOf(zDaty(x.wycena).getTime()),
       date: x.wycena,
       label: `Nabycie ${jedn(x.units)} po ${kw(x.price)} · ${x.account}`,
       sub: `Zlecenie ${x.nr}`,
@@ -174,7 +183,7 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
             value={okres}
             onChange={(v) => {
               const o = v as OkresId;
-              if (o === 'Inne' && !inne) setInne([Math.max(0, wszystko.length - 130), wszystko.length - 1]);
+              if (o === 'Inne' && !inne) setInne([Math.max(0, wszystko.length - 7), wszystko.length - 1]);
               setOkres(o);
             }}
           />
@@ -189,6 +198,35 @@ function FundFlow({ f, onOpenOp }: { f: FioFund; onOpenOp: (nr: string) => void 
         steps={[1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000]}
         animKey={`${a}-${b}`}
         gradientId="fundCapFill"
+        czas
+        xLabel={(d) => `${MIES[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`}
+        tip={(i) => {
+          const q = pts[i];
+          const wyn = q.val + q.div - q.kap;
+          return (
+            <>
+              <span className="amTip__date">wycena {dd(q.d)}</span>
+              <span className="amTip__row">
+                Wycena jednostki <strong>{kw(q.cena)}</strong>
+              </span>
+              <span className="amTip__row">
+                Wartość <strong>{kw(q.val)}</strong>
+              </span>
+              <span className="amTip__row">
+                Wynik od zakupu{' '}
+                <strong>
+                  {znak(wyn)}
+                  {pct1(Math.abs((wyn / q.kap) * 100))} · {kwZnak(wyn)}
+                </strong>
+              </span>
+              {q.div > 0 && (
+                <span className="amTip__row">
+                  w tym dywidendy <strong>{kwZnak(q.div)}</strong>
+                </span>
+              )}
+            </>
+          );
+        }}
         onZoom={(za, zb) => {
           setInne([a + za, a + zb]);
           setOkres('Inne');
