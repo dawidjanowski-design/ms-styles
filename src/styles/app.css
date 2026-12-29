@@ -5167,3 +5167,14 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
   [data-v12] .fioFundScreen .fundInfo__docs { display: grid; grid-template-columns: minmax(0, 1fr); }
   [data-v12] .fioFundScreen .fundInfo__docs .btn { justify-content: center; }
 }
+
+/* ---------- RWD (telefon, nr 13): ekran funduszu FIO — okruszki i historia operacji ----------
+   Okruszki: tylko powrot do funduszy otwartych (nazwa funduszu jest w tytule tuz pod spodem).
+   Historia: kwota i numer zlecenia po prawej, status pod numerem. */
+@media (max-width: 767px) {
+  [data-v12] .fioFundScreen .crumbs > :not(:nth-child(5)) { display: none; }
+  [data-v12] .fioFundScreen .crumbs > :nth-child(5)::before { content: '‹'; margin-right: 6px; }
+  [data-v12] .fioFundScreen .fundOps .opsRow > :nth-child(3) { grid-row: 3 / span 2; }
+  [data-v12] .fioFundScreen .fundOps .opsRow > :nth-child(5) { grid-column: 2; grid-row: 3; text-align: right; }
+  [data-v12] .fioFundScreen .fundOps .opsRow > :nth-child(6) { grid-column: 2; grid-row: 4; justify-self: end; }
+}
