@@ -8,9 +8,10 @@ import { DateRangeV10, type DateRangeValue } from './DateRangeV10';
 import { Amount } from './ui';
 import { ChevronDown, Download } from '../icons/Feather';
 import { Breadcrumbs } from './Breadcrumbs';
+import { OpStatus, OpType } from './OpsBitsV10';
 import { ZlecenieFioOkno, ZlecenieMenu } from './FioV10';
 import { zl } from './kwota';
-import { FIO_FUNDS, FIO_ORDERS, FIO_PRICE_DATE, FIO_KURS, fioUnits, fioValue, fioWaluta, type FioFund } from '../data/fioV10';
+import { FIO_FUNDS, FIO_OPS, FIO_ORDERS, FIO_PRICE_DATE, FIO_KURS, type FioOrder, fioUnits, fioValue, fioWaluta, type FioFund } from '../data/fioV10';
 import { FIO_DETAIL, FIO_MIESIACE, fioKoszt } from '../data/fioFundDetail';
 
 const TITLE_FIO = 'Fundusze Inwestycyjne Otwarte';
@@ -476,9 +477,132 @@ function OFunduszu({ f }: { f: FioFund }) {
   );
 }
 
+/* ------------------------- zlecenia w realizacji i historia ------------------------- */
+
+type Wiersz = { id: string; date: string; type: string; detail: string; account: string; amount: string; negative?: boolean; nr?: string; status: string; sort: string };
+const klucz = (d: string) => d.split('.').reverse().join('');
+
+function Zlecenia({ f, nowe }: { f: FioFund; nowe: FioOrder[] }) {
+  const lista = [...nowe, ...FIO_ORDERS].filter((o) => o.fund === f.name);
+  if (lista.length === 0) return null;
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Zlecenia w realizacji</h2>
+        </div>
+      </div>
+      <div className="corpCard corpShell">
+        <div className="corpShell__inner">
+          <div className="opsTable">
+            <div className="opsRow opsRow--head">
+              <span>Data</span>
+              <span>Typ zlecenia</span>
+              <span>Rachunek</span>
+              <span className="is-num">Kwota</span>
+              <span className="is-num">Status</span>
+            </div>
+            {lista.map((o) => (
+              <div className="opsRow" key={o.id}>
+                <span>{o.date}</span>
+                <OpType type={o.type} negative={o.amount.startsWith('−')} />
+                <span>{o.account}</span>
+                <span className="is-num">{o.amount}</span>
+                <span className="is-num opsRow__status">
+                  <OpStatus status={o.status} />
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="corpShell__foot">
+          <div className="corpSection__foot corpShell__row">
+            <span className="corpNote">Jednostki przydzielimy po najbliższym dniu wyceny</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Historia({ f }: { f: FioFund }) {
+  const d = FIO_DETAIL[f.id];
+  const { kw } = kwotaFunduszu(f);
+  const wiersze: Wiersz[] = [
+    ...d.nabycia.map((n) => ({
+      id: n.nr,
+      date: n.date,
+      type: 'Nabycie jednostek',
+      detail: `${jedn(n.units)} po ${kw(n.price)} · wycena ${n.wycena}`,
+      account: n.account,
+      amount: `−${kw(n.units * n.price)}`,
+      negative: true,
+      nr: n.nr,
+      status: 'Rozliczone',
+      sort: klucz(n.date),
+    })),
+    ...FIO_OPS.filter((o) => o.instrument.startsWith(f.name) && o.type !== 'Nabycie jednostek').map((o) => ({
+      id: o.id,
+      date: o.date,
+      type: o.type,
+      detail: o.type === 'Wypłata dywidendy' ? 'wypłata na rachunek' : 'jednostki po najbliższym dniu wyceny',
+      account: o.account,
+      amount: o.amount,
+      negative: o.negative,
+      status: o.status,
+      sort: klucz(o.date),
+    })),
+  ].sort((a, b) => b.sort.localeCompare(a.sort));
+  return (
+    <section className="corpSection">
+      <div className="corpSection__head">
+        <div className="corpSection__text">
+          <h2 className="sectionTitle">Historia operacji</h2>
+        </div>
+        <div className="corpSection__actions">
+          <button type="button" className="btn">
+            <Download size={14} />
+            Eksport XLS
+          </button>
+        </div>
+      </div>
+      <div className="corpCard corpShell">
+        <div className="corpShell__inner">
+          <div className="opsTable fundOps">
+            <div className="opsRow opsRow--head">
+              <span>Data zlecenia</span>
+              <span>Typ operacji</span>
+              <span>Szczegóły</span>
+              <span className="is-num">Kwota</span>
+              <span className="is-num">Numer zlecenia</span>
+              <span className="is-num">Status</span>
+            </div>
+            {wiersze.map((o) => (
+              <div className="opsRow" key={o.id} id={o.nr ? `op-${o.nr}` : undefined}>
+                <span>{o.date}</span>
+                <OpType type={o.type} negative={o.negative} />
+                <span className="opsRow__name">
+                  {o.detail}
+                  <span className="opsRow__sub">{o.account}</span>
+                </span>
+                <span className={`is-num ${o.negative ? '' : 'is-positive'}`}>{o.amount}</span>
+                <span className="is-num opsRow__muted">{o.nr ?? '—'}</span>
+                <span className="is-num opsRow__status">
+                  <OpStatus status={o.status} />
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () => void; onOpenFio: () => void }) {
   const f = FIO_FUNDS.find((x) => x.id === id) ?? FIO_FUNDS[0];
   const [okno, setOkno] = useState<'odkupienie' | 'nabycie' | null>(null);
+  const [nowe, setNowe] = useState<FioOrder[]>([]);
   return (
     <div className="screenOuter fioFundScreen">
       <div className="screen">
@@ -505,10 +629,12 @@ export function FioFundV10({ id, onBack, onOpenFio }: { id: string; onBack: () =
           <Summary f={f} />
           <PriceChart f={f} onOpenOp={(nr) => document.getElementById(`op-${nr}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })} />
           <Rejestry f={f} />
+          <Zlecenia f={f} nowe={nowe} />
           <OFunduszu f={f} />
+          <Historia f={f} />
         </div>
       </div>
-      {okno && <ZlecenieFioOkno typ={okno} fundId={f.id} onClose={() => setOkno(null)} onDone={() => undefined} />}
+      {okno && <ZlecenieFioOkno typ={okno} fundId={f.id} onClose={() => setOkno(null)} onDone={(o) => setNowe((z) => [o, ...z])} />}
     </div>
   );
 }

@@ -5140,3 +5140,8 @@ body:has(.otFull) .drawerRoot { z-index: 320; }
 .fundInfo__strong { font-weight: 500; color: var(--value-strong); }
 .fundInfo__bm { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .fundInfo__docs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Ekran funduszu FIO: historia operacji z numerem zlecenia i data wyceny. */
+.fundOps .opsRow { grid-template-columns: 110px 170px minmax(0, 2fr) 140px 150px 120px; }
+.fundOps .opsRow__muted { color: var(--muted); font-variant-numeric: tabular-nums; }
+.fundOps .opsRow:target, .fundOps .opsRow.is-flash { background: var(--row-hover); }
